@@ -1,0 +1,30 @@
+# Build output
+/build/
+/build-*/
+/cmake-build-*/
+/out/
+/compile_commands.json
+
+# Downloaded research originals and generated data
+/data/raw/*
+!/data/raw/README.md
+/data/processed/*
+!/data/processed/README.md
+/data/annotations/local/
+*.db
+*.sqlite
+*.sqlite3
+*.db-wal
+*.db-shm
+
+# Local packages, caches, and editor state
+/.artifacts/
+/.cache/
+/.idea/
+/.vscode/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*
+!.env.example

@@ -1,0 +1,15 @@
+{
+  "tag": "resources-2026-11-06",
+  "repository": "dogeheng/CampusRoute",
+  "asset": "campusroute-resources-2026-11-06.zip",
+  "url": "https://github.com/dogeheng/CampusRoute/releases/download/resources-2026-11-06/campusroute-resources-2026-11-06.zip",
+  "sha256": "ae2228b27af2cf1cf53bdffe32bca233578965b7f08d028cd9807e3f6a9ef3f0",
+  "bytes": 166030319,
+  "downloaded_originals": 192,
+  "extracted_maps": 2,
+  "archive_root": "data/raw/research_2026-11-06/",
+  "excluded_local_material": [
+    "evidence/",
+    "previews/index_qa.png"
+  ]
+}
