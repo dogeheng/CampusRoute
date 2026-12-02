@@ -1,3 +1,3 @@
-# Processed graph data
+# Local build output
 
-Place generated SQLite databases and derived graph exports here. These files are ignored. Commit small, reviewed fixtures to `data/samples/`, and version manually verified annotations in `data/annotations/`.
+Run `python3 scripts/build_map_dataset.py` from the project root to build the SQLite database and floor maps here. See the [data guide](../../docs/data.md) for the format.

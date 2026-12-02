@@ -7,6 +7,6 @@ The planned system has four layers:
 3. SQLite storage for locations, connections, sources, and verification state.
 4. A CLI first, followed by a simple multi-floor route interface.
 
-The initial scope is Mudd, CEPSR, Pupin, and nearby public campus paths. Floor numbers must not be treated as absolute elevations. Unknown accessibility and availability remain explicit; the step-free policy should use verified accessible connections.
+The initial scope is Mudd, CEPSR, Pupin, Northwest Corner, and nearby public campus paths. Floor numbers must not be treated as absolute elevations. Unknown accessibility and availability remain explicit; the step-free policy should use verified accessible connections.
 
-The current repository is a project scaffold. It builds a version-printing executable and defines initial data records and a proposed database schema; pathfinding, persistence, and route visualization are still to be implemented.
+The C++ executable is a scaffold. The map builder already exports floor drawings and SQLite. The C++ storage adapter, pathfinding, and route interface are still to be implemented. See the [data guide](data.md) for the current table layout.

@@ -1,0 +1,5839 @@
+{
+  "version": 1,
+  "name": "Morningside v1",
+  "sources": [
+    {
+      "id": "M02",
+      "title": "Morningside accessibility map and building connections",
+      "uri": "https://publicsafety.columbia.edu/sites/default/files/content/Columbia_Univ_Morningside_Accessibility_Map_05-2019_0.pdf",
+      "local_file": "data/raw/research_2026-11-06/downloads/M02_accessibility_and_interbuilding_map_2019.pdf",
+      "notes": "Accessible entrances, elevators, ramps, a campus section, and interbuilding connections. Check present access separately."
+    },
+    {
+      "id": "E01",
+      "title": "Mudd Building and access information",
+      "uri": "https://operations.cufo.columbia.edu/content/mudd-building",
+      "local_file": null,
+      "notes": "Campus entrance at 4F. The skybridge connects Mudd 10F to CEPSR 9F."
+    },
+    {
+      "id": "E02",
+      "title": "Schapiro CEPSR building and access information",
+      "uri": "https://operations.cufo.columbia.edu/content/schapiro-cepsr",
+      "local_file": null,
+      "notes": "Main entrance, 120th Street entrance, and building connections at 9F."
+    },
+    {
+      "id": "E03",
+      "title": "Pupin Hall building and access information",
+      "uri": "https://operations.cufo.columbia.edu/content/pupin-hall",
+      "local_file": null,
+      "notes": "Entrance and accessibility information."
+    },
+    {
+      "id": "E04",
+      "title": "Northwest Corner Building access information",
+      "uri": "https://operations.cufo.columbia.edu/content/northwest-corner-building",
+      "local_file": null,
+      "notes": "NW 1F connects to Pupin 2F. The page also lists the Chandler connection."
+    },
+    {
+      "id": "E06",
+      "title": "Computer Science Building and access information",
+      "uri": "https://operations.cufo.columbia.edu/content/computer-science",
+      "local_file": null,
+      "notes": "Accessible entry through Mudd."
+    },
+    {
+      "id": "E07_02",
+      "title": "Schapiro CEPSR 7th Floor",
+      "uri": "https://www.cs.columbia.edu/speech/images/labmap2.png",
+      "local_file": "data/raw/research_2026-11-06/downloads/E07_02_Schapiro_CEPSR_7th_Floor.png",
+      "notes": "The lab page includes a CEPSR 7F diagram."
+    },
+    {
+      "id": "E08",
+      "title": "Jan Janak dissertation: Towards Self-Managing Networked Cyber-Physical Systems",
+      "uri": "https://janakj.org/pubs/jan-janak-dissertation.pdf",
+      "local_file": "data/raw/research_2026-11-06/downloads/E08_Jan_Janak_dissertation_2024.pdf",
+      "notes": "Figures 4.9 and 4.10 on PDF page 109 (printed page 87) show CEPSR 4F and 7F. Both scans are available as separate images."
+    },
+    {
+      "id": "E13_01",
+      "title": "Pupin Hall floor guide PDF, 1F–14F",
+      "uri": "https://www.physics.columbia.edu/sites/default/files/content/Website%20resources%20tab/Pupin_all%20floors%202pgs.pdf",
+      "local_file": "data/raw/research_2026-11-06/downloads/E13_01_Pupin_floors_1-14.pdf",
+      "notes": "PDF page 1 covers 8F–14F, page 2 covers 1F–7F. Campus entry is 5F and street level is 2F. Positions are schematic."
+    },
+    {
+      "id": "field-01-01",
+      "title": "CEPSR 4F egress diagram",
+      "uri": "data/raw/field-survey/batch-01/cepsr/01_cepsr_4f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-01/cepsr/01_cepsr_4f_egress.jpg",
+      "notes": "Matches CEPSR 4F scan D01 after rotation. The curved room, room suffixes, elevator symbols, and exits line up.",
+      "sha256": "9b11db687e9d7d7c1a47fcc77f178da15501eb495787e0178f951c8809d65cff"
+    },
+    {
+      "id": "field-01-02",
+      "title": "CEPSR 9F egress diagram",
+      "uri": "data/raw/field-survey/batch-01/cepsr/02_cepsr_9f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-01/cepsr/02_cepsr_9f_egress.jpg",
+      "notes": "Same sign style as CEPSR 4F. The diagram shows Stairs W and E, labs, and a loop corridor. The floor number comes from the field label.",
+      "sha256": "aae0550017bb95fd961e462d94f18b6595a9d37b5d4c946d302232d6080e740e"
+    },
+    {
+      "id": "field-01-03",
+      "title": "Mudd directory",
+      "uri": "data/raw/field-survey/batch-01/mudd/03_mudd_engineering_directory.jpg",
+      "local_file": "data/raw/field-survey/batch-01/mudd/03_mudd_engineering_directory.jpg",
+      "notes": "Columbia Engineering directory. Most entries are in Mudd. Some point to Engineering Terrace, Hamilton, Lerner, and Low Library. The photo location has no floor label.",
+      "sha256": "83df9bd8480a11cb2b6f6f708265e1539813242515cf3c8c2c50d411b1cb772c"
+    },
+    {
+      "id": "field-01-04",
+      "title": "NW 4F directory",
+      "uri": "data/raw/field-survey/batch-01/nw/04_nw_400_level_directory.jpg",
+      "local_file": "data/raw/field-survey/batch-01/nw/04_nw_400_level_directory.jpg",
+      "notes": "The sign names Northwest Corner Building and marks the 400 Level.",
+      "sha256": "5e0ffd8c9da8900d5052cb49aa478b9411e4daf1fc63116d3bf2bccb27cc16a7"
+    },
+    {
+      "id": "field-01-05",
+      "title": "NW 4F egress diagram",
+      "uri": "data/raw/field-survey/batch-01/nw/05_nw_4f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-01/nw/05_nw_4f_egress.jpg",
+      "notes": "Elevator Bank C, Stairs T and U, and exits. The field label gives 4F.",
+      "sha256": "62d540f5433cf056e0af4f50bdec1679dfee974aaaabb4c54fa90566e9521d52"
+    },
+    {
+      "id": "field-01-06",
+      "title": "NW 5F egress diagram",
+      "uri": "data/raw/field-survey/batch-01/nw/06_nw_5f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-01/nw/06_nw_5f_egress.jpg",
+      "notes": "Elevator Bank C and Stairs T and U. The display shows car position 13. The field label gives 5F.",
+      "sha256": "3a0401709ac236016e8fbbe5f837018ce96035841cb8cc41b7c659779b0fe2fe"
+    },
+    {
+      "id": "field-01-07",
+      "title": "NW 6F egress diagram",
+      "uri": "data/raw/field-survey/batch-01/nw/07_nw_6f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-01/nw/07_nw_6f_egress.jpg",
+      "notes": "Elevator Bank C and a slightly cropped plan. The field label gives 6F.",
+      "sha256": "96a0eaf574894a55cf255a9d8df2227c68a99c0fe04764abb5c928c67f772d70"
+    },
+    {
+      "id": "field-02-01",
+      "title": "NW 1F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/01_nw_1f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/01_nw_1f_egress.jpg",
+      "notes": "Bank B, Stair T, and several exits. The Pupin passage at the south end comes from the field note.",
+      "sha256": "6b787489b80f3129b5de6618a160b8402942965720eb30d2e9f82bc4b3ea175e"
+    },
+    {
+      "id": "field-02-02",
+      "title": "NW 2F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/02_nw_2f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/02_nw_2f_egress.jpg",
+      "notes": "Bank B, Stair T, restrooms, and an exit mark.",
+      "sha256": "d2659459ec529279f98ccfa04a6df3334dd7b56bcb3f0b7f20223168203445ab"
+    },
+    {
+      "id": "field-02-03",
+      "title": "NW 11M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/03_nw_11m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/03_nw_11m_egress.jpg",
+      "notes": "The plan resembles photo 9. Both were labeled 11M in the field.",
+      "sha256": "a7b39dbdb9722724c227e2c42d0da88358be0fa9b3ef7fd07d2cf3601cdf0da5"
+    },
+    {
+      "id": "field-02-04",
+      "title": "NW 14F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/04_nw_14f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/04_nw_14f_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The floor number comes from the field label.",
+      "sha256": "90df3bfcaff14411f9abf7a8dfbdb0828bffc2052ec65c6510251cf5a3900fc1"
+    },
+    {
+      "id": "field-02-05",
+      "title": "NW 13M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/05_nw_13m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/05_nw_13m_egress.jpg",
+      "notes": "Bank C, Stairs T and U, restroom symbols, and a crossed area.",
+      "sha256": "478c7e8dd15d4d1ed28882bf160e59d3bce5949ec0575e328f575569507b6574"
+    },
+    {
+      "id": "field-02-06",
+      "title": "NW 13F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/06_nw_13f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/06_nw_13f_egress.jpg",
+      "notes": "Bank C, Stairs T and U, and restroom symbols.",
+      "sha256": "77d8cb5d4300c921fbc913257f5322f40a7d2ae3722ce134e507761125fe6f75"
+    },
+    {
+      "id": "field-02-07",
+      "title": "NW 12M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/07_nw_12m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/07_nw_12m_egress.jpg",
+      "notes": "Bank C, Stairs T and U, restroom symbols, and a crossed area.",
+      "sha256": "0d3d955184b0d1f08dc2dd2ea82060aac1f598026a9cfe2a8777fd013b2016ea"
+    },
+    {
+      "id": "field-02-08",
+      "title": "NW 12F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/08_nw_12f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/08_nw_12f_egress.jpg",
+      "notes": "Bank C, Stairs T and U, and restroom symbols.",
+      "sha256": "e98780549e8c7daea6390193310ed76362e44473c87d9b8a8a80bf96ebbf400b"
+    },
+    {
+      "id": "field-02-09",
+      "title": "NW 11M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/09_nw_11m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/09_nw_11m_egress.jpg",
+      "notes": "The plan resembles photo 3. Both originals are retained under 11M.",
+      "sha256": "7911835f6b567982e1fac2603e3a43b25624df782957e2eca3359d681de160a2"
+    },
+    {
+      "id": "field-02-10",
+      "title": "NW 11F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/10_nw_11f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/10_nw_11f_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The layout resembles adjacent floors.",
+      "sha256": "a1f93e12a53de6867b2927b382c3ee6a49842a5bfc94bc15649ee62fc8d587be"
+    },
+    {
+      "id": "field-02-11",
+      "title": "NW 10M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/11_nw_10m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/11_nw_10m_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The layout resembles adjacent floors.",
+      "sha256": "5712be9117b23fb757ccfd3b55962108b6c936d8094d9d7be9684e28d8261730"
+    },
+    {
+      "id": "field-02-12",
+      "title": "NW 10F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/12_nw_10f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/12_nw_10f_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The layout resembles adjacent floors.",
+      "sha256": "7e168638129625025c803958232f1a53715946e72d39c89306af451214bd1382"
+    },
+    {
+      "id": "field-02-13",
+      "title": "NW 9M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/13_nw_9m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/13_nw_9m_egress.jpg",
+      "notes": "Bank C, Stairs T and U, restroom symbols, and two position marks.",
+      "sha256": "f13467fa7b4e70b4d26e89f65c6fcfef5dbd79fced555a7d53fb4d374ad63cfc"
+    },
+    {
+      "id": "field-02-14",
+      "title": "NW 9F directory",
+      "uri": "data/raw/field-survey/batch-02/nw/14_nw_9f_directory.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/14_nw_9f_directory.jpg",
+      "notes": "The fixed directory identifies NW 9F. Destination-floor labels on the far side of the connections still need confirmation.",
+      "sha256": "1f8acc678aa3009778ca939bc65fec5ca7cb25ae7584ce210259d4468ad8fd02"
+    },
+    {
+      "id": "field-02-15",
+      "title": "NW 9F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/15_nw_9f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/15_nw_9f_egress.jpg",
+      "notes": "Bank C and Stairs T and U. Photo 14 is the separate directory sign.",
+      "sha256": "58d3f5ef4cea85e8931b1bb1458a27e94c1e423e14cc17d07d0f862df0adb6c2"
+    },
+    {
+      "id": "field-02-16",
+      "title": "NW 8M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/16_nw_8m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/16_nw_8m_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The elevator display reads 9.",
+      "sha256": "337a644f3e571760e3d4f69554b5adbc37268691b8af275a6dc356bd9c178203"
+    },
+    {
+      "id": "field-02-17",
+      "title": "NW 8F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/17_nw_8f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/17_nw_8f_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The elevator display reads 12M.",
+      "sha256": "8bdea2032dcebe3b9bea55b0972883049b524e9a4e22b4a38beaa8e1a8199c08"
+    },
+    {
+      "id": "field-02-18",
+      "title": "NW 7M egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/18_nw_7m_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/18_nw_7m_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The elevator display reads 1.",
+      "sha256": "bce2a79f7db741c96229f22f141a3775189f5a391cf5a48da3f3d27fd4ff2deb"
+    },
+    {
+      "id": "field-02-19",
+      "title": "NW 7F egress diagram",
+      "uri": "data/raw/field-survey/batch-02/nw/19_nw_7f_egress.jpg",
+      "local_file": "data/raw/field-survey/batch-02/nw/19_nw_7f_egress.jpg",
+      "notes": "Bank C and Stairs T and U. The elevator display reads 8.",
+      "sha256": "9bece4c5f2e6c7ddcc86d78187beed1097fb07c1bf54aa9397e616aa88f4d3d9"
+    },
+    {
+      "id": "field-03-01",
+      "title": "Mudd 9F hand-drawn layout",
+      "uri": "data/raw/field-survey/batch-03/mudd/01_mudd_typical_floor_sketch.jpg",
+      "local_file": "data/raw/field-survey/batch-03/mudd/01_mudd_typical_floor_sketch.jpg",
+      "notes": "Hand-drawn 9F example. A note on the sketch puts the CEPSR 9F bridge at Mudd 10F.",
+      "sha256": "1495aeb882c0b17af8e33d1b3fe804ccea9db6f4dc2bfd266e8673ea5edf503c"
+    },
+    {
+      "id": "route-field-02",
+      "title": "Field survey batch 02 route observations",
+      "uri": "data/raw/field-survey/batch-02/index.json",
+      "local_file": "data/raw/field-survey/batch-02/index.json",
+      "notes": "Field observations. Access and availability still need confirmation."
+    },
+    {
+      "id": "route-field-03",
+      "title": "Field survey batch 03 route observations",
+      "uri": "data/raw/field-survey/batch-03/index.json",
+      "local_file": "data/raw/field-survey/batch-03/index.json",
+      "notes": "Field observations. Access and availability still need confirmation."
+    }
+  ],
+  "floors": [
+    {
+      "id": "CEPSR:1F",
+      "building": "CEPSR",
+      "label": "1F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "route-field-02"
+      ]
+    },
+    {
+      "id": "CEPSR:2F",
+      "building": "CEPSR",
+      "label": "2F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "route-field-02"
+      ]
+    },
+    {
+      "id": "CEPSR:4F",
+      "building": "CEPSR",
+      "label": "4F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-01"
+      ],
+      "level_role": "campus_level",
+      "map": {
+        "source_id": "field-01-01",
+        "width": 760,
+        "height": 1080,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [95, 82],
+              [220, 82],
+              [220, 66],
+              [515, 66],
+              [515, 82],
+              [650, 82],
+              [650, 195],
+              [698, 195],
+              [698, 875],
+              [640, 875],
+              [640, 1000],
+              [323, 1000],
+              [323, 1030],
+              [154, 1030],
+              [154, 840],
+              [119, 840],
+              [173, 579],
+              [62, 579],
+              [62, 503],
+              [124, 503],
+              [124, 413],
+              [90, 413]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [98, 537],
+              [455, 537],
+              [584, 537],
+              [610, 537]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [187, 537],
+              [185, 230],
+              [606, 230],
+              [610, 537],
+              [609, 790],
+              [570, 900],
+              [350, 926],
+              [346, 1019]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [184, 548],
+              [188, 605],
+              [156, 775],
+              [182, 930],
+              [350, 926]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [224, 558],
+              [434, 558],
+              [434, 741],
+              [278, 712],
+              [224, 691]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [278, 712],
+              [434, 741],
+              [434, 872],
+              [368, 877],
+              [313, 904],
+              [231, 904],
+              [203, 827],
+              [220, 749]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [434, 741],
+              [544, 741],
+              [564, 829],
+              [564, 864],
+              [434, 872]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [436, 614],
+              [529, 614],
+              [529, 733],
+              [436, 741]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 464,
+            "y": 530
+          },
+          {
+            "id": "elevator_area",
+            "kind": "elevator",
+            "label": "Elevator symbols",
+            "x": 450,
+            "y": 463
+          },
+          {
+            "id": "stair_symbol",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 618,
+            "y": 474
+          },
+          {
+            "id": "exit_left",
+            "kind": "egress_mark",
+            "label": "EXIT (left on sign)",
+            "x": 96,
+            "y": 537
+          },
+          {
+            "id": "exit_bottom",
+            "kind": "egress_mark",
+            "label": "EXIT (bottom on sign)",
+            "x": 346,
+            "y": 1019
+          },
+          {
+            "id": "restroom_w",
+            "kind": "restroom",
+            "label": "Women (symbol)",
+            "x": 289,
+            "y": 267
+          },
+          {
+            "id": "restroom_m",
+            "kind": "restroom",
+            "label": "Men (symbol)",
+            "x": 287,
+            "y": 379
+          },
+          {
+            "id": "room_05",
+            "kind": "room_label",
+            "label": "05",
+            "x": 469,
+            "y": 681
+          },
+          {
+            "id": "room_09",
+            "kind": "room_label",
+            "label": "09",
+            "x": 590,
+            "y": 950
+          },
+          {
+            "id": "room_10",
+            "kind": "room_label",
+            "label": "10",
+            "x": 444,
+            "y": 955
+          },
+          {
+            "id": "room_12",
+            "kind": "room_label",
+            "label": "12",
+            "x": 342,
+            "y": 812
+          },
+          {
+            "id": "room_12a",
+            "kind": "room_label",
+            "label": "12A",
+            "x": 519,
+            "y": 849
+          },
+          {
+            "id": "room_14",
+            "kind": "room_label",
+            "label": "14",
+            "x": 342,
+            "y": 652
+          },
+          {
+            "id": "room_15",
+            "kind": "room_label",
+            "label": "15",
+            "x": 342,
+            "y": 460
+          },
+          {
+            "id": "room_20",
+            "kind": "room_label",
+            "label": "20",
+            "x": 151,
+            "y": 147
+          },
+          {
+            "id": "room_21",
+            "kind": "room_label",
+            "label": "21",
+            "x": 251,
+            "y": 331
+          },
+          {
+            "id": "room_22",
+            "kind": "room_label",
+            "label": "22",
+            "x": 469,
+            "y": 286
+          },
+          {
+            "id": "room_22a",
+            "kind": "room_label",
+            "label": "22A",
+            "x": 266,
+            "y": 147
+          },
+          {
+            "id": "room_22b",
+            "kind": "room_label",
+            "label": "22B",
+            "x": 413,
+            "y": 147
+          },
+          {
+            "id": "room_22c",
+            "kind": "room_label",
+            "label": "22C",
+            "x": 551,
+            "y": 147
+          },
+          {
+            "id": "room_22h",
+            "kind": "room_label",
+            "label": "22H",
+            "x": 520,
+            "y": 379
+          },
+          {
+            "id": "room_22i",
+            "kind": "room_label",
+            "label": "22I",
+            "x": 426,
+            "y": 379
+          }
+        ]
+      }
+    },
+    {
+      "id": "CEPSR:7F",
+      "building": "CEPSR",
+      "label": "7F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "E07_02",
+        "E08"
+      ]
+    },
+    {
+      "id": "CEPSR:9F",
+      "building": "CEPSR",
+      "label": "9F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-02"
+      ],
+      "map": {
+        "source_id": "field-01-02",
+        "width": 740,
+        "height": 1130,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [164, 72],
+              [566, 72],
+              [566, 202],
+              [656, 202],
+              [656, 910],
+              [567, 910],
+              [567, 1055],
+              [168, 1055],
+              [168, 914],
+              [81, 914],
+              [81, 202],
+              [164, 202]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [191, 181],
+              [536, 181],
+              [536, 549],
+              [536, 958],
+              [193, 958],
+              [193, 549],
+              [191, 181]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [193, 549],
+              [479, 549],
+              [536, 549]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [225, 215],
+              [505, 215],
+              [505, 493],
+              [225, 493]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [225, 582],
+              [505, 582],
+              [505, 924],
+              [225, 924]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 479,
+            "y": 549
+          },
+          {
+            "id": "stair_w",
+            "kind": "stairs",
+            "label": "Stair W",
+            "x": 202,
+            "y": 140
+          },
+          {
+            "id": "stair_e",
+            "kind": "stairs",
+            "label": "Stair E",
+            "x": 199,
+            "y": 1000
+          },
+          {
+            "id": "elevator_bank",
+            "kind": "elevator",
+            "label": "Elevator symbols",
+            "x": 469,
+            "y": 505
+          },
+          {
+            "id": "restroom_m",
+            "kind": "restroom",
+            "label": "M (symbol)",
+            "x": 477,
+            "y": 119
+          },
+          {
+            "id": "restroom_w",
+            "kind": "restroom",
+            "label": "W (symbol)",
+            "x": 473,
+            "y": 1012
+          },
+          {
+            "id": "room_20",
+            "kind": "room_label",
+            "label": "20",
+            "x": 330,
+            "y": 119
+          },
+          {
+            "id": "room_21",
+            "kind": "room_label",
+            "label": "21",
+            "x": 425,
+            "y": 119
+          },
+          {
+            "id": "room_08",
+            "kind": "room_label",
+            "label": "08",
+            "x": 330,
+            "y": 1012
+          },
+          {
+            "id": "room_07",
+            "kind": "room_label",
+            "label": "07",
+            "x": 423,
+            "y": 1012
+          },
+          {
+            "id": "labs_w",
+            "kind": "area_label",
+            "label": "Labs–West",
+            "x": 348,
+            "y": 347
+          },
+          {
+            "id": "labs_e",
+            "kind": "area_label",
+            "label": "Labs–East",
+            "x": 353,
+            "y": 751
+          }
+        ]
+      }
+    },
+    {
+      "id": "Mudd:1F",
+      "building": "Mudd",
+      "label": "1F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "route-field-03"
+      ],
+      "level_role": "street_exit",
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:2F",
+      "building": "Mudd",
+      "label": "2F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:3F",
+      "building": "Mudd",
+      "label": "3F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:4F",
+      "building": "Mudd",
+      "label": "4F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03",
+        "route-field-03"
+      ],
+      "level_role": "campus_level",
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:5F",
+      "building": "Mudd",
+      "label": "5F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:6F",
+      "building": "Mudd",
+      "label": "6F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:8F",
+      "building": "Mudd",
+      "label": "8F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:9F",
+      "building": "Mudd",
+      "label": "9F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03",
+        "field-03-01"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:10F",
+      "building": "Mudd",
+      "label": "10F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "route-field-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:12F",
+      "building": "Mudd",
+      "label": "12F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "Mudd:13F",
+      "building": "Mudd",
+      "label": "13F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "field-01-03"
+      ],
+      "routing_scope": "floor_only"
+    },
+    {
+      "id": "NW:1F",
+      "building": "NW",
+      "label": "1F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-04",
+        "field-02-01"
+      ],
+      "map": {
+        "source_id": "field-02-01",
+        "width": 690,
+        "height": 870,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [155, 125],
+              [246, 125],
+              [246, 94],
+              [514, 94],
+              [514, 320],
+              [552, 320],
+              [552, 497],
+              [472, 497],
+              [472, 756],
+              [404, 756],
+              [404, 811],
+              [134, 811],
+              [134, 517],
+              [194, 517],
+              [194, 203],
+              [155, 203]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [228, 164],
+              [228, 432],
+              [349, 432],
+              [462, 432],
+              [462, 202]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [349, 432],
+              [349, 583],
+              [270, 583],
+              [270, 665]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [462, 432],
+              [498, 432]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_b",
+            "kind": "elevator",
+            "label": "Bank B",
+            "x": 229,
+            "y": 361
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 193,
+            "y": 159
+          },
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 251,
+            "y": 430
+          },
+          {
+            "id": "exit_symbol",
+            "kind": "egress_mark",
+            "label": "EXIT on sign",
+            "x": 136,
+            "y": 668
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:2F",
+      "building": "NW",
+      "label": "2F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-04",
+        "field-02-02",
+        "field-02-14"
+      ],
+      "map": {
+        "source_id": "field-02-02",
+        "width": 690,
+        "height": 810,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [135, 105],
+              [538, 105],
+              [538, 526],
+              [375, 526],
+              [375, 620],
+              [337, 620],
+              [337, 752],
+              [158, 752],
+              [158, 566],
+              [135, 566]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [248, 203],
+              [248, 430],
+              [277, 430],
+              [277, 587],
+              [376, 587]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [277, 430],
+              [372, 430]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_b",
+            "kind": "elevator",
+            "label": "Bank B",
+            "x": 237,
+            "y": 354
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 218,
+            "y": 168
+          },
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 246,
+            "y": 430
+          },
+          {
+            "id": "stairs",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 402,
+            "y": 432
+          },
+          {
+            "id": "restrooms",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 202,
+            "y": 653
+          },
+          {
+            "id": "exit_symbol",
+            "kind": "egress_mark",
+            "label": "EXIT on sign",
+            "x": 383,
+            "y": 551
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:4F",
+      "building": "NW",
+      "label": "4F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-04",
+        "field-01-05",
+        "field-02-14"
+      ],
+      "level_role": "campus_level",
+      "map": {
+        "source_id": "field-01-05",
+        "width": 640,
+        "height": 1080,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [103, 69],
+              [521, 69],
+              [521, 1010],
+              [110, 1010]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [410, 288],
+              [409, 450],
+              [405, 636],
+              [440, 636],
+              [440, 955]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [409, 430],
+              [318, 430],
+              [225, 430]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Bank C",
+            "x": 408,
+            "y": 325
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 163,
+            "y": 444
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 467,
+            "y": 939
+          },
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 432,
+            "y": 341
+          },
+          {
+            "id": "exit_lobby",
+            "kind": "egress_mark",
+            "label": "EXIT by lobby",
+            "x": 520,
+            "y": 475
+          },
+          {
+            "id": "exit_lower",
+            "kind": "egress_mark",
+            "label": "EXIT on sign",
+            "x": 515,
+            "y": 950
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:5F",
+      "building": "NW",
+      "label": "5F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-06",
+        "field-01-04",
+        "field-02-14"
+      ],
+      "map": {
+        "source_id": "field-01-06",
+        "width": 640,
+        "height": 1080,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [105, 82],
+              [509, 82],
+              [509, 992],
+              [111, 992]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [404, 302],
+              [403, 524],
+              [402, 780],
+              [408, 897],
+              [460, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [404, 302],
+              [318, 302],
+              [208, 353]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Bank C",
+            "x": 398,
+            "y": 326
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 164,
+            "y": 368
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 465,
+            "y": 923
+          },
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 421,
+            "y": 316
+          },
+          {
+            "id": "restrooms",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 198,
+            "y": 923
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:6F",
+      "building": "NW",
+      "label": "6F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-07",
+        "field-01-04",
+        "field-02-14"
+      ],
+      "map": {
+        "source_id": "field-01-07",
+        "width": 640,
+        "height": 1080,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [105, 77],
+              [445, 77],
+              [445, 215],
+              [516, 215],
+              [516, 437],
+              [445, 437],
+              [445, 1005],
+              [114, 1005]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [380, 275],
+              [380, 475],
+              [379, 784],
+              [381, 924]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [380, 418],
+              [445, 418]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Bank C",
+            "x": 351,
+            "y": 301
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 438,
+            "y": 421
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 422,
+            "y": 949
+          },
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 365,
+            "y": 337
+          },
+          {
+            "id": "restrooms",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 160,
+            "y": 932
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:7F",
+      "building": "NW",
+      "label": "7F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-19"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-19",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 200],
+              [524, 200],
+              [524, 365],
+              [447, 365],
+              [447, 949],
+              [392, 949],
+              [392, 1001],
+              [305, 1001],
+              [330, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 332],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 332],
+              [375, 332],
+              [420, 332]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 322
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 307
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 355
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:7M",
+      "building": "NW",
+      "label": "7M",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-18"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-18",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 200],
+              [524, 200],
+              [524, 365],
+              [447, 365],
+              [447, 949],
+              [392, 949],
+              [392, 1001],
+              [305, 1001],
+              [330, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [119, 468],
+              [301, 468],
+              [301, 923],
+              [119, 923]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 353],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 353],
+              [375, 353],
+              [420, 353]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 343
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 328
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 376
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 449
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:8F",
+      "building": "NW",
+      "label": "8F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-17"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-17",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 200],
+              [524, 200],
+              [524, 365],
+              [447, 365],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 323],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 323],
+              [375, 323],
+              [420, 323]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 313
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 298
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 346
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 419
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:8M",
+      "building": "NW",
+      "label": "8M",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-16"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-16",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 200],
+              [524, 200],
+              [524, 365],
+              [447, 365],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [119, 468],
+              [301, 468],
+              [301, 923],
+              [119, 923]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 347],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 347],
+              [375, 347],
+              [420, 347]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 337
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 322
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 370
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 443
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:9F",
+      "building": "NW",
+      "label": "9F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-14",
+        "field-02-15"
+      ],
+      "map": {
+        "source_id": "field-02-15",
+        "width": 640,
+        "height": 1080,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [107, 89],
+              [451, 89],
+              [451, 227],
+              [519, 227],
+              [519, 353],
+              [451, 353],
+              [451, 821],
+              [419, 821],
+              [419, 959],
+              [298, 1007],
+              [323, 959],
+              [109, 959]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [349, 324],
+              [351, 503],
+              [353, 777],
+              [356, 898]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [351, 324],
+              [433, 324],
+              [465, 303]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Bank C",
+            "x": 327,
+            "y": 343
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 441,
+            "y": 342
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 406,
+            "y": 879
+          },
+          {
+            "id": "you_are_here",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 351,
+            "y": 338
+          },
+          {
+            "id": "restrooms",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 451,
+            "y": 420
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:9M",
+      "building": "NW",
+      "label": "9M",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-13"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-13",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [119, 468],
+              [301, 468],
+              [301, 923],
+              [119, 923]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 348],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 348],
+              [375, 348],
+              [420, 348]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 338
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 323
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 371
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 444
+          },
+          {
+            "id": "map_anchor_2",
+            "kind": "map_anchor",
+            "label": "Second you-are-here marker",
+            "x": 284,
+            "y": 397
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:10F",
+      "building": "NW",
+      "label": "10F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-12"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-12",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 307],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 307],
+              [375, 307],
+              [420, 307]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 297
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 282
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 330
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:10M",
+      "building": "NW",
+      "label": "10M",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-11"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-11",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 307],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 307],
+              [375, 307],
+              [420, 307]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 297
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 282
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 330
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:11F",
+      "building": "NW",
+      "label": "11F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-10"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-10",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 307],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 307],
+              [375, 307],
+              [420, 307]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 297
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 282
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 330
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:11M",
+      "building": "NW",
+      "label": "11M",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-03",
+        "field-02-09"
+      ],
+      "label_status": "two_photos_with_same_field_label",
+      "notes": "Provisional 11M schematic uses photo 3. Both photos are indexed under the same field label. Await a fixed floor marker to confirm.",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-03",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 307],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 307],
+              [375, 307],
+              [420, 307]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 297
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 282
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 330
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:12F",
+      "building": "NW",
+      "label": "12F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-08"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-08",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 319],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 319],
+              [375, 319],
+              [420, 319]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 309
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 294
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 342
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 415
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:12M",
+      "building": "NW",
+      "label": "12M",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-07"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-07",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [119, 468],
+              [301, 468],
+              [301, 923],
+              [119, 923]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 337],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 337],
+              [375, 337],
+              [420, 337]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 327
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 312
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 360
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 433
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:13F",
+      "building": "NW",
+      "label": "13F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-06"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-06",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 326],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 326],
+              [375, 326],
+              [420, 326]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 316
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 301
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 349
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 422
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:13M",
+      "building": "NW",
+      "label": "13M",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-02-05"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-05",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "space",
+            "points": [
+              [119, 468],
+              [301, 468],
+              [301, 923],
+              [119, 923]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 334],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 334],
+              [375, 334],
+              [420, 334]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 324
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 309
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 357
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          },
+          {
+            "id": "restroom_symbols",
+            "kind": "restroom",
+            "label": "Restroom symbols",
+            "x": 423,
+            "y": 430
+          }
+        ]
+      }
+    },
+    {
+      "id": "NW:14F",
+      "building": "NW",
+      "label": "14F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "field-01-04",
+        "field-02-04"
+      ],
+      "label_status": "field_label_only",
+      "map": {
+        "width": 600,
+        "height": 1040,
+        "source_id": "field-02-04",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [104, 85],
+              [447, 85],
+              [447, 949],
+              [392, 949],
+              [104, 949]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [375, 310],
+              [375, 480],
+              [375, 820],
+              [375, 897]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [286, 310],
+              [375, 310],
+              [420, 310]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "bank_c",
+            "kind": "elevator",
+            "label": "Elevator Bank C",
+            "x": 284,
+            "y": 300
+          },
+          {
+            "id": "map_anchor",
+            "kind": "map_anchor",
+            "label": "You are here",
+            "x": 358,
+            "y": 285
+          },
+          {
+            "id": "stair_t",
+            "kind": "stairs",
+            "label": "Stair T",
+            "x": 423,
+            "y": 333
+          },
+          {
+            "id": "stair_u",
+            "kind": "stairs",
+            "label": "Stair U",
+            "x": 401,
+            "y": 895
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:1F",
+      "building": "Pupin",
+      "label": "1F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 2,
+      "level_role": null,
+      "map": {
+        "source_id": "E13_01",
+        "width": 980,
+        "height": 320,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [63, 83],
+              [888, 83],
+              [930, 277],
+              [732, 277],
+              [725, 255],
+              [267, 255],
+              [258, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [95, 172],
+              [395, 172],
+              [470, 172],
+              [512, 172],
+              [562, 172],
+              [860, 172]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol",
+            "x": 512,
+            "y": 135
+          },
+          {
+            "id": "stairs",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 562,
+            "y": 138
+          },
+          {
+            "id": "room_105",
+            "kind": "room_label",
+            "label": "105",
+            "x": 824,
+            "y": 136
+          },
+          {
+            "id": "room_104",
+            "kind": "room_label",
+            "label": "104",
+            "x": 813,
+            "y": 247
+          },
+          {
+            "id": "room_111",
+            "kind": "room_label",
+            "label": "111",
+            "x": 595,
+            "y": 113
+          },
+          {
+            "id": "room_113",
+            "kind": "room_label",
+            "label": "113",
+            "x": 634,
+            "y": 113
+          },
+          {
+            "id": "room_109",
+            "kind": "room_label",
+            "label": "109",
+            "x": 691,
+            "y": 113
+          },
+          {
+            "id": "room_124",
+            "kind": "room_label",
+            "label": "124",
+            "x": 348,
+            "y": 223
+          },
+          {
+            "id": "room_120",
+            "kind": "room_label",
+            "label": "120",
+            "x": 413,
+            "y": 223
+          },
+          {
+            "id": "room_118",
+            "kind": "room_label",
+            "label": "118",
+            "x": 483,
+            "y": 223
+          },
+          {
+            "id": "room_114",
+            "kind": "room_label",
+            "label": "114",
+            "x": 555,
+            "y": 223
+          },
+          {
+            "id": "room_110",
+            "kind": "room_label",
+            "label": "110",
+            "x": 659,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:2F",
+      "building": "Pupin",
+      "label": "2F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 2,
+      "level_role": "street_level",
+      "map": {
+        "source_id": "E13_01",
+        "width": 980,
+        "height": 320,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [63, 83],
+              [888, 83],
+              [930, 277],
+              [732, 277],
+              [725, 255],
+              [267, 255],
+              [258, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [95, 172],
+              [395, 172],
+              [470, 172],
+              [512, 172],
+              [562, 172],
+              [860, 172]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [470, 172],
+              [470, 265]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol",
+            "x": 512,
+            "y": 132
+          },
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 395,
+            "y": 135
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 562,
+            "y": 135
+          },
+          {
+            "id": "street_level",
+            "kind": "entrance",
+            "label": "Street level (diagram)",
+            "x": 470,
+            "y": 265
+          },
+          {
+            "id": "room_214",
+            "kind": "room_label",
+            "label": "214",
+            "x": 638,
+            "y": 229
+          },
+          {
+            "id": "room_227",
+            "kind": "room_label",
+            "label": "227",
+            "x": 273,
+            "y": 132
+          },
+          {
+            "id": "room_207",
+            "kind": "room_label",
+            "label": "207",
+            "x": 789,
+            "y": 113
+          },
+          {
+            "id": "room_224",
+            "kind": "room_label",
+            "label": "224",
+            "x": 312,
+            "y": 223
+          },
+          {
+            "id": "room_222",
+            "kind": "room_label",
+            "label": "222",
+            "x": 420,
+            "y": 223
+          },
+          {
+            "id": "room_208",
+            "kind": "room_label",
+            "label": "208",
+            "x": 798,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:3F",
+      "building": "Pupin",
+      "label": "3F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 2,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [125, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [821, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_329",
+            "kind": "room_label",
+            "label": "329",
+            "x": 159,
+            "y": 113
+          },
+          {
+            "id": "room_325",
+            "kind": "room_label",
+            "label": "325",
+            "x": 328,
+            "y": 113
+          },
+          {
+            "id": "room_313",
+            "kind": "room_label",
+            "label": "313",
+            "x": 630,
+            "y": 113
+          },
+          {
+            "id": "room_307",
+            "kind": "room_label",
+            "label": "307",
+            "x": 787,
+            "y": 113
+          },
+          {
+            "id": "room_328",
+            "kind": "room_label",
+            "label": "328",
+            "x": 147,
+            "y": 223
+          },
+          {
+            "id": "room_318",
+            "kind": "room_label",
+            "label": "318",
+            "x": 463,
+            "y": 223
+          },
+          {
+            "id": "room_301",
+            "kind": "room_label",
+            "label": "301",
+            "x": 807,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:4F",
+      "building": "Pupin",
+      "label": "4F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 2,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [270, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [704, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_425",
+            "kind": "room_label",
+            "label": "425",
+            "x": 328,
+            "y": 113
+          },
+          {
+            "id": "room_413",
+            "kind": "room_label",
+            "label": "413",
+            "x": 619,
+            "y": 113
+          },
+          {
+            "id": "room_428",
+            "kind": "room_label",
+            "label": "428",
+            "x": 156,
+            "y": 223
+          },
+          {
+            "id": "room_424",
+            "kind": "room_label",
+            "label": "424",
+            "x": 328,
+            "y": 223
+          },
+          {
+            "id": "room_420",
+            "kind": "room_label",
+            "label": "420",
+            "x": 446,
+            "y": 223
+          },
+          {
+            "id": "room_414",
+            "kind": "room_label",
+            "label": "414",
+            "x": 571,
+            "y": 223
+          },
+          {
+            "id": "room_412",
+            "kind": "room_label",
+            "label": "412",
+            "x": 660,
+            "y": 223
+          },
+          {
+            "id": "room_401",
+            "kind": "room_label",
+            "label": "401",
+            "x": 814,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:5F",
+      "building": "Pupin",
+      "label": "5F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 2,
+      "level_role": "campus_level",
+      "map": {
+        "source_id": "E13_01",
+        "width": 980,
+        "height": 320,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [63, 83],
+              [888, 83],
+              [930, 252],
+              [732, 252],
+              [725, 225],
+              [539, 225],
+              [539, 287],
+              [406, 287],
+              [406, 225],
+              [267, 225],
+              [258, 252],
+              [36, 252]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [95, 172],
+              [395, 172],
+              [470, 172],
+              [512, 172],
+              [562, 172],
+              [860, 172]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [470, 172],
+              [470, 265]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol",
+            "x": 512,
+            "y": 133
+          },
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 395,
+            "y": 134
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 562,
+            "y": 134
+          },
+          {
+            "id": "lobby",
+            "kind": "entrance",
+            "label": "Pupin Lobby / Campus Level",
+            "x": 470,
+            "y": 265
+          },
+          {
+            "id": "room_522",
+            "kind": "room_label",
+            "label": "522",
+            "x": 331,
+            "y": 228
+          },
+          {
+            "id": "room_513",
+            "kind": "room_label",
+            "label": "513",
+            "x": 674,
+            "y": 125
+          },
+          {
+            "id": "room_535",
+            "kind": "room_label",
+            "label": "535",
+            "x": 147,
+            "y": 113
+          },
+          {
+            "id": "room_527",
+            "kind": "room_label",
+            "label": "527",
+            "x": 299,
+            "y": 113
+          },
+          {
+            "id": "room_503",
+            "kind": "room_label",
+            "label": "503",
+            "x": 821,
+            "y": 113
+          },
+          {
+            "id": "room_532",
+            "kind": "room_label",
+            "label": "532",
+            "x": 115,
+            "y": 223
+          },
+          {
+            "id": "room_528",
+            "kind": "room_label",
+            "label": "528",
+            "x": 215,
+            "y": 223
+          },
+          {
+            "id": "room_514",
+            "kind": "room_label",
+            "label": "514",
+            "x": 590,
+            "y": 223
+          },
+          {
+            "id": "room_512",
+            "kind": "room_label",
+            "label": "512",
+            "x": 638,
+            "y": 223
+          },
+          {
+            "id": "room_510",
+            "kind": "room_label",
+            "label": "510",
+            "x": 689,
+            "y": 223
+          },
+          {
+            "id": "room_506",
+            "kind": "room_label",
+            "label": "506",
+            "x": 772,
+            "y": 223
+          },
+          {
+            "id": "room_502",
+            "kind": "room_label",
+            "label": "502",
+            "x": 872,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:6F",
+      "building": "Pupin",
+      "label": "6F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 2,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [99, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [858, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_636",
+            "kind": "room_label",
+            "label": "636",
+            "x": 113,
+            "y": 113
+          },
+          {
+            "id": "room_629",
+            "kind": "room_label",
+            "label": "629",
+            "x": 221,
+            "y": 113
+          },
+          {
+            "id": "room_625",
+            "kind": "room_label",
+            "label": "625",
+            "x": 350,
+            "y": 113
+          },
+          {
+            "id": "room_613",
+            "kind": "room_label",
+            "label": "613",
+            "x": 590,
+            "y": 113
+          },
+          {
+            "id": "room_611",
+            "kind": "room_label",
+            "label": "611",
+            "x": 638,
+            "y": 113
+          },
+          {
+            "id": "room_609",
+            "kind": "room_label",
+            "label": "609",
+            "x": 682,
+            "y": 113
+          },
+          {
+            "id": "room_607",
+            "kind": "room_label",
+            "label": "607",
+            "x": 732,
+            "y": 113
+          },
+          {
+            "id": "room_605",
+            "kind": "room_label",
+            "label": "605",
+            "x": 807,
+            "y": 113
+          },
+          {
+            "id": "room_632",
+            "kind": "room_label",
+            "label": "632",
+            "x": 235,
+            "y": 223
+          },
+          {
+            "id": "room_622",
+            "kind": "room_label",
+            "label": "622",
+            "x": 389,
+            "y": 223
+          },
+          {
+            "id": "room_620",
+            "kind": "room_label",
+            "label": "620",
+            "x": 448,
+            "y": 223
+          },
+          {
+            "id": "room_616",
+            "kind": "room_label",
+            "label": "616",
+            "x": 531,
+            "y": 223
+          },
+          {
+            "id": "room_614",
+            "kind": "room_label",
+            "label": "614",
+            "x": 584,
+            "y": 223
+          },
+          {
+            "id": "room_612",
+            "kind": "room_label",
+            "label": "612",
+            "x": 626,
+            "y": 223
+          },
+          {
+            "id": "room_610",
+            "kind": "room_label",
+            "label": "610",
+            "x": 676,
+            "y": 223
+          },
+          {
+            "id": "room_608",
+            "kind": "room_label",
+            "label": "608",
+            "x": 745,
+            "y": 223
+          },
+          {
+            "id": "room_606",
+            "kind": "room_label",
+            "label": "606",
+            "x": 818,
+            "y": 223
+          },
+          {
+            "id": "room_604",
+            "kind": "room_label",
+            "label": "604",
+            "x": 829,
+            "y": 245
+          },
+          {
+            "id": "room_602",
+            "kind": "room_label",
+            "label": "602",
+            "x": 888,
+            "y": 223
+          },
+          {
+            "id": "room_601",
+            "kind": "room_label",
+            "label": "601",
+            "x": 872,
+            "y": 201
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:7F",
+      "building": "Pupin",
+      "label": "7F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 2,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [99, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [858, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_731",
+            "kind": "room_label",
+            "label": "731",
+            "x": 132,
+            "y": 113
+          },
+          {
+            "id": "room_729",
+            "kind": "room_label",
+            "label": "729",
+            "x": 176,
+            "y": 113
+          },
+          {
+            "id": "room_727",
+            "kind": "room_label",
+            "label": "727",
+            "x": 253,
+            "y": 113
+          },
+          {
+            "id": "room_725",
+            "kind": "room_label",
+            "label": "725",
+            "x": 335,
+            "y": 113
+          },
+          {
+            "id": "room_713",
+            "kind": "room_label",
+            "label": "713",
+            "x": 591,
+            "y": 113
+          },
+          {
+            "id": "room_707",
+            "kind": "room_label",
+            "label": "707",
+            "x": 659,
+            "y": 113
+          },
+          {
+            "id": "room_705",
+            "kind": "room_label",
+            "label": "705",
+            "x": 823,
+            "y": 113
+          },
+          {
+            "id": "room_732",
+            "kind": "room_label",
+            "label": "732",
+            "x": 104,
+            "y": 223
+          },
+          {
+            "id": "room_730",
+            "kind": "room_label",
+            "label": "730",
+            "x": 169,
+            "y": 223
+          },
+          {
+            "id": "room_728",
+            "kind": "room_label",
+            "label": "728",
+            "x": 227,
+            "y": 223
+          },
+          {
+            "id": "room_726",
+            "kind": "room_label",
+            "label": "726",
+            "x": 284,
+            "y": 223
+          },
+          {
+            "id": "room_724",
+            "kind": "room_label",
+            "label": "724",
+            "x": 335,
+            "y": 223
+          },
+          {
+            "id": "room_722",
+            "kind": "room_label",
+            "label": "722",
+            "x": 380,
+            "y": 223
+          },
+          {
+            "id": "room_720",
+            "kind": "room_label",
+            "label": "720",
+            "x": 428,
+            "y": 223
+          },
+          {
+            "id": "room_718",
+            "kind": "room_label",
+            "label": "718",
+            "x": 481,
+            "y": 223
+          },
+          {
+            "id": "room_716",
+            "kind": "room_label",
+            "label": "716",
+            "x": 525,
+            "y": 223
+          },
+          {
+            "id": "room_714",
+            "kind": "room_label",
+            "label": "714",
+            "x": 576,
+            "y": 223
+          },
+          {
+            "id": "room_712",
+            "kind": "room_label",
+            "label": "712",
+            "x": 655,
+            "y": 223
+          },
+          {
+            "id": "room_704",
+            "kind": "room_label",
+            "label": "704",
+            "x": 795,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:8F",
+      "building": "Pupin",
+      "label": "8F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 1,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [99, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [858, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_831",
+            "kind": "room_label",
+            "label": "831",
+            "x": 166,
+            "y": 113
+          },
+          {
+            "id": "room_809",
+            "kind": "room_label",
+            "label": "809",
+            "x": 663,
+            "y": 113
+          },
+          {
+            "id": "room_807",
+            "kind": "room_label",
+            "label": "807",
+            "x": 723,
+            "y": 113
+          },
+          {
+            "id": "room_805",
+            "kind": "room_label",
+            "label": "805",
+            "x": 772,
+            "y": 113
+          },
+          {
+            "id": "room_803",
+            "kind": "room_label",
+            "label": "803",
+            "x": 810,
+            "y": 113
+          },
+          {
+            "id": "room_801",
+            "kind": "room_label",
+            "label": "801",
+            "x": 854,
+            "y": 113
+          },
+          {
+            "id": "room_828",
+            "kind": "room_label",
+            "label": "828",
+            "x": 220,
+            "y": 223
+          },
+          {
+            "id": "room_826",
+            "kind": "room_label",
+            "label": "826",
+            "x": 290,
+            "y": 223
+          },
+          {
+            "id": "room_824",
+            "kind": "room_label",
+            "label": "824",
+            "x": 336,
+            "y": 223
+          },
+          {
+            "id": "room_822",
+            "kind": "room_label",
+            "label": "822",
+            "x": 381,
+            "y": 223
+          },
+          {
+            "id": "room_818",
+            "kind": "room_label",
+            "label": "818",
+            "x": 437,
+            "y": 223
+          },
+          {
+            "id": "room_814",
+            "kind": "room_label",
+            "label": "814",
+            "x": 551,
+            "y": 223
+          },
+          {
+            "id": "room_810",
+            "kind": "room_label",
+            "label": "810",
+            "x": 627,
+            "y": 223
+          },
+          {
+            "id": "room_808",
+            "kind": "room_label",
+            "label": "808",
+            "x": 668,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:9F",
+      "building": "Pupin",
+      "label": "9F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 1,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [99, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [858, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_934",
+            "kind": "room_label",
+            "label": "934",
+            "x": 139,
+            "y": 113
+          },
+          {
+            "id": "room_913",
+            "kind": "room_label",
+            "label": "913",
+            "x": 590,
+            "y": 113
+          },
+          {
+            "id": "room_911",
+            "kind": "room_label",
+            "label": "911",
+            "x": 639,
+            "y": 113
+          },
+          {
+            "id": "room_909",
+            "kind": "room_label",
+            "label": "909",
+            "x": 690,
+            "y": 113
+          },
+          {
+            "id": "room_907",
+            "kind": "room_label",
+            "label": "907",
+            "x": 774,
+            "y": 113
+          },
+          {
+            "id": "room_905",
+            "kind": "room_label",
+            "label": "905",
+            "x": 867,
+            "y": 113
+          },
+          {
+            "id": "room_932",
+            "kind": "room_label",
+            "label": "932",
+            "x": 134,
+            "y": 223
+          },
+          {
+            "id": "room_928",
+            "kind": "room_label",
+            "label": "928",
+            "x": 221,
+            "y": 223
+          },
+          {
+            "id": "room_926",
+            "kind": "room_label",
+            "label": "926",
+            "x": 307,
+            "y": 223
+          },
+          {
+            "id": "room_924",
+            "kind": "room_label",
+            "label": "924",
+            "x": 340,
+            "y": 223
+          },
+          {
+            "id": "room_922",
+            "kind": "room_label",
+            "label": "922",
+            "x": 383,
+            "y": 223
+          },
+          {
+            "id": "room_920",
+            "kind": "room_label",
+            "label": "920",
+            "x": 432,
+            "y": 223
+          },
+          {
+            "id": "room_918",
+            "kind": "room_label",
+            "label": "918",
+            "x": 479,
+            "y": 223
+          },
+          {
+            "id": "room_916",
+            "kind": "room_label",
+            "label": "916",
+            "x": 523,
+            "y": 223
+          },
+          {
+            "id": "room_914",
+            "kind": "room_label",
+            "label": "914",
+            "x": 574,
+            "y": 223
+          },
+          {
+            "id": "room_912",
+            "kind": "room_label",
+            "label": "912",
+            "x": 620,
+            "y": 223
+          },
+          {
+            "id": "room_910",
+            "kind": "room_label",
+            "label": "910",
+            "x": 664,
+            "y": 223
+          },
+          {
+            "id": "room_906",
+            "kind": "room_label",
+            "label": "906",
+            "x": 748,
+            "y": 223
+          },
+          {
+            "id": "room_904",
+            "kind": "room_label",
+            "label": "904",
+            "x": 846,
+            "y": 196
+          },
+          {
+            "id": "room_903",
+            "kind": "room_label",
+            "label": "903",
+            "x": 876,
+            "y": 223
+          },
+          {
+            "id": "room_902",
+            "kind": "room_label",
+            "label": "902",
+            "x": 877,
+            "y": 252
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:10F",
+      "building": "Pupin",
+      "label": "10F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 1,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [99, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [858, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_1031",
+            "kind": "room_label",
+            "label": "1031",
+            "x": 173,
+            "y": 113
+          },
+          {
+            "id": "room_1027",
+            "kind": "room_label",
+            "label": "1027",
+            "x": 307,
+            "y": 113
+          },
+          {
+            "id": "room_1013",
+            "kind": "room_label",
+            "label": "1013",
+            "x": 607,
+            "y": 113
+          },
+          {
+            "id": "room_1011",
+            "kind": "room_label",
+            "label": "1011",
+            "x": 657,
+            "y": 113
+          },
+          {
+            "id": "room_1009",
+            "kind": "room_label",
+            "label": "1009",
+            "x": 705,
+            "y": 113
+          },
+          {
+            "id": "room_1007",
+            "kind": "room_label",
+            "label": "1007",
+            "x": 755,
+            "y": 113
+          },
+          {
+            "id": "room_1028",
+            "kind": "room_label",
+            "label": "1028",
+            "x": 169,
+            "y": 223
+          },
+          {
+            "id": "room_1026",
+            "kind": "room_label",
+            "label": "1026",
+            "x": 295,
+            "y": 223
+          },
+          {
+            "id": "room_1024",
+            "kind": "room_label",
+            "label": "1024",
+            "x": 347,
+            "y": 223
+          },
+          {
+            "id": "room_1022",
+            "kind": "room_label",
+            "label": "1022",
+            "x": 396,
+            "y": 223
+          },
+          {
+            "id": "room_1020",
+            "kind": "room_label",
+            "label": "1020",
+            "x": 440,
+            "y": 223
+          },
+          {
+            "id": "room_1018",
+            "kind": "room_label",
+            "label": "1018",
+            "x": 486,
+            "y": 223
+          },
+          {
+            "id": "room_1016",
+            "kind": "room_label",
+            "label": "1016",
+            "x": 535,
+            "y": 223
+          },
+          {
+            "id": "room_1014",
+            "kind": "room_label",
+            "label": "1014",
+            "x": 586,
+            "y": 223
+          },
+          {
+            "id": "room_1012",
+            "kind": "room_label",
+            "label": "1012",
+            "x": 630,
+            "y": 223
+          },
+          {
+            "id": "room_1010",
+            "kind": "room_label",
+            "label": "1010",
+            "x": 674,
+            "y": 223
+          },
+          {
+            "id": "room_1008",
+            "kind": "room_label",
+            "label": "1008",
+            "x": 727,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:11F",
+      "building": "Pupin",
+      "label": "11F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 1,
+      "level_role": null,
+      "map": {
+        "source_id": "E13_01",
+        "width": 980,
+        "height": 320,
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [63, 83],
+              [888, 83],
+              [930, 277],
+              [732, 277],
+              [725, 255],
+              [267, 255],
+              [258, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [95, 172],
+              [395, 172],
+              [470, 172],
+              [512, 172],
+              [562, 172],
+              [860, 172]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [860, 172],
+              [887, 195],
+              [922, 195]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol",
+            "x": 512,
+            "y": 135
+          },
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 395,
+            "y": 135
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol",
+            "x": 562,
+            "y": 135
+          },
+          {
+            "id": "cepsr_side",
+            "kind": "connection_hint",
+            "label": "CEPSR-side position",
+            "x": 922,
+            "y": 195
+          },
+          {
+            "id": "room_1111",
+            "kind": "room_label",
+            "label": "1111",
+            "x": 755,
+            "y": 127
+          },
+          {
+            "id": "room_1106",
+            "kind": "room_label",
+            "label": "1106",
+            "x": 762,
+            "y": 228
+          },
+          {
+            "id": "room_1127",
+            "kind": "room_label",
+            "label": "1127",
+            "x": 171,
+            "y": 113
+          },
+          {
+            "id": "room_1122",
+            "kind": "room_label",
+            "label": "1122",
+            "x": 344,
+            "y": 113
+          },
+          {
+            "id": "room_1132",
+            "kind": "room_label",
+            "label": "1132",
+            "x": 123,
+            "y": 223
+          },
+          {
+            "id": "room_1126",
+            "kind": "room_label",
+            "label": "1126",
+            "x": 273,
+            "y": 223
+          },
+          {
+            "id": "room_1126a",
+            "kind": "room_label",
+            "label": "1126A",
+            "x": 242,
+            "y": 223
+          },
+          {
+            "id": "room_1124",
+            "kind": "room_label",
+            "label": "1124",
+            "x": 365,
+            "y": 223
+          },
+          {
+            "id": "room_1120",
+            "kind": "room_label",
+            "label": "1120",
+            "x": 442,
+            "y": 223
+          },
+          {
+            "id": "room_1116",
+            "kind": "room_label",
+            "label": "1116",
+            "x": 505,
+            "y": 223
+          },
+          {
+            "id": "room_1114",
+            "kind": "room_label",
+            "label": "1114",
+            "x": 600,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:12F",
+      "building": "Pupin",
+      "label": "12F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 1,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [99, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [858, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_1200m",
+            "kind": "room_label",
+            "label": "1200M",
+            "x": 294,
+            "y": 113
+          },
+          {
+            "id": "room_1209",
+            "kind": "room_label",
+            "label": "1209",
+            "x": 661,
+            "y": 113
+          },
+          {
+            "id": "room_1207",
+            "kind": "room_label",
+            "label": "1207",
+            "x": 811,
+            "y": 113
+          },
+          {
+            "id": "room_1226",
+            "kind": "room_label",
+            "label": "1226",
+            "x": 290,
+            "y": 223
+          },
+          {
+            "id": "room_1220",
+            "kind": "room_label",
+            "label": "1220",
+            "x": 438,
+            "y": 223
+          },
+          {
+            "id": "room_1218",
+            "kind": "room_label",
+            "label": "1218",
+            "x": 486,
+            "y": 223
+          },
+          {
+            "id": "room_1216",
+            "kind": "room_label",
+            "label": "1216",
+            "x": 534,
+            "y": 223
+          },
+          {
+            "id": "room_1210",
+            "kind": "room_label",
+            "label": "1210",
+            "x": 681,
+            "y": 223
+          },
+          {
+            "id": "room_1206",
+            "kind": "room_label",
+            "label": "1206",
+            "x": 763,
+            "y": 223
+          },
+          {
+            "id": "room_1201",
+            "kind": "room_label",
+            "label": "1201",
+            "x": 860,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:13F",
+      "building": "Pupin",
+      "label": "13F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 1,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [99, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [858, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          },
+          {
+            "id": "elevator",
+            "kind": "elevator",
+            "label": "Elevator symbol on guide",
+            "x": 516,
+            "y": 127
+          },
+          {
+            "id": "additional_elevator_symbol",
+            "kind": "elevator",
+            "label": "Additional elevator symbol on guide",
+            "x": 604,
+            "y": 221
+          },
+          {
+            "id": "restroom",
+            "kind": "restroom",
+            "label": "Restroom symbol on guide",
+            "x": 449,
+            "y": 102
+          },
+          {
+            "id": "room_1333",
+            "kind": "room_label",
+            "label": "1333",
+            "x": 131,
+            "y": 113
+          },
+          {
+            "id": "room_1331",
+            "kind": "room_label",
+            "label": "1331",
+            "x": 169,
+            "y": 113
+          },
+          {
+            "id": "room_1329",
+            "kind": "room_label",
+            "label": "1329",
+            "x": 208,
+            "y": 113
+          },
+          {
+            "id": "room_1327",
+            "kind": "room_label",
+            "label": "1327",
+            "x": 243,
+            "y": 113
+          },
+          {
+            "id": "room_1325",
+            "kind": "room_label",
+            "label": "1325",
+            "x": 285,
+            "y": 113
+          },
+          {
+            "id": "room_1313",
+            "kind": "room_label",
+            "label": "1313",
+            "x": 633,
+            "y": 113
+          },
+          {
+            "id": "room_1309",
+            "kind": "room_label",
+            "label": "1309",
+            "x": 700,
+            "y": 113
+          },
+          {
+            "id": "room_1307",
+            "kind": "room_label",
+            "label": "1307",
+            "x": 746,
+            "y": 113
+          },
+          {
+            "id": "room_1305",
+            "kind": "room_label",
+            "label": "1305",
+            "x": 790,
+            "y": 113
+          },
+          {
+            "id": "room_1303",
+            "kind": "room_label",
+            "label": "1303",
+            "x": 849,
+            "y": 113
+          },
+          {
+            "id": "room_1334",
+            "kind": "room_label",
+            "label": "1334",
+            "x": 122,
+            "y": 151
+          },
+          {
+            "id": "room_1332",
+            "kind": "room_label",
+            "label": "1332",
+            "x": 123,
+            "y": 245
+          },
+          {
+            "id": "room_1330",
+            "kind": "room_label",
+            "label": "1330",
+            "x": 171,
+            "y": 223
+          },
+          {
+            "id": "room_1328",
+            "kind": "room_label",
+            "label": "1328",
+            "x": 215,
+            "y": 223
+          },
+          {
+            "id": "room_1326",
+            "kind": "room_label",
+            "label": "1326",
+            "x": 281,
+            "y": 223
+          },
+          {
+            "id": "room_1324",
+            "kind": "room_label",
+            "label": "1324",
+            "x": 330,
+            "y": 223
+          },
+          {
+            "id": "room_1322",
+            "kind": "room_label",
+            "label": "1322",
+            "x": 379,
+            "y": 223
+          },
+          {
+            "id": "room_1320",
+            "kind": "room_label",
+            "label": "1320",
+            "x": 427,
+            "y": 223
+          },
+          {
+            "id": "room_1318",
+            "kind": "room_label",
+            "label": "1318",
+            "x": 474,
+            "y": 223
+          },
+          {
+            "id": "room_1316",
+            "kind": "room_label",
+            "label": "1316",
+            "x": 522,
+            "y": 223
+          },
+          {
+            "id": "room_1314",
+            "kind": "room_label",
+            "label": "1314",
+            "x": 566,
+            "y": 223
+          },
+          {
+            "id": "room_1312",
+            "kind": "room_label",
+            "label": "1312",
+            "x": 657,
+            "y": 223
+          },
+          {
+            "id": "room_1310",
+            "kind": "room_label",
+            "label": "1310",
+            "x": 709,
+            "y": 223
+          },
+          {
+            "id": "room_1308",
+            "kind": "room_label",
+            "label": "1308",
+            "x": 762,
+            "y": 223
+          },
+          {
+            "id": "room_1301",
+            "kind": "room_label",
+            "label": "1301",
+            "x": 851,
+            "y": 223
+          }
+        ]
+      }
+    },
+    {
+      "id": "Pupin:14F",
+      "building": "Pupin",
+      "label": "14F",
+      "map_mode": "schematic",
+      "source_ids": [
+        "E13_01"
+      ],
+      "reference_page": 1,
+      "level_role": null,
+      "map": {
+        "width": 980,
+        "height": 316,
+        "source_id": "E13_01",
+        "geometry": [
+          {
+            "kind": "outline",
+            "points": [
+              [66, 79],
+              [891, 79],
+              [928, 277],
+              [738, 277],
+              [730, 255],
+              [279, 255],
+              [271, 277],
+              [36, 277]
+            ]
+          },
+          {
+            "kind": "corridor_alignment",
+            "points": [
+              [392, 171],
+              [397, 171],
+              [465, 171],
+              [517, 171],
+              [553, 171],
+              [805, 171]
+            ]
+          }
+        ],
+        "points": [
+          {
+            "id": "stair_left",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 398,
+            "y": 126
+          },
+          {
+            "id": "stair_right",
+            "kind": "stairs",
+            "label": "Stair symbol on guide",
+            "x": 553,
+            "y": 126
+          }
+        ]
+      }
+    }
+  ],
+  "locations": [
+    {
+      "id": "CEPSR:4F",
+      "label": "CEPSR 4F",
+      "kind": "floor",
+      "building": "CEPSR",
+      "floor_label": "4F",
+      "source_id": "field-01-01"
+    },
+    {
+      "id": "CEPSR:9F",
+      "label": "CEPSR 9F",
+      "kind": "floor",
+      "building": "CEPSR",
+      "floor_label": "9F",
+      "source_id": "field-01-02"
+    },
+    {
+      "id": "NW:4F",
+      "label": "NW 4F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "4F",
+      "source_id": "field-01-04"
+    },
+    {
+      "id": "NW:5F",
+      "label": "NW 5F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "5F",
+      "source_id": "field-01-06"
+    },
+    {
+      "id": "NW:6F",
+      "label": "NW 6F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "6F",
+      "source_id": "field-01-07"
+    },
+    {
+      "id": "Mudd:5F",
+      "label": "Mudd 5F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "5F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:12F",
+      "label": "Mudd 12F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "12F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:2F",
+      "label": "Mudd 2F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "2F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:8F",
+      "label": "Mudd 8F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "8F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:6F",
+      "label": "Mudd 6F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "6F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:4F",
+      "label": "Mudd 4F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "4F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:9F",
+      "label": "Mudd 9F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "9F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:13F",
+      "label": "Mudd 13F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "13F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "Mudd:3F",
+      "label": "Mudd 3F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "3F",
+      "source_id": "field-01-03"
+    },
+    {
+      "id": "NW:2F",
+      "label": "NW 2F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "2F",
+      "source_id": "field-01-04"
+    },
+    {
+      "id": "NW:14F",
+      "label": "NW 14F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "14F",
+      "source_id": "field-01-04"
+    },
+    {
+      "id": "NW:1F",
+      "label": "NW 1F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "1F",
+      "source_id": "field-01-04"
+    },
+    {
+      "id": "NW:11M",
+      "label": "NW 11M",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "11M",
+      "source_id": "field-02-03"
+    },
+    {
+      "id": "NW:13M",
+      "label": "NW 13M",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "13M",
+      "source_id": "field-02-05"
+    },
+    {
+      "id": "NW:13F",
+      "label": "NW 13F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "13F",
+      "source_id": "field-02-06"
+    },
+    {
+      "id": "NW:12M",
+      "label": "NW 12M",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "12M",
+      "source_id": "field-02-07"
+    },
+    {
+      "id": "NW:12F",
+      "label": "NW 12F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "12F",
+      "source_id": "field-02-08"
+    },
+    {
+      "id": "NW:11F",
+      "label": "NW 11F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "11F",
+      "source_id": "field-02-10"
+    },
+    {
+      "id": "NW:10M",
+      "label": "NW 10M",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "10M",
+      "source_id": "field-02-11"
+    },
+    {
+      "id": "NW:10F",
+      "label": "NW 10F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "10F",
+      "source_id": "field-02-12"
+    },
+    {
+      "id": "NW:9M",
+      "label": "NW 9M",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "9M",
+      "source_id": "field-02-13"
+    },
+    {
+      "id": "NW:9F",
+      "label": "NW 9F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "9F",
+      "source_id": "field-02-14"
+    },
+    {
+      "id": "NW:8M",
+      "label": "NW 8M",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "8M",
+      "source_id": "field-02-16"
+    },
+    {
+      "id": "NW:8F",
+      "label": "NW 8F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "8F",
+      "source_id": "field-02-17"
+    },
+    {
+      "id": "NW:7M",
+      "label": "NW 7M",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "7M",
+      "source_id": "field-02-18"
+    },
+    {
+      "id": "NW:7F",
+      "label": "NW 7F",
+      "kind": "floor",
+      "building": "NW",
+      "floor_label": "7F",
+      "source_id": "field-02-19"
+    },
+    {
+      "id": "Pupin:1F",
+      "label": "Pupin 1F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "1F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:2F",
+      "label": "Pupin 2F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "2F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:3F",
+      "label": "Pupin 3F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "3F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:4F",
+      "label": "Pupin 4F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "4F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:5F",
+      "label": "Pupin 5F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "5F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:6F",
+      "label": "Pupin 6F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "6F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:7F",
+      "label": "Pupin 7F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "7F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:8F",
+      "label": "Pupin 8F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "8F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:9F",
+      "label": "Pupin 9F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "9F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:10F",
+      "label": "Pupin 10F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "10F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:11F",
+      "label": "Pupin 11F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "11F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:12F",
+      "label": "Pupin 12F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "12F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:13F",
+      "label": "Pupin 13F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "13F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:14F",
+      "label": "Pupin 14F",
+      "kind": "floor",
+      "building": "Pupin",
+      "floor_label": "14F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "CEPSR:1F",
+      "label": "CEPSR 1F",
+      "kind": "floor",
+      "building": "CEPSR",
+      "floor_label": "1F",
+      "source_id": "route-field-02"
+    },
+    {
+      "id": "CEPSR:2F",
+      "label": "CEPSR 2F",
+      "kind": "floor",
+      "building": "CEPSR",
+      "floor_label": "2F",
+      "source_id": "route-field-02"
+    },
+    {
+      "id": "CEPSR:7F",
+      "label": "CEPSR 7F",
+      "kind": "floor",
+      "building": "CEPSR",
+      "floor_label": "7F",
+      "source_id": "E07_02"
+    },
+    {
+      "id": "Mudd:1F",
+      "label": "Mudd 1F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "1F",
+      "source_id": "route-field-03"
+    },
+    {
+      "id": "Mudd:10F",
+      "label": "Mudd 10F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "10F",
+      "source_id": "route-field-03"
+    },
+    {
+      "id": "outdoors:mudd-campus",
+      "label": "Campus side of Mudd",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "route-field-03"
+    },
+    {
+      "id": "outdoors:mudd-street",
+      "label": "Street exit at Mudd",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "route-field-03"
+    },
+    {
+      "id": "outdoors:cepsr-gate",
+      "label": "Campus exit via CEPSR (gate name unknown)",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "route-field-02"
+    },
+    {
+      "id": "outdoors:nw-campus",
+      "label": "Campus side of NW",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "E04"
+    },
+    {
+      "id": "outdoors:nw-street",
+      "label": "120th Street exit at NW",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "id": "outdoors:pupin-campus",
+      "label": "Campus side of Pupin",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "E13_01"
+    },
+    {
+      "id": "outdoors:cepsr-campus",
+      "label": "Campus side of CEPSR",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "E02"
+    },
+    {
+      "id": "cs:connection",
+      "label": "Computer Science Building connection (floor unknown)",
+      "kind": "building_endpoint",
+      "building": "Computer Science Building",
+      "floor_label": null,
+      "source_id": "route-field-03"
+    }
+  ],
+  "connections": [
+    {
+      "id": "nw-1f-to-pupin-2f",
+      "from_id": "NW:1F",
+      "to_id": "Pupin:2F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-02",
+        "E04"
+      ],
+      "note": "South end of NW 1F. Door position and reverse access pending."
+    },
+    {
+      "id": "pupin-1f-to-cepsr-1f",
+      "from_id": "Pupin:1F",
+      "to_id": "CEPSR:1F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-02"
+      ],
+      "note": "User observed the EXIT path. Confirm routine access before routing through it."
+    },
+    {
+      "id": "cepsr-1f-to-2f",
+      "from_id": "CEPSR:1F",
+      "to_id": "CEPSR:2F",
+      "kind": "stairs",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": false,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-02"
+      ],
+      "note": "Stair segment in the route toward the campus exit."
+    },
+    {
+      "id": "cepsr-2f-to-campus-exit",
+      "from_id": "CEPSR:2F",
+      "to_id": "outdoors:cepsr-gate",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-02"
+      ],
+      "note": "Specific campus exit and access hours pending."
+    },
+    {
+      "id": "cepsr-9f-to-mudd-10f",
+      "from_id": "CEPSR:9F",
+      "to_id": "Mudd:10F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-03",
+        "E01",
+        "E02"
+      ],
+      "note": "Skybridge; positions on both floor maps and reverse access pending."
+    },
+    {
+      "id": "pupin-11f-to-cepsr-9f",
+      "from_id": "Pupin:11F",
+      "to_id": "CEPSR:9F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "direction_unverified",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "official_reference",
+      "source_ids": [
+        "M02",
+        "E02",
+        "E03"
+      ],
+      "note": "Documented floor pairing; direction and current access pending."
+    },
+    {
+      "id": "campus-to-mudd-4f",
+      "from_id": "outdoors:mudd-campus",
+      "to_id": "Mudd:4F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-03",
+        "E01"
+      ],
+      "note": "Campus-level entrance at Mudd 4F."
+    },
+    {
+      "id": "mudd-1f-to-street",
+      "from_id": "Mudd:1F",
+      "to_id": "outdoors:mudd-street",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-03"
+      ],
+      "note": "Street exit observed. Exact door and street name pending."
+    },
+    {
+      "id": "mudd-4f-to-cs-building",
+      "from_id": "Mudd:4F",
+      "to_id": "cs:connection",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "reported_direction",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "field_report",
+      "source_ids": [
+        "route-field-03",
+        "E06"
+      ],
+      "note": "Destination floor inside the Computer Science Building is still unknown."
+    },
+    {
+      "id": "campus-to-nw-4f",
+      "from_id": "outdoors:nw-campus",
+      "to_id": "NW:4F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "direction_unverified",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "official_reference",
+      "source_ids": [
+        "E04",
+        "field-01-04"
+      ],
+      "note": "NW campus-level entry; fixed sign identifies 4F."
+    },
+    {
+      "id": "nw-1f-to-120th-street",
+      "from_id": "NW:1F",
+      "to_id": "outdoors:nw-street",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "direction_unverified",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "sign_reference",
+      "source_ids": [
+        "field-01-04"
+      ],
+      "note": "Fixed NW directory identifies the 120th Street exit at 1F."
+    },
+    {
+      "id": "campus-to-pupin-5f",
+      "from_id": "outdoors:pupin-campus",
+      "to_id": "Pupin:5F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "direction_unverified",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "official_reference",
+      "source_ids": [
+        "E13_01",
+        "E03"
+      ],
+      "note": "Official floor guide identifies Pupin Lobby at campus level."
+    },
+    {
+      "id": "campus-to-cepsr-4f",
+      "from_id": "outdoors:cepsr-campus",
+      "to_id": "CEPSR:4F",
+      "kind": "passage",
+      "availability": "unknown",
+      "direction_status": "direction_unverified",
+      "step_free": null,
+      "distance_m": null,
+      "travel_time_s": null,
+      "access_requirement": null,
+      "evidence": "official_reference",
+      "source_ids": [
+        "E02",
+        "M02"
+      ],
+      "note": "Campus-level entrance; exact door position pending."
+    }
+  ],
+  "directory_entries": [
+    {
+      "floor_id": "Mudd:5F",
+      "label": "Office of the Dean",
+      "room_on_sign": "510",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:12F",
+      "label": "Admissions (Graduate)",
+      "room_on_sign": "1220",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:5F",
+      "label": "Engineering Student Affairs",
+      "room_on_sign": "530",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:5F",
+      "label": "Columbia Video Network",
+      "room_on_sign": "540",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:5F",
+      "label": "Facilities & Space Planning",
+      "room_on_sign": "510",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:5F",
+      "label": "Finance, Procurement & Research Administration",
+      "room_on_sign": "510",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:2F",
+      "label": "Applied Physics & Applied Mathematics",
+      "room_on_sign": "200",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:8F",
+      "label": "Chemical Engineering",
+      "room_on_sign": "801",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:6F",
+      "label": "Civil Engineering & Engineering Mechanics",
+      "room_on_sign": "601",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:4F",
+      "label": "Computer Science",
+      "room_on_sign": "450",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:4F",
+      "label": "Data Science (M.S.)",
+      "room_on_sign": "407",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:9F",
+      "label": "Earth & Environmental Engineering",
+      "room_on_sign": "918",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:13F",
+      "label": "Electrical Engineering",
+      "room_on_sign": "1300",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:3F",
+      "label": "Industrial Engineering & Operations Research",
+      "room_on_sign": "315",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:2F",
+      "label": "Mechanical Engineering",
+      "room_on_sign": "220",
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:4F",
+      "label": "Carleton Commons",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:4F",
+      "label": "Chef Don’s Pizza Pi",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "Mudd:4F",
+      "label": "Blue Java Café",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-03"
+    },
+    {
+      "floor_id": "NW:2F",
+      "label": "Café",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:4F",
+      "label": "Campus Level",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:14F",
+      "label": "Data Science Institute",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:1F",
+      "label": "Exit to 120th Street",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:4F",
+      "label": "Laboratory Access",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:5F",
+      "label": "Lecture Halls",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:6F",
+      "label": "Lecture Halls",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:1F",
+      "label": "Levien Gym",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:4F",
+      "label": "Library",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:2F",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:5F",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-04"
+    },
+    {
+      "floor_id": "NW:2F",
+      "label": "Café",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-14"
+    },
+    {
+      "floor_id": "NW:9F",
+      "label": "Chandler Hall",
+      "room_on_sign": null,
+      "target_building": "Chandler Hall",
+      "access_note": "CUID authorization required (wheelchair-marked access on sign)",
+      "source_id": "field-02-14"
+    },
+    {
+      "floor_id": "NW:9F",
+      "label": "Havemeyer Hall",
+      "room_on_sign": null,
+      "target_building": "Havemeyer Hall",
+      "access_note": "CUID authorization required (wheelchair-marked access on sign)",
+      "source_id": "field-02-14"
+    },
+    {
+      "floor_id": "NW:4F",
+      "label": "Library & Exit to Campus",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-14"
+    },
+    {
+      "floor_id": "NW:5F",
+      "label": "Lecture Hall: Lower Level",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-14"
+    },
+    {
+      "floor_id": "NW:6F",
+      "label": "Lecture Hall: Upper Level",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-14"
+    }
+  ],
+  "layout_references": [
+    {
+      "building": "Mudd",
+      "example_floor": "9F",
+      "source_id": "field-03-01",
+      "excluded_floor": "4F",
+      "bridge_floor": "10F",
+      "note": "Typical corridor sketch only. Mudd destinations remain floor-level."
+    }
+  ]
+}

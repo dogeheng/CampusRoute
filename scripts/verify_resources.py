@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify locally restored reference files against the committed catalog."""
+"""Verify locally restored reference files against the source manifest."""
 
 import hashlib
 import json

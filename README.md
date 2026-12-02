@@ -1,59 +1,30 @@
 # CampusRoute
 
-Multi-level navigation for Columbia University's Morningside campus.
+Indoor and campus navigation for Columbia's Morningside campus. The current dataset covers Northwest Corner, Pupin, CEPSR, and Mudd. It contains floor drawings, directory entries, and connections collected from posted maps and field notes. The C++ executable is still a scaffold.
 
-The planned application supports fastest, step-free, and weather-protected routes across outdoor paths, building floors, elevators, stairs, ramps, and interbuilding passages. The first area of work is Mudd, CEPSR, Pupin, and nearby campus paths.
-
-## Current status
-
-This is the initial project scaffold. The C++20 executable builds and prints the project version. Initial domain records, a proposed SQLite schema, the project proposal, and a campus resource catalog are included. Routing algorithms, SQLite integration, a verified campus graph, and the route interface are not implemented yet.
-
-## Build
-
-Requirements: a C++20 compiler and CMake 3.20 or newer.
+## Run locally
 
 ```sh
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build
 cmake --build build
 ./build/campusroute
 ```
 
-Python 3.9 or newer is needed only for the resource verification helper. SQLite integration is planned; no SQLite dependency is required to compile this scaffold.
+Build the map data with Python 3.9 or newer.
 
-## Project layout
-
-```text
-apps/cli/                 Command-line entry point
-include/campusroute/      Public C++ headers and domain records
-src/graph/               Graph implementation
-src/routing/             Dijkstra, A*, and routing costs
-src/storage/             SQLite integration
-tests/                   Correctness and integration tests
-benchmarks/              Performance evaluation
-config/                  Application defaults
-db/schema.sql            Proposed SQLite schema
-data/sources/            Versioned resource catalog and bundle metadata
-data/raw/                Local original maps and drawings (ignored)
-data/annotations/        Reviewed route annotations
-data/processed/          Generated databases and exports (ignored)
-data/samples/            Small reproducible graph fixtures
-docs/proposal/           Original project proposal
-docs/                    Architecture, roadmap, and data notes
-scripts/                 Resource verification helper
+```sh
+python3 scripts/build_map_dataset.py
 ```
 
-## Maps and drawings
+Open `data/processed/morningside-v1/index.html` after the build. The same command writes `campusroute.sqlite` and the SVGs there.
 
-The catalog currently contains 249 records, including source pages and archive references, with 192 original PDF/image downloads and two extracted CEPSR map images. Browse [the catalog](data/sources/catalog.html), use [the JSON index](data/sources/manifest.json), or follow [the resource restoration instructions](docs/resources.md).
+## Where to work
 
-Large reference documents are distributed through the private `resources-2026-11-06` release rather than stored in Git history. Restoring that bundle enables the catalog's local file links.
+| File | Use |
+|---|---|
+| [Dataset](data/annotations/morningside-v1/dataset.json) | Edit floor drawings, destinations, and connection records here. |
+| [SQLite schema](db/schema.sql) | Table and field definitions for the application. |
+| [Build script](scripts/build_map_dataset.py) | Rebuild the database, SVGs, and floor map index. |
+| [Data guide](docs/data.md) | Read this before working on the UI, routing, or field data. |
 
-## Design notes
-
-- Model each connection as a directed edge.
-- Preserve each building's own floor labels and explicit elevation transitions.
-- Record provenance, access restrictions, verification dates, and uncertainty.
-- Use verified accessible passages for step-free routing.
-- Treat published drawings and historical maps as references requiring current route verification.
-
-See [the proposal](docs/proposal/CampusRoute_proposal.pdf), [architecture outline](docs/architecture.md), and [roadmap](docs/roadmap.md).
+See the [project proposal](docs/proposal/CampusRoute_proposal.pdf) for the original scope.
