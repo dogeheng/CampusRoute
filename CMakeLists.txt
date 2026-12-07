@@ -1,17 +1,111 @@
 cmake_minimum_required(VERSION 3.20)
-project(CampusRoute VERSION 0.1.0 LANGUAGES CXX)
+project(CampusRoute VERSION 0.1.0 LANGUAGES C CXX)
+
+add_library(campusroute_warnings INTERFACE)
+if(MSVC)
+    target_compile_options(campusroute_warnings INTERFACE /W4 /permissive-)
+else()
+    target_compile_options(campusroute_warnings INTERFACE -Wall -Wextra -Wpedantic)
+endif()
 
 add_library(campusroute_core src/project_info.cpp)
 target_include_directories(campusroute_core PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
 target_compile_features(campusroute_core PUBLIC cxx_std_20)
 set_target_properties(campusroute_core PROPERTIES CXX_EXTENSIONS OFF)
+target_link_libraries(campusroute_core PRIVATE campusroute_warnings)
+
+# The graph library uses C++23: std::expected for build results, std::to_underlying,
+# std::formattable and the C++20/23 ranges and concepts the public headers rely on.
+add_library(campusroute_graph
+    src/graph/builder.cpp
+    src/graph/graph.cpp
+    src/graph/validation.cpp)
+target_include_directories(campusroute_graph PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_compile_features(campusroute_graph PUBLIC cxx_std_23)
+target_link_libraries(campusroute_graph PUBLIC campusroute_core PRIVATE campusroute_warnings)
+set_target_properties(campusroute_graph PROPERTIES CXX_EXTENSIONS OFF)
+
+# Vendored SQLite amalgamation (public domain). Keeping the C source in the
+# build makes the storage layer self-contained on every generator.
+add_library(campusroute_sqlite STATIC third_party/sqlite/sqlite3.c)
+target_include_directories(campusroute_sqlite PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/third_party/sqlite>)
+target_compile_definitions(campusroute_sqlite PRIVATE
+    SQLITE_THREADSAFE=1
+    SQLITE_OMIT_LOAD_EXTENSION
+    SQLITE_DQS=0)
 if(MSVC)
-    target_compile_options(campusroute_core PRIVATE /W4)
+    target_compile_options(campusroute_sqlite PRIVATE /w)
 else()
-    target_compile_options(campusroute_core PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(campusroute_sqlite PRIVATE -w)
 endif()
 
+# SQLite is linked directly; no SQLite development package is required.
+add_library(campusroute_storage
+    src/storage/dataset.cpp
+    src/storage/error.cpp
+    src/storage/sqlite.cpp)
+target_include_directories(campusroute_storage PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_compile_features(campusroute_storage PUBLIC cxx_std_23)
+target_link_libraries(campusroute_storage PUBLIC campusroute_graph PRIVATE campusroute_sqlite campusroute_warnings)
+set_target_properties(campusroute_storage PROPERTIES CXX_EXTENSIONS OFF)
+
+# Routing sits above the graph and below the CLI. Dijkstra and A* are header
+# templates; the library target holds the cost model and id-based convenience API.
+add_library(campusroute_routing
+    src/routing/cost.cpp
+    src/routing/route.cpp)
+target_include_directories(campusroute_routing PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_compile_features(campusroute_routing PUBLIC cxx_std_23)
+target_link_libraries(campusroute_routing PUBLIC campusroute_graph PRIVATE campusroute_warnings)
+set_target_properties(campusroute_routing PROPERTIES CXX_EXTENSIONS OFF)
+
 add_executable(campusroute apps/cli/main.cpp)
-target_link_libraries(campusroute PRIVATE campusroute_core)
+target_link_libraries(campusroute PRIVATE campusroute_core campusroute_graph campusroute_storage campusroute_routing)
 set_target_properties(campusroute PROPERTIES CXX_EXTENSIONS OFF)
+
+enable_testing()
+
+add_executable(campusroute_graph_tests
+    tests/graph_tests.cpp
+    tests/test_main.cpp)
+target_include_directories(campusroute_graph_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+target_link_libraries(campusroute_graph_tests PRIVATE campusroute_graph campusroute_warnings)
+set_target_properties(campusroute_graph_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME campusroute.graph COMMAND campusroute_graph_tests)
+
+add_executable(campusroute_storage_tests
+    tests/storage_tests.cpp
+    tests/test_main.cpp)
+target_include_directories(campusroute_storage_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+target_link_libraries(campusroute_storage_tests PRIVATE campusroute_storage campusroute_warnings)
+target_compile_definitions(campusroute_storage_tests PRIVATE
+    CAMPUSROUTE_SCHEMA_FILE="${CMAKE_CURRENT_SOURCE_DIR}/db/schema.sql"
+    CAMPUSROUTE_TEST_TEMP_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+set(CAMPUSROUTE_TEST_DATABASE_CANDIDATE
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/processed/morningside-v1/campusroute.sqlite")
+if(NOT EXISTS "${CAMPUSROUTE_TEST_DATABASE_CANDIDATE}")
+    set(CAMPUSROUTE_TEST_DATABASE_CANDIDATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/.cache/report-build/campusroute.sqlite")
+endif()
+if(EXISTS "${CAMPUSROUTE_TEST_DATABASE_CANDIDATE}")
+    target_compile_definitions(campusroute_storage_tests PRIVATE
+        CAMPUSROUTE_TEST_DATABASE="${CAMPUSROUTE_TEST_DATABASE_CANDIDATE}")
+endif()
+set_target_properties(campusroute_storage_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME campusroute.storage COMMAND campusroute_storage_tests)
+
+add_executable(campusroute_routing_tests
+    tests/routing_tests.cpp
+    tests/test_main.cpp)
+target_include_directories(campusroute_routing_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+target_link_libraries(campusroute_routing_tests PRIVATE campusroute_routing campusroute_warnings)
+set_target_properties(campusroute_routing_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME campusroute.routing COMMAND campusroute_routing_tests)

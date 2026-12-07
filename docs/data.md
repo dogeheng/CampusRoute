@@ -74,7 +74,11 @@ Use existing location IDs for `from_id` and `to_id`. Record each direction separ
 | `verification_status`, `verified_at` | Status defaults to `unverified`. Set `verified` and add a date after checking the edge. |
 | `source_ids` | At least one observation or reference. The first entry becomes the primary source. |
 
-In C++, index locations by ID and group edges by `from_id`. `verified_open_connections` contains only verified, open records. For fastest routes, also require a measured `travel_time_s`. For step-free routes, require `step_free = 1` and apply any access restrictions. Use a zero A* heuristic until calibrated coordinates or another admissible estimate are available.
+In C++, index locations by ID and group edges by `from_id`. `verified_open_connections` contains only verified, open records. For fastest routes, use a measured `travel_time_s` when present and fall back to `distance_m / walking_speed` otherwise; an edge with neither is unusable. For step-free routes, require `step_free = 1` and an open connection, and apply any access restrictions. Use a zero A* heuristic until calibrated coordinates or another admissible estimate are available.
+
+The routing layer in [src/routing](../src/routing/README.md) implements those policies: `RouteOptions` selects the mode, `edge_cost()` filters closed, restricted, and non-step-free edges, and `dijkstra()`/`astar()` share one search. The current dataset has no measured distance or time on its connections, so a route over the real database currently reports `no_path` until costs are recorded.
+
+The graph layer in [src/graph](../src/graph/README.md) already performs that indexing: `make_graph()` validates the records, `NodeId`/`EdgeId` replace string keys during traversal, and `policy::is_open` / `policy::is_step_free` express the open and step-free filters. The [storage adapter](../src/storage/README.md) performs the SQLite half: `load_graph()` reads `locations` and `connections`, or the `verified_open_connections` view when the caller asks for verified open edges, and hands the records to the graph builder.
 
 The database currently has 13 candidate connections and zero verified open edges. Drawn corridors and room markers can guide field checks. Room-level routing will need explicit graph nodes and verified edges tied to the drawings.
 
