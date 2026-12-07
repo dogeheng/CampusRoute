@@ -276,6 +276,14 @@ std::expected<graph::Graph, StorageError> load_graph(const Database& database, l
         return std::unexpected(connections.error());
     }
 
+    if (options.treat_unknown_as_open) {
+        for (Connection& connection : *connections) {
+            if (connection.availability == Availability::unknown) {
+                connection.availability = Availability::open;
+            }
+        }
+    }
+
     auto graph = graph::make_graph(std::move(*locations), std::move(*connections));
     if (!graph) {
         return std::unexpected(StorageError{

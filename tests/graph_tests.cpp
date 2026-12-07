@@ -356,6 +356,28 @@ TEST(policies_filter_adjacency_without_copying) {
     CHECK_EQ(std::ranges::distance(graph.incoming(mudd11, policy::is_open)), 1);
 }
 
+TEST(graph_build_keeps_all_availability_states) {
+    const Graph graph = build_sample_graph();
+
+    // Unknown availability is still an edge in the graph, and it is usable by
+    // default; it is not "open" in the strict verified sense.
+    const Connection& candidate = graph.connection(edge_of(graph, "cepsr-2f-to-gate"));
+    CHECK(candidate.availability == Availability::unknown);
+    CHECK(policy::is_available(candidate));
+    CHECK(!policy::is_open(candidate));
+
+    // A school closure is retained for reporting but is not usable.
+    const Connection& closed = graph.connection(edge_of(graph, "mudd-11f-to-10f-elevator"));
+    CHECK(policy::is_closed(closed));
+    CHECK(!policy::is_available(closed));
+
+    const Connection& open = graph.connection(edge_of(graph, "cepsr-9f-to-mudd-10f"));
+    CHECK(policy::is_available(open));
+    CHECK(policy::is_open(open));
+
+    CHECK_EQ(graph.connection_count(), 12_z);
+}
+
 TEST(step_free_policy_treats_unknown_accessibility_conservatively) {
     const Graph graph = build_sample_graph();
 

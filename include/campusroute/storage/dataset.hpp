@@ -24,6 +24,10 @@ enum class connection_scope : std::uint8_t {
 
 struct load_options {
     connection_scope scope{connection_scope::all};
+    // School convention: unknown availability means no closure has been
+    // announced, so the graph treats it as open. Set false to preserve the
+    // raw unknown value for analysis.
+    bool treat_unknown_as_open{true};
 };
 
 struct floor_record {

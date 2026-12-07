@@ -41,9 +41,11 @@ The CLI reads the generated database:
 For a Visual Studio build, replace `./build/campusroute` with
 `.\build\Debug\campusroute.exe`.
 
-The current dataset has no measured connection costs, so weighted route queries
-return `no_path`; the routing tests use synthetic records with measured costs.
-See [Why a route can say no_path](#why-a-route-can-say-no_path) below.
+Most connections now have estimated distances. Availability is open by default;
+only an explicit `closed` record blocks an edge. Fastest and step-free routes use
+the candidate data; weather-protected routes are restricted to fully sheltered
+edges and can return `no_path`. See
+[Why a route can say no_path](#why-a-route-can-say-no_path) below.
 
 ## Windows PowerShell run guide
 
@@ -187,13 +189,18 @@ $db = Join-Path $projectRoot 'data\processed\morningside-v1\campusroute.sqlite'
 & $exe --db $db --verified-open --floors
 ```
 
-Query a route once connections have measured `distance_m` or `travel_time_s`:
+Query a route using the estimated distances:
 
 ```powershell
-& $exe --db $db --from CEPSR:1F --to outdoors:cepsr-gate --mode fastest
+& $exe --db $db --from CEPSR:4F --to Mudd:4F --mode fastest
+& $exe --db $db --from CEPSR:4F --to Mudd:4F --mode step-free
+& $exe --db $db --from CEPSR:4F --to Mudd:4F --mode weather-protected
+& $exe --db $db --from Mudd:1F --to Mudd:10F --mode step-free,weather-protected
 ```
 
-`--mode` accepts `fastest`, `step-free`, and `weather-protected`.
+`fastest` is the default. The other modes are composable hard constraints; they
+can be joined with commas or by repeating `--mode`. A combined mode still
+minimizes the fastest eligible time.
 
 ### 5. Run the tests
 
@@ -217,7 +224,7 @@ $binDir = Split-Path -Parent $exe
 & (Join-Path $binDir 'campusroute_routing_tests.exe')
 ```
 
-Expected results are 14 graph tests, 12 storage tests, and 16 routing tests,
+Expected results are 15 graph tests, 12 storage tests, and 24 routing tests,
 all with zero failures.
 
 ### 6. Optional: make CMake and CTest available in future shells
@@ -248,7 +255,7 @@ ctest --version
 | `ctest` is not recognized | CTest is not on `PATH` | Section 5 full path, or run the three test executables |
 | `./build/campusroute` is not recognized | PowerShell path syntax, missing `.exe`, and Visual Studio's `Debug` subdirectory | Use `& $exe` after Section 3 |
 | `CMake Error: generator ... does not match` | `$buildDir` was configured with another generator | Remove the build output and reconfigure (Section 3) |
-| `no_path` from a route query | The database has no measured edge costs, or the verified-open graph has no edges | See the next section |
+| `no_path` from a route query | Some required edges have no distance/time, or the verified-open graph has no edges | See the next section |
 
 In PowerShell, use a Windows path such as `.\build\Debug\campusroute.exe` or the
 `$exe` variable, not `./build/campusroute`. The forward-slash form is a Unix
@@ -257,32 +264,52 @@ subdirectory with a `.exe` extension.
 
 ### Why a route can say no_path
 
-The graph topology has paths. For example, the annotation dataset contains:
+The graph topology has paths, and most connections now have an estimated
+`distance_m`. For example, the annotation dataset contains:
 
 ```text
-CEPSR:1F --cepsr-1f-to-2f--> CEPSR:2F --cepsr-2f-to-campus-exit--> outdoors:cepsr-gate
-Pupin:11F --pupin-11f-to-cepsr-9f--> CEPSR:9F --cepsr-9f-to-mudd-10f--> Mudd:10F
-NW:1F --nw-1f-to-pupin-2f--> Pupin:2F
+CEPSR:4F --pilot-cepsr-door-reverse--> outdoors:cepsr-campus
+         --pilot-cepsr-door-spur-reverse--> outdoors:pilot-cepsr-walk
+         --pilot-east-ramp-cepsr-reverse--> outdoors:pilot-east-ramp
+         --pilot-mudd-east-ramp-reverse--> outdoors:mudd-campus
+         --campus-to-mudd-4f--> Mudd:4F
 ```
 
-Weighted routing needs a cost for every edge. The current dataset has 13
-connections, and all 13 have `distance_m = null` and `travel_time_s = null`; all
-13 also have `availability = "unknown"`.
+The current dataset has 145 connections: 139 have an estimated `distance_m`,
+none has a measured `travel_time_s`, and all 145 source rows have
+`availability = "unknown"`. The SQLite import normalizes unknown availability
+to `open` by default, so the loaded graph and CLI report `open 145`,
+`unknown availability 0`. Closed records stay closed. The raw source values can
+be preserved with `load_options{.treat_unknown_as_open = false}`.
 
-- `fastest` and `weather-protected` allow unknown availability by default, but
-  an edge with neither time nor distance has no cost and is skipped.
+- `fastest` estimates time from distance. Same-level edges use walking speed
+  1.4 m/s, stairs use stair speed 0.5 m/s on the stair length, and elevators use
+  `rise / 1.0 m/s + 20 s` average wait.
+- `weather-protected` is a hard filter: only fully sheltered edges
+  (`sheltered_fraction == 1.0`) are eligible. It uses the same time estimate as
+  fastest but does not apply a penalty; if no fully sheltered path exists, it
+  returns `no_path`.
+- `step-free` is also a hard filter: it requires `step_free = true`;
+  availability is open by default after import. Of the 145 connections, 88 are
+  step-free true, 27 are false, and 30 are unknown. The 30 unknown edges are
+  excluded from step-free routes.
+- Combining modes requires every selected constraint. For example,
+  `--mode step-free,weather-protected` only uses edges that are both step-free
+  and fully sheltered; if no path satisfies both, it returns `no_path`.
 - `verified-open` reads the `verified_open_connections` view, which requires
   `availability = "open"` and `verification_status = "verified"`. That view is
-  empty in the current data, so that graph has no edges at all.
-- `step-free` requires `step_free = true` and an open connection; the current
-  data has no such verified step-free edge.
+  empty in the current source data, so `--verified-open` produces a graph with
+  no edges. This is a stricter, opt-in mode, not the default.
+- An explicit `closed` record is always excluded, including for step-free
+  routes.
+- Some older connections still have `distance_m = null` and no time; those
+  edges remain unusable for weighted routing.
 
-The routing tests use synthetic records with measured costs, which is why they
-pass while the real database reports `no_path`.
-
-To make real routes work, add `distance_m` or `travel_time_s` values to the
-connection records in `data/annotations/morningside-v1/dataset.json`, then
-rebuild the database:
+The routing tests use synthetic records with explicit costs, and additionally
+exercise the real generated database for its location, connection, floor,
+step-free, and shelter counts. To improve real routes, add measured
+`travel_time_s` values or refine `distance_m` in
+`data/annotations/morningside-v1/dataset.json`, then rebuild the database:
 
 ```powershell
 python (Join-Path $projectRoot 'scripts\build_map_dataset.py')

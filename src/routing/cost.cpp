@@ -1,6 +1,5 @@
 #include "campusroute/routing/cost.hpp"
 
-#include <algorithm>
 #include <cmath>
 #include <optional>
 
@@ -21,18 +20,46 @@ std::optional<double> edge_cost(const graph::Graph& graph, graph::EdgeId edge, c
         return std::nullopt;
     }
 
-    // Step-free mode is strict: verified true and an open connection. Unknown
-    // accessibility is never silently treated as accessible.
-    if (options.mode == TravelMode::step_free &&
-        (connection.step_free != true || connection.availability != Availability::open)) {
+    // Unknown availability is open by default; only an explicit school closure
+    // removes an edge. Step-free mode still requires verified step-free data.
+    if (has_mode(options.mode, TravelMode::step_free) && connection.step_free != true) {
+        return std::nullopt;
+    }
+
+    // Weather-protected mode is a hard constraint: only fully sheltered edges
+    // are eligible. Unknown or partial shelter is not enough.
+    if (has_mode(options.mode, TravelMode::weather_protected) &&
+        connection.sheltered_fraction.value_or(0.0) < 1.0) {
         return std::nullopt;
     }
 
     double cost = 0.0;
     if (connection.travel_time_s.has_value()) {
         cost = *connection.travel_time_s;
-    } else if (connection.distance_m.has_value() && options.walking_speed_mps > 0.0) {
-        cost = *connection.distance_m / options.walking_speed_mps;
+    } else if (connection.distance_m.has_value()) {
+        switch (connection.kind) {
+            case ConnectionKind::stairs:
+                if (!(options.stair_speed_mps > 0.0)) {
+                    return std::nullopt;
+                }
+                cost = *connection.distance_m / options.stair_speed_mps;
+                break;
+            case ConnectionKind::elevator:
+                if (!(options.elevator_speed_mps > 0.0) || !(options.elevator_wait_s >= 0.0)) {
+                    return std::nullopt;
+                }
+                cost = *connection.distance_m / options.elevator_speed_mps + options.elevator_wait_s;
+                break;
+            case ConnectionKind::corridor:
+            case ConnectionKind::outdoor_path:
+            case ConnectionKind::ramp:
+            case ConnectionKind::passage:
+                if (!(options.walking_speed_mps > 0.0)) {
+                    return std::nullopt;
+                }
+                cost = *connection.distance_m / options.walking_speed_mps;
+                break;
+        }
     } else {
         return std::nullopt;
     }
@@ -41,10 +68,6 @@ std::optional<double> edge_cost(const graph::Graph& graph, graph::EdgeId edge, c
         return std::nullopt;
     }
 
-    if (options.mode == TravelMode::weather_protected) {
-        const double shelter = std::clamp(connection.sheltered_fraction.value_or(0.0), 0.0, 1.0);
-        cost *= 1.0 + options.unsheltered_penalty * (1.0 - shelter);
-    }
     return cost;
 }
 
