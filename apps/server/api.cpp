@@ -21,7 +21,7 @@ using storage::StorageError;
 using storage::storage_error_code;
 
 constexpr std::string_view location_details_sql = R"sql(
-SELECT location_id, kind, label
+SELECT location_id, kind, label, floor_id, map_point_id
 FROM location_details
 ORDER BY location_id
 )sql";
@@ -62,7 +62,7 @@ ORDER BY floor_id, label, room_on_sign, target_building
     return "unknown";
 }
 
-// Same spellings as the CLI's parse_mode.
+// Same spellings as the CLI's parse_mode / parse_modes.
 [[nodiscard]] std::optional<TravelMode> parse_mode(std::string_view text) {
     if (text == "fastest") {
         return TravelMode::fastest;
@@ -76,16 +76,45 @@ ORDER BY floor_id, label, room_on_sign, target_building
     return std::nullopt;
 }
 
-[[nodiscard]] std::string_view mode_name(TravelMode mode) noexcept {
-    switch (mode) {
-        case TravelMode::fastest:
-            return "fastest";
-        case TravelMode::step_free:
-            return "step-free";
-        case TravelMode::weather_protected:
-            return "weather-protected";
+// Comma-separated combination; an empty item is an error, as in the CLI.
+[[nodiscard]] std::optional<TravelMode> parse_modes(std::string_view text) {
+    TravelMode modes{TravelMode::fastest};
+    while (true) {
+        const auto comma = text.find(',');
+        const auto mode = parse_mode(text.substr(0, comma));
+        if (!mode) {
+            return std::nullopt;
+        }
+        modes = modes | *mode;
+        if (comma == std::string_view::npos) {
+            return modes;
+        }
+        text.remove_prefix(comma + 1);
     }
-    return "unknown";
+}
+
+// The constraint names set in `modes`, in a fixed order; empty for fastest.
+[[nodiscard]] std::vector<std::string_view> mode_names(TravelMode modes) {
+    std::vector<std::string_view> names;
+    if (has_mode(modes, TravelMode::step_free)) {
+        names.emplace_back("step-free");
+    }
+    if (has_mode(modes, TravelMode::weather_protected)) {
+        names.emplace_back("weather-protected");
+    }
+    return names;
+}
+
+// Canonical spelling: "fastest", or the constraint names joined with commas.
+[[nodiscard]] std::string mode_name(TravelMode modes) {
+    std::string name;
+    for (const std::string_view part : mode_names(modes)) {
+        if (!name.empty()) {
+            name.push_back(',');
+        }
+        name += part;
+    }
+    return name.empty() ? std::string{"fastest"} : name;
 }
 
 [[nodiscard]] std::optional<std::string> owned(std::optional<std::string_view> text) {
@@ -140,6 +169,19 @@ void write_location(JsonWriter& json, const Location& location, const MapData& d
     }
     json.key("building").string(location.building);
     json.key("floor_label").string(location.floor_label);
+    json.key("floor_id");
+    if (detail != data.details.end()) {
+        json.optional_string(detail->second.floor_id);
+    } else {
+        json.null();
+    }
+    json.key("map_point_id");
+    if (detail != data.details.end()) {
+        json.optional_string(detail->second.map_point_id);
+    } else {
+        json.null();
+    }
+    json.key("elevation_m").optional_number(location.elevation_m);
     json.end_object();
 }
 
@@ -222,6 +264,11 @@ void write_request_echo(JsonWriter& json, const std::string& from, const std::st
     json.key("from").string(from);
     json.key("to").string(to);
     json.key("mode").string(mode_name(mode));
+    json.key("modes").begin_array();
+    for (const std::string_view name : mode_names(mode)) {
+        json.string(name);
+    }
+    json.end_array();
     json.key("closed").begin_array();
     for (const std::string& id : closed) {
         json.string(id);
@@ -263,8 +310,12 @@ std::expected<MapData, StorageError> load_map_data(const storage::Database& data
         if (!id || !kind || !label) {
             return std::unexpected(null_value("location_details", !id ? "location_id" : !kind ? "kind" : "label"));
         }
-        data.details.insert_or_assign(std::string{*id}, LocationDetail{.kind = std::string{*kind},
-                                                                       .label = std::string{*label}});
+        data.details.insert_or_assign(std::string{*id}, LocationDetail{
+                                                            .kind = std::string{*kind},
+                                                            .label = std::string{*label},
+                                                            .floor_id = owned(row.text("floor_id")),
+                                                            .map_point_id = owned(row.text("map_point_id")),
+                                                        });
         return {};
     });
     if (!details) {
@@ -315,10 +366,11 @@ ApiResponse handle_route(const ApiState& state, const RouteQuery& query) {
 
     TravelMode mode = TravelMode::fastest;
     if (query.mode.has_value()) {
-        const auto parsed = parse_mode(*query.mode);
+        const auto parsed = parse_modes(*query.mode);
         if (!parsed) {
             return error_response(400, "invalid_request",
-                                  std::format("unknown mode '{}'; expected fastest, step-free, or weather-protected",
+                                  std::format("unknown mode '{}'; expected fastest, step-free, weather-protected, "
+                                              "or a comma-separated combination",
                                               *query.mode));
         }
         mode = *parsed;
@@ -386,18 +438,15 @@ ApiResponse handle_route(const ApiState& state, const RouteQuery& query) {
         return error_response(500, "internal_error", routing::format_error(error));
     }
 
-    // Real walking time uses the engine's own cost rule without the weather
-    // penalty: fastest mode prices an edge as travel_time_s, or else
-    // distance_m / walking_speed_mps. Route::cost stays the mode's weight.
-    routing::RouteOptions timing = options;
-    timing.mode = TravelMode::fastest;
-
+    // Leg times come from the engine's own cost rule (measured travel_time_s,
+    // else the kind-specific estimate). Travel modes are hard filters only, so
+    // the sum equals Route::cost; cost is still reported as the engine's value.
     std::vector<double> leg_times;
     leg_times.reserve(route->edges.size());
     double total_time = 0.0;
     std::optional<double> total_distance = 0.0;
     for (const graph::EdgeId edge : route->edges) {
-        const auto time = routing::edge_cost(graph, edge, timing);
+        const auto time = routing::edge_cost(graph, edge, options);
         if (!time) {
             return error_response(500, "internal_error",
                                   std::format("connection '{}' on the route has no walking time",

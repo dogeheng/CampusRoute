@@ -45,7 +45,8 @@ are unknown in the data are `null`, never `0` or `""`; in particular
 
 ```json
 {
-  "locations":   [{"id", "label", "kind", "building", "floor_label"}],
+  "locations":   [{"id", "label", "kind", "building", "floor_label", "floor_id", "map_point_id",
+                   "elevation_m"}],
   "connections": [{"id", "from", "to", "kind", "distance_m", "travel_time_s", "step_free",
                    "sheltered_fraction", "availability", "access_requirement"}],
   "floors":      [{"id", "building", "floor_label", "map_mode", "has_drawing"}],
@@ -53,8 +54,15 @@ are unknown in the data are `null`, never `0` or `""`; in particular
 }
 ```
 
-- `label` and `kind` come from `location_details` (`kind` is `floor`, `outdoor`,
-  or `building_endpoint`); they are `null` for a location without a details row.
+- `label`, `kind`, `floor_id` and `map_point_id` come from `location_details`;
+  all four are `null` for a location without a details row. `kind` is `room`,
+  `floor`, `outdoor`, or `building_endpoint` (corridor waypoints, landings,
+  bridge approaches). `floor_id` names the `floors` entry and `map_point_id`
+  the point on that floor's drawing; either can be `null`.
+- `elevation_m` comes from `locations` (meters, NAVD88) and is `null` when
+  unknown.
+- Connection `availability` is the raw database value. The engine treats
+  `unknown` as usable; only `closed` blocks an edge.
 - Connection `kind` is one of `corridor`, `outdoor_path`, `ramp`, `stairs`,
   `elevator`, `passage`; `availability` is `unknown`, `open`, or `closed`.
 - `directory` lists distinct `(floor_id, label, room_on_sign, target_building)`
@@ -65,7 +73,7 @@ are unknown in the data are `null`, never `0` or `""`; in particular
 | Parameter | Required | Meaning |
 |---|---|---|
 | `from`, `to` | yes | location ids, for example `Mudd:4F` |
-| `mode` | no | `fastest` (default), `step-free` / `step_free`, `weather-protected` / `weather` |
+| `mode` | no | `fastest` (default), or a comma-separated combination of `step-free` / `step_free` and `weather-protected` / `weather` (same spellings as the CLI's `--mode`; an empty item is an error) |
 | `closed` | no | comma-separated connection ids to treat as closed for this request |
 
 Closed connections are applied by rebuilding the graph for that request with
@@ -76,30 +84,40 @@ Success (HTTP 200):
 ```json
 {
   "status": "ok",
-  "from": "Mudd:4F", "to": "Pupin:6F", "mode": "fastest", "closed": [],
-  "total_time_s": 111.8,
-  "total_distance_m": 156.5,
-  "cost": 111.8,
-  "stats": {"expanded": 41, "frontier_peak": 8},
-  "nodes": [{"id", "label", "kind", "building", "floor_label"}],
+  "from": "Mudd:4F", "to": "Pupin:6F:room_601",
+  "mode": "step-free,weather-protected", "modes": ["step-free", "weather-protected"],
+  "closed": [],
+  "total_time_s": 207.5,
+  "total_distance_m": 218,
+  "cost": 207.5,
+  "stats": {"expanded": 506, "frontier_peak": 35},
+  "nodes": [{"id", "label", "kind", "building", "floor_label", "floor_id", "map_point_id",
+             "elevation_m"}],
   "legs":  [{"connection_id", "from", "to", "kind", "time_s", "distance_m", "step_free",
              "sheltered_fraction", "availability", "crosses_level"}]
 }
 ```
 
 - `legs[i]` goes from `nodes[i]` to `nodes[i + 1]`.
-- `time_s` and `total_time_s` are real walking time: `travel_time_s` when it is
-  measured, otherwise `distance_m / 1.4 m/s` (the engine's fastest-mode rule).
-- `cost` is the engine's `Route::cost`. In `weather-protected` mode it includes
-  the shelter penalty and is a weight, not a time; show `total_time_s` to users.
-- `total_distance_m` is `null` when any leg has no `distance_m`.
-- `mode` and `closed` echo the request in canonical form (`weather` becomes
-  `weather-protected`; repeated or empty `closed` items are dropped).
+- Modes are hard filters and compose: `step-free` keeps only connections marked
+  step-free, `weather-protected` only fully sheltered ones
+  (`sheltered_fraction` 1). The search always minimizes travel time among the
+  remaining connections.
+- `time_s` comes from the engine's `edge_cost`: measured `travel_time_s` when
+  present, otherwise an estimate from `distance_m` by connection kind (walking
+  speed, stair speed, or elevator rise plus a wait). `total_time_s` is their
+  sum and equals `cost`, the engine's `Route::cost`.
+- `total_distance_m` is `null` when any leg has no `distance_m`. For stairs
+  `distance_m` is the stair length and for elevators the vertical rise.
+- `mode`, `modes` and `closed` echo the request in canonical form: `mode` is
+  `fastest` or the constraint names joined with a comma in a fixed order,
+  `modes` lists the same names (empty for fastest), and repeated or empty
+  `closed` items are dropped.
 
 No route under the chosen mode and closures (HTTP 200):
 
 ```json
-{"status": "no_route", "from": "...", "to": "...", "mode": "...", "closed": [], "message": "..."}
+{"status": "no_route", "from": "...", "to": "...", "mode": "...", "modes": [], "closed": [], "message": "..."}
 ```
 
 Errors:
@@ -115,4 +133,29 @@ Error bodies are `{"status": "error", "code": "...", "message": "..."}`.
 ### Static files
 
 Any other path is served from the `--web` directory; `/` returns
-`index.html`.
+`index.html`. Static responses carry `Cache-Control: no-cache`, so browsers
+revalidate them (by ETag) and never run a stale module after an edit.
+
+## Web front end
+
+`apps/web/` is plain HTML, CSS and ES modules with no build step, served by
+this program. It works offline: the Overpass font is bundled under
+`apps/web/fonts/` (SIL Open Font License, `OFL.txt`).
+
+| File | Contents |
+|---|---|
+| `index.html` | Page structure: the 360px control panel and the map area. |
+| `css/app.css` | Colors, type scale, layout, focus styles, reduced motion. |
+| `js/main.js` | Startup, URL hash sync, route requests (stale responses are dropped), actions. |
+| `js/state.js` | The central store (`getState`, `setState`, `subscribe`) and hash encoding. |
+| `js/api.js` | `/api/map` and `/api/route` client with normalized errors. |
+| `js/search.js` | Place search index and the ARIA combobox. |
+| `js/steps.js` | Pure functions that merge legs into readable steps. |
+| `js/panel.js` | Rendering of status messages, summary, closed list, and steps. |
+| `js/map.js` | Map area placeholder; it subscribes to the store for the coming map. |
+| `js/format.js` | Time, distance, and floor name formatting. |
+
+The page state lives in the URL hash, for example
+`#from=Mudd%3A4F&to=Pupin%3A6F%3Aroom_601&step_free=1&covered=1&closed=a,b`,
+so a reload or a shared link restores the route. With no hash the page opens
+on that Mudd 4F to Room 601 example.

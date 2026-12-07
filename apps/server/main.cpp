@@ -171,6 +171,12 @@ int main(int argc, char** argv) {
         response.set_content(result.body, json_content_type);
     });
 
+    // Static files carry an ETag; "no-cache" makes browsers revalidate on each
+    // load, so an edited module is never served from a stale cache.
+    server.set_file_request_handler([](const httplib::Request&, httplib::Response& response) {
+        response.set_header("Cache-Control", "no-cache");
+    });
+
     if (!server.set_mount_point("/", options->web_dir)) {
         std::cerr << "campusroute_server: cannot serve web directory " << options->web_dir << '\n';
         return EXIT_FAILURE;

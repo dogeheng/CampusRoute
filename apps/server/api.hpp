@@ -22,6 +22,8 @@ namespace campusroute::server {
 struct LocationDetail {
     std::string kind;
     std::string label;
+    std::optional<std::string> floor_id;      // floor_index id, when known
+    std::optional<std::string> map_point_id;  // map_points id on that floor's drawing
 };
 
 struct DirectoryEntry {

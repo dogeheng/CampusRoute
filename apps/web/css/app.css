@@ -1,0 +1,626 @@
+/* CampusRoute web front end. Flat controls, 1px rules, one accent (route yellow). */
+
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/overpass-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../fonts/overpass-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  --base: #eef2f5;
+  --panel: #ffffff;
+  --ink: #10253f;
+  --ink-soft: #55677a;
+  --slab: #6ca6d9;
+  --slab-light: #b9d9eb;
+  --route: #ffc72c;
+  --alert: #c8352b;
+  --rule: #d5dee6;
+
+  /* Type scale: 13 / 15 / 18 / 28, one family. */
+  --text-small: 0.8125rem;
+  --text-body: 0.9375rem;
+  --text-title: 1.125rem;
+  --text-figure: 1.75rem;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+
+  --panel-width: 360px;
+  --radius: 4px;
+  --font: "Overpass", system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--base);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--text-body);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Layout ---------------------------------------------------------------- */
+
+.app {
+  display: grid;
+  grid-template-columns: var(--panel-width) 1fr;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+  background: var(--panel);
+  border-right: 1px solid var(--rule);
+}
+
+.panel > * {
+  padding-inline: var(--space-5);
+}
+
+.panel-header {
+  padding-block: var(--space-5) var(--space-4);
+}
+
+.brand {
+  font-size: var(--text-title);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brand-note {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  max-width: 34ch;
+}
+
+.map {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+@media (max-width: 799px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(60vh, 1fr);
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .panel {
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+}
+
+/* Places and combobox ---------------------------------------------------- */
+
+.places {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-4);
+  border-top: 1px solid var(--rule);
+}
+
+.place-fields {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.field-label {
+  display: block;
+  margin-bottom: var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+.combobox {
+  position: relative;
+}
+
+.combobox-input {
+  width: 100%;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+}
+
+.combobox-input::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+
+.combobox-input:focus-visible {
+  outline-offset: 0;
+}
+
+.combobox-list {
+  position: absolute;
+  z-index: 10;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: var(--space-1) 0;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+}
+
+.combobox-group {
+  padding: var(--space-2) var(--space-3) var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.combobox-option {
+  padding: 6px var(--space-3);
+  cursor: pointer;
+}
+
+.combobox-option[aria-selected="true"] {
+  background: var(--route);
+  color: var(--ink);
+}
+
+.option-label {
+  display: block;
+}
+
+.option-meta {
+  display: block;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.combobox-option[aria-selected="true"] .option-meta {
+  color: var(--ink);
+}
+
+.combobox-empty {
+  padding: var(--space-2) var(--space-3);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+}
+
+.swap {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 20px;
+  padding: 0;
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+
+.swap:hover {
+  border-color: var(--ink);
+}
+
+/* Option switches -------------------------------------------------------- */
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding-block: var(--space-3) var(--space-4);
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  cursor: pointer;
+}
+
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.switch-track {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  background: var(--panel);
+  border: 1px solid var(--ink-soft);
+  border-radius: 10px;
+}
+
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 12px;
+  height: 12px;
+  background: var(--ink-soft);
+  border-radius: 50%;
+  transition: transform 120ms ease-out;
+}
+
+.switch input:checked + .switch-track {
+  background: var(--route);
+  border-color: var(--ink);
+}
+
+.switch input:checked + .switch-track::after {
+  background: var(--ink);
+  transform: translateX(14px);
+}
+
+.switch input:focus-visible + .switch-track {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Result ---------------------------------------------------------------- */
+
+.result {
+  flex: 1;
+  outline-offset: -3px;
+  padding-block: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--rule);
+}
+
+.status:empty {
+  display: none;
+}
+
+.status {
+  margin-bottom: var(--space-4);
+}
+
+.status-title {
+  font-weight: 700;
+}
+
+.status-text {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.status--error .status-title {
+  color: var(--alert);
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.button {
+  min-height: 32px;
+  padding: 4px var(--space-3);
+  background: var(--panel);
+  border: 1px solid var(--ink);
+  border-radius: var(--radius);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--base);
+}
+
+.link-button {
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--text-small);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.summary {
+  margin-bottom: var(--space-4);
+}
+
+.summary-time {
+  font-size: var(--text-figure);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-facts {
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+}
+
+.summary-delta {
+  margin-top: var(--space-2);
+  font-size: var(--text-small);
+}
+
+.summary-delta strong {
+  padding: 0 4px;
+  background: var(--route);
+  border-radius: 2px;
+}
+
+.is-stale {
+  opacity: 0.55;
+}
+
+/* Closed connections ---------------------------------------------------- */
+
+.closed {
+  margin-bottom: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--rule);
+}
+
+.closed-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: var(--space-2);
+}
+
+.closed-title {
+  color: var(--alert);
+  font-size: var(--text-body);
+  font-weight: 700;
+}
+
+.closed-list {
+  list-style: none;
+  padding: 0;
+}
+
+.closed-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: var(--space-1) 0 var(--space-1) var(--space-3);
+  border-left: 3px solid var(--alert);
+}
+
+.closed-item + .closed-item {
+  margin-top: var(--space-1);
+}
+
+/* Steps ----------------------------------------------------------------- */
+
+.steps:empty {
+  display: none;
+}
+
+.section-title {
+  padding: var(--space-3) 0 var(--space-1);
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-weight: 700;
+}
+
+.steps > .section:first-child .section-title {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.step-list {
+  list-style: none;
+  padding: 0;
+}
+
+/* The yellow rail with ink edges is the route itself, drawn down the list. */
+.step {
+  position: relative;
+  padding: var(--space-2) var(--space-2) var(--space-2) 34px;
+  border-radius: var(--radius);
+  outline-offset: -2px;
+}
+
+.step::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 11px;
+  width: 6px;
+  background: var(--route);
+  border-inline: 1px solid var(--ink);
+}
+
+.step::after {
+  content: "";
+  position: absolute;
+  top: 13px;
+  left: 7px;
+  width: 14px;
+  height: 14px;
+  background: var(--panel);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+}
+
+.step--elevator::after,
+.step--stairs::after {
+  border-radius: 2px;
+}
+
+.step--first::before {
+  top: 18px;
+}
+
+.step--last::before {
+  bottom: calc(100% - 18px);
+}
+
+.step:hover,
+.step.is-highlighted {
+  background: var(--base);
+}
+
+.step.is-highlighted::after {
+  background: var(--route);
+}
+
+.step-text {
+  font-weight: 600;
+}
+
+.step-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin-top: 2px;
+  color: var(--ink-soft);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.tag {
+  padding: 0 6px;
+  border: 1px solid var(--slab);
+  border-radius: 2px;
+  color: var(--ink);
+  background: var(--slab-light);
+}
+
+.step-close {
+  color: var(--alert);
+}
+
+/* Map area -------------------------------------------------------------- */
+
+.map-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+.map-plates {
+  width: 180px;
+  height: auto;
+}
+
+.map-empty-title {
+  color: var(--ink);
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+
+.map-empty-text {
+  max-width: 40ch;
+}
+
+.map-focus {
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-left: 3px solid var(--route);
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -53,12 +53,15 @@ using campusroute::server::RouteQuery;
     };
 }
 
-// Two ways from A to D:
-//   A -a-b-> B -b-d-> D : 14 m + 14 m at 1.4 m/s = 20 s, sheltered 0.5 then 1.0
-//   A -a-c-> C -c-d-> D : 6 s + 6 s = 12 s, fully outdoors
-// Fastest takes A-C-D (12 s). Weather mode (penalty 2) weighs A-C-D as
-// 6*3 + 6*3 = 36 and A-B-D as 10*2 + 10*1 = 30, so it takes A-B-D with a cost
-// of 30 but a real walking time of 20 s. E hangs off D by a single edge.
+// Three ways from A to D, each picked by a different mode:
+//   A -a-c-> C -c-d-> D : outdoors, measured 6 s + 6 s = 12 s, step-free
+//   A -a-b-> B -b-d-> D : stairs 5 m at 0.5 m/s (10 s) + corridor 14 m (10 s),
+//                         fully sheltered, not step-free
+//   A -a-h-> H -h-d-> D : passage 28 m (20 s) + corridor 14 m (10 s),
+//                         fully sheltered and step-free
+// Fastest takes A-C-D (12 s), step-free also A-C-D, weather-protected (only
+// sheltered_fraction 1 edges) A-B-D (20 s), and both constraints A-H-D (30 s).
+// E hangs off D by a single elevator: 4 m rise at 1 m/s + 20 s wait = 24 s.
 [[nodiscard]] ApiState sample_state() {
     MapData data;
     data.locations = {
@@ -67,16 +70,26 @@ using campusroute::server::RouteQuery;
         place("C", "Outdoor", "Campus"),
         place("D", "Pupin", "6F"),
         place("E", "Pupin", "7F"),
+        place("H", "CEPSR", "9F"),
     };
+    data.locations[0].elevation_m = 30.5;
     data.connections = {
-        edge("a-b", "A", "B", ConnectionKind::stairs, 14.0, std::nullopt, 0.5),
+        edge("a-b", "A", "B", ConnectionKind::stairs, 5.0, std::nullopt, 1.0, false),
         edge("b-d", "B", "D", ConnectionKind::corridor, 14.0, std::nullopt, 1.0, true),
-        edge("a-c", "A", "C", ConnectionKind::outdoor_path, 8.4, 6.0, 0.0),
-        edge("c-d", "C", "D", ConnectionKind::outdoor_path, 8.4, 6.0, 0.0),
-        edge("d-e", "D", "E", ConnectionKind::elevator, 7.0, std::nullopt, 1.0),
+        edge("a-c", "A", "C", ConnectionKind::outdoor_path, 8.4, 6.0, 0.0, true),
+        edge("c-d", "C", "D", ConnectionKind::outdoor_path, 8.4, 6.0, 0.0, true),
+        edge("a-h", "A", "H", ConnectionKind::passage, 28.0, std::nullopt, 1.0, true),
+        edge("h-d", "H", "D", ConnectionKind::corridor, 14.0, std::nullopt, 1.0, true),
+        edge("d-e", "D", "E", ConnectionKind::elevator, 4.0, std::nullopt, 1.0, true),
     };
-    data.details.insert_or_assign("A", LocationDetail{.kind = "floor", .label = "Mudd \"4F\" entrance"});
-    data.details.insert_or_assign("D", LocationDetail{.kind = "floor", .label = "Pupin 6F"});
+    data.details.insert_or_assign("A", LocationDetail{.kind = "floor",
+                                                      .label = "Mudd \"4F\" entrance",
+                                                      .floor_id = "Mudd:4F",
+                                                      .map_point_id = std::nullopt});
+    data.details.insert_or_assign("D", LocationDetail{.kind = "room",
+                                                      .label = "Room 601",
+                                                      .floor_id = "Pupin:6F",
+                                                      .map_point_id = "room-601"});
     auto state = campusroute::server::make_state(std::move(data));
     CHECK(state.has_value());
     return *std::move(state);
@@ -153,14 +166,25 @@ TEST(map_lists_records_with_nulls_for_unknown_fields) {
     CHECK(contains(body, R"("connections":[)"));
     CHECK(contains(body, R"("floors":[])"));
     CHECK(contains(body, R"("directory":[])"));
-    CHECK(contains(body, R"({"id":"A","label":"Mudd \"4F\" entrance","kind":"floor","building":"Mudd","floor_label":"4F"})"));
-    CHECK(contains(body, R"({"id":"B","label":null,"kind":null,"building":"Mudd","floor_label":"5F"})"));
+    CHECK(contains(body, R"({"id":"A","label":"Mudd \"4F\" entrance","kind":"floor","building":"Mudd",)"
+                         R"("floor_label":"4F","floor_id":"Mudd:4F","map_point_id":null,"elevation_m":30.5})"));
+    CHECK(contains(body, R"({"id":"B","label":null,"kind":null,"building":"Mudd","floor_label":"5F",)"
+                         R"("floor_id":null,"map_point_id":null,"elevation_m":null})"));
+    CHECK(contains(body, R"({"id":"D","label":"Room 601","kind":"room","building":"Pupin","floor_label":"6F",)"
+                         R"("floor_id":"Pupin:6F","map_point_id":"room-601","elevation_m":null})"));
     CHECK(contains(body,
-                   R"({"id":"a-b","from":"A","to":"B","kind":"stairs","distance_m":14,"travel_time_s":null,)"
-                   R"("step_free":null,"sheltered_fraction":0.5,"availability":"unknown","access_requirement":null})"));
-    CHECK(contains(body, R"("id":"b-d","from":"B","to":"D","kind":"corridor","distance_m":14,"travel_time_s":null,)"
-                         R"("step_free":true,)"));
-    CHECK_EQ(count(body, R"("access_requirement")"), std::size_t{5});
+                   R"({"id":"a-b","from":"A","to":"B","kind":"stairs","distance_m":5,"travel_time_s":null,)"
+                   R"("step_free":false,"sheltered_fraction":1,"availability":"unknown","access_requirement":null})"));
+    CHECK_EQ(count(body, R"("access_requirement")"), std::size_t{7});
+}
+
+TEST(map_reports_unknown_step_free_as_null) {
+    MapData data;
+    data.locations = {place("A", "Mudd", "4F"), place("B", "Mudd", "5F")};
+    data.connections = {edge("a-b", "A", "B", ConnectionKind::corridor, 1.0, std::nullopt, std::nullopt)};
+    const auto state = campusroute::server::make_state(std::move(data));
+    CHECK(state.has_value());
+    CHECK(contains(handle_map(*state).body, R"("step_free":null,"sheltered_fraction":null,)"));
 }
 
 TEST(fastest_route_reports_nodes_legs_and_walking_time) {
@@ -168,29 +192,68 @@ TEST(fastest_route_reports_nodes_legs_and_walking_time) {
     const ApiResponse response = handle_route(state, query("A", "D"));
     CHECK_EQ(response.status, 200);
     const std::string& body = response.body;
-    CHECK(contains(body, R"({"status":"ok","from":"A","to":"D","mode":"fastest","closed":[],)"));
+    CHECK(contains(body, R"({"status":"ok","from":"A","to":"D","mode":"fastest","modes":[],"closed":[],)"));
     CHECK(contains(body, R"("total_time_s":12,"total_distance_m":16.8,"cost":12,"stats":{"expanded":)"));
-    CHECK(in_order(body, {R"("nodes":[{"id":"A")", R"({"id":"C","label":null)", R"({"id":"D","label":"Pupin 6F")",
+    CHECK(in_order(body, {R"("nodes":[{"id":"A")", R"({"id":"C","label":null)",
+                          R"({"id":"D","label":"Room 601","kind":"room","building":"Pupin","floor_label":"6F",)"
+                          R"("floor_id":"Pupin:6F","map_point_id":"room-601","elevation_m":null})",
                           R"("legs":[)", R"({"connection_id":"a-c","from":"A","to":"C","kind":"outdoor_path",)"
-                                         R"("time_s":6,"distance_m":8.4,"step_free":null,"sheltered_fraction":0,)"
+                                         R"("time_s":6,"distance_m":8.4,"step_free":true,"sheltered_fraction":0,)"
                                          R"("availability":"unknown","crosses_level":true})",
                           R"({"connection_id":"c-d")"}));
     CHECK_EQ(count(body, R"("connection_id")"), std::size_t{2});
     CHECK(contains(body, R"("frontier_peak":)"));
 }
 
-TEST(weather_route_cost_is_a_weight_not_the_walking_time) {
+TEST(leg_times_follow_the_engine_estimates_per_kind) {
+    const ApiState state = sample_state();
+    // Weather-protected route to E: stairs 5 m / 0.5 m/s = 10 s, corridor
+    // 14 m / 1.4 m/s = 10 s, elevator 4 m / 1 m/s + 20 s wait = 24 s.
+    const ApiResponse response = handle_route(state, query("A", "E", "weather-protected"));
+    CHECK_EQ(response.status, 200);
+    CHECK(contains(response.body, R"("total_time_s":44,"total_distance_m":23,"cost":44,)"));
+    CHECK(in_order(response.body, {R"("connection_id":"a-b")", R"("time_s":10,)", R"("connection_id":"b-d")",
+                                   R"("time_s":10,)", R"("connection_id":"d-e")", R"("time_s":24,)"}));
+}
+
+TEST(weather_protected_uses_only_fully_sheltered_edges) {
     const ApiState state = sample_state();
     const ApiResponse response = handle_route(state, query("A", "D", "weather-protected"));
     CHECK_EQ(response.status, 200);
     const std::string& body = response.body;
-    CHECK(contains(body, R"("mode":"weather-protected")"));
-    CHECK(contains(body, R"("total_time_s":20,"total_distance_m":28,"cost":30,)"));
-    CHECK(in_order(body, {R"({"connection_id":"a-b")", R"("time_s":10,)", R"({"connection_id":"b-d")",
-                          R"("time_s":10,)"}));
+    CHECK(contains(body, R"("mode":"weather-protected","modes":["weather-protected"],)"));
+    // A hard filter, not a penalty: cost is the real walking time.
+    CHECK(contains(body, R"("total_time_s":20,"total_distance_m":19,"cost":20,)"));
+    CHECK(in_order(body, {R"({"connection_id":"a-b")", R"({"connection_id":"b-d")"}));
+    CHECK(!contains(body, R"("sheltered_fraction":0,)"));
 
     // "weather" is the CLI's short spelling for the same mode.
     CHECK_EQ(handle_route(state, query("A", "D", "weather")).body, body);
+}
+
+TEST(step_free_avoids_stairs) {
+    const ApiState state = sample_state();
+    const ApiResponse response = handle_route(state, query("A", "D", "step_free"));
+    CHECK_EQ(response.status, 200);
+    CHECK(contains(response.body, R"("mode":"step-free","modes":["step-free"],)"));
+    CHECK(contains(response.body, R"("total_time_s":12,)"));
+    CHECK(!contains(response.body, R"("kind":"stairs")"));
+}
+
+TEST(combined_modes_apply_both_filters) {
+    const ApiState state = sample_state();
+    const ApiResponse response = handle_route(state, query("A", "D", "step-free,weather-protected"));
+    CHECK_EQ(response.status, 200);
+    const std::string& body = response.body;
+    CHECK(contains(body, R"("mode":"step-free,weather-protected","modes":["step-free","weather-protected"],)"));
+    CHECK(contains(body, R"("total_time_s":30,"total_distance_m":42,"cost":30,)"));
+    CHECK(in_order(body, {R"({"connection_id":"a-h")", R"({"connection_id":"h-d")"}));
+
+    // Order, repeats, alternate spellings, and an explicit fastest do not
+    // change the canonical result.
+    for (const char* spelling : {"weather,step_free", "fastest,weather-protected,step-free,step-free"}) {
+        CHECK_EQ(handle_route(state, query("A", "D", spelling)).body, body);
+    }
 }
 
 TEST(closing_an_edge_reroutes) {
@@ -219,16 +282,17 @@ TEST(closing_the_only_way_returns_no_route) {
     const ApiState state = sample_state();
     const ApiResponse response = handle_route(state, query("A", "E", "fastest", "d-e"));
     CHECK_EQ(response.status, 200);
-    CHECK(contains(response.body,
-                   R"({"status":"no_route","from":"A","to":"E","mode":"fastest","closed":["d-e"],"message":")"));
+    CHECK(contains(response.body, R"({"status":"no_route","from":"A","to":"E","mode":"fastest","modes":[],)"
+                                  R"("closed":["d-e"],"message":")"));
     CHECK(!contains(response.body, R"("legs")"));
 }
 
-TEST(step_free_with_unverified_edges_returns_no_route) {
+TEST(combined_modes_with_a_closure_can_leave_no_route) {
     const ApiState state = sample_state();
-    const ApiResponse response = handle_route(state, query("A", "D", "step_free"));
+    const ApiResponse response = handle_route(state, query("A", "D", "step-free,weather", "h-d"));
     CHECK_EQ(response.status, 200);
-    CHECK(contains(response.body, R"({"status":"no_route","from":"A","to":"D","mode":"step-free",)"));
+    CHECK(contains(response.body, R"({"status":"no_route","from":"A","to":"D","mode":"step-free,weather-protected",)"
+                                  R"("modes":["step-free","weather-protected"],"closed":["h-d"],)"));
 }
 
 TEST(unknown_node_is_404) {
@@ -250,6 +314,9 @@ TEST(bad_requests_are_400) {
         CHECK(contains(response.body, detail));
     };
     expect_invalid(query("A", "D", "teleport"), "teleport");
+    expect_invalid(query("A", "D", "step-free,teleport"), "teleport");
+    expect_invalid(query("A", "D", "step-free,"), "step-free,");
+    expect_invalid(query("A", "D", ""), "unknown mode");
     expect_invalid(query("A", "D", "fastest", "a-c,missing-edge"), "missing-edge");
     expect_invalid(RouteQuery{.from = "A", .to = std::nullopt, .mode = std::nullopt, .closed = std::nullopt}, "'to'");
     expect_invalid(RouteQuery{.from = std::nullopt, .to = "D", .mode = std::nullopt, .closed = std::nullopt}, "'from'");

@@ -2,9 +2,74 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CampusRoute</title>
+<link rel="icon" href="data:,">
+<link rel="preload" href="fonts/overpass-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body>
-<p>CampusRoute server is running. The map interface is not built yet; the JSON API is at <a href="/api/map">/api/map</a> and <code>/api/route</code>.</p>
+<div class="app">
+  <aside class="panel" aria-label="Route planner">
+    <header class="panel-header">
+      <h1 class="brand">CampusRoute</h1>
+      <p class="brand-note">Walking routes between Mudd, CEPSR, Pupin and Northwest Corner, floor by floor.</p>
+    </header>
+
+    <form class="places" id="places" autocomplete="off" novalidate>
+      <div class="place-fields">
+        <div class="field" data-combobox="from">
+          <label class="field-label" for="from-input">Start</label>
+          <div class="combobox">
+            <input id="from-input" class="combobox-input" type="text" role="combobox"
+                   aria-autocomplete="list" aria-expanded="false" aria-controls="from-listbox"
+                   placeholder="Room, floor or office" spellcheck="false">
+            <ul id="from-listbox" class="combobox-list" role="listbox" aria-label="Start suggestions" hidden></ul>
+          </div>
+        </div>
+        <div class="field" data-combobox="to">
+          <label class="field-label" for="to-input">Destination</label>
+          <div class="combobox">
+            <input id="to-input" class="combobox-input" type="text" role="combobox"
+                   aria-autocomplete="list" aria-expanded="false" aria-controls="to-listbox"
+                   placeholder="Room, floor or office" spellcheck="false">
+            <ul id="to-listbox" class="combobox-list" role="listbox" aria-label="Destination suggestions" hidden></ul>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="swap" id="swap" aria-label="Swap start and destination" title="Swap start and destination">
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M6 3v13M6 16l-3-3M6 16l3-3M14 17V4M14 4l-3 3M14 4l3 3" fill="none" stroke="currentColor"
+                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </form>
+
+    <fieldset class="options">
+      <legend class="visually-hidden">Route options</legend>
+      <label class="switch">
+        <input type="checkbox" role="switch" id="opt-step-free">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-text">Avoid stairs</span>
+      </label>
+      <label class="switch">
+        <input type="checkbox" role="switch" id="opt-covered">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span class="switch-text">Stay under cover</span>
+      </label>
+    </fieldset>
+
+    <section class="result" aria-labelledby="result-heading" tabindex="-1">
+      <h2 id="result-heading" class="visually-hidden">Route</h2>
+      <div id="status" class="status" role="status" aria-live="polite"></div>
+      <div id="summary" class="summary" hidden></div>
+      <div id="closed" class="closed" hidden></div>
+      <div id="steps" class="steps"></div>
+    </section>
+  </aside>
+
+  <main class="map" id="map" aria-label="Map"></main>
+</div>
 </body>
 </html>
