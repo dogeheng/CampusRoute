@@ -55,6 +55,7 @@ struct RouteOptions {
     double elevator_wait_s{20.0};         // average wait added once per elevator ride
     bool require_open_availability{false};  // unknown availability is allowed by default
     bool allow_restricted_access{false};    // access_requirement must be empty by default
+    bool allow_cuid_street_entry{false};
 };
 
 struct Route {

@@ -166,6 +166,7 @@ int main(int argc, char** argv) {
             .mode = query_param(request, "mode"),
             .closed = query_param(request, "closed"),
             .closed_elevators = query_param(request, "closed_elevators"),
+            .allow_cuid_street_entry = request.get_param_value("cuid") == "1",
         };
         const auto result = campusroute::server::handle_route(state, query);
         response.status = result.status;

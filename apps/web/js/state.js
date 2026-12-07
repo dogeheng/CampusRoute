@@ -22,6 +22,7 @@ const initial = {
   toLabel: null,
   stepFree: false,
   covered: false,
+  cuidStreetAccess: false,
   closed: [], // closure tokens, see closures.js
 
   /** @type {RouteResult} */

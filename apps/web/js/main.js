@@ -10,7 +10,7 @@ import { closureParams, closureTokens, indexElevators, isKnownToken } from "./cl
 import { buildSteps } from "./steps.js";
 
 const DEFAULT_ROUTE = { from: "Mudd:4F", to: "Pupin:6F:room_601" };
-const ROUTE_KEYS = ["from", "to", "stepFree", "covered", "closed"];
+const ROUTE_KEYS = ["from", "to", "stepFree", "covered", "cuidStreetAccess", "closed"];
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -102,7 +102,8 @@ async function requestRoute() {
   setState({ route: { ...state.route, status: "loading", error: null } });
 
   const mode = modeParam(state);
-  const request = { from: state.from, to: state.to, ...closureParams(state.closed, state.map) };
+  const request = { from: state.from, to: state.to, cuidStreetAccess: state.cuidStreetAccess,
+                    ...closureParams(state.closed, state.map) };
   try {
     const [data, baseline] = await Promise.all([
       fetchRoute({ ...request, mode }, signal),
@@ -142,7 +143,7 @@ const actions = {
     $(".result").focus();
   },
   "reset-options": () => {
-    setState({ stepFree: false, covered: false, closed: [] });
+    setState({ stepFree: false, covered: false, cuidStreetAccess: false, closed: [] });
     $(".result").focus();
   },
   reopen: ({ tokens }) => {
@@ -210,14 +211,17 @@ function mountControls() {
 
   const stepFree = $("#opt-step-free");
   const covered = $("#opt-covered");
+  const cuid = $("#opt-cuid");
   stepFree.addEventListener("change", () => setState({ stepFree: stepFree.checked }));
   covered.addEventListener("change", () => setState({ covered: covered.checked }));
+  cuid.addEventListener("change", () => setState({ cuidStreetAccess: cuid.checked }));
 
   const sync = (state) => {
     comboboxes.from.setCommitted(fieldText(state, "from"));
     comboboxes.to.setCommitted(fieldText(state, "to"));
     stepFree.checked = state.stepFree;
     covered.checked = state.covered;
+    cuid.checked = state.cuidStreetAccess;
   };
   subscribe((state, previous, changed) => {
     if (changed.some((key) => [...ROUTE_KEYS, "fromLabel", "toLabel", "map"].includes(key))) sync(state);

@@ -64,6 +64,10 @@ after the dataset or `apps/web/data/layout.json` changes. Edits to files under
 `apps/web/` only need a page reload. The API and front end are described in
 [apps/server/README.md](apps/server/README.md).
 
+Enable **Need CUID access** to include street entrances you can use with
+your Columbia ID. The switch is off by default. Closed entrances and
+separate access restrictions still apply.
+
 ## Windows PowerShell run guide
 
 These commands target Windows PowerShell 5.1 or PowerShell 7 with the Visual

@@ -66,6 +66,7 @@ struct RouteQuery {
     std::optional<std::string> mode;
     std::optional<std::string> closed;
     std::optional<std::string> closed_elevators;  // landing ids; each closes its whole elevator
+    bool allow_cuid_street_entry{};
 };
 
 [[nodiscard]] std::expected<MapData, storage::StorageError> load_map_data(const storage::Database& database);

@@ -16,7 +16,9 @@ std::optional<double> edge_cost(const graph::Graph& graph, graph::EdgeId edge, c
     if (options.require_open_availability && connection.availability != Availability::open) {
         return std::nullopt;
     }
-    if (!options.allow_restricted_access && !connection.access_requirement.empty()) {
+    if (!options.allow_restricted_access && !connection.access_requirement.empty() &&
+        !(options.allow_cuid_street_entry &&
+          connection.access_requirement.starts_with("Columbia ID required for street-side entry."))) {
         return std::nullopt;
     }
 

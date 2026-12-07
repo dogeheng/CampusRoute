@@ -276,6 +276,33 @@ TEST(step_free_avoids_stairs) {
     CHECK(!contains(response.body, R"("kind":"stairs")"));
 }
 
+TEST(cuid_access_only_allows_street_entry) {
+    MapData data;
+    data.locations = {place("Street", "Outdoors", "unknown"),
+                      place("Lobby", "Pupin", "2F"),
+                      place("Upper", "Pupin", "14F")};
+    Connection door = edge("street-door", "Street", "Lobby", ConnectionKind::passage,
+                           2.0, std::nullopt, 0.0, true);
+    door.access_requirement = "Columbia ID required for street-side entry. Check building hours.";
+    Connection lift = edge("limited-lift", "Lobby", "Upper", ConnectionKind::elevator,
+                           4.0, std::nullopt, 1.0, true);
+    lift.access_requirement = "Limited-use lift. Arrange access with Columbia.";
+    data.connections = {std::move(door), std::move(lift)};
+    const auto state = campusroute::server::make_state(std::move(data));
+    CHECK(state.has_value());
+
+    auto request = query("Street", "Lobby");
+    CHECK(contains(handle_route(*state, request).body, R"("status":"no_route")"));
+    request.allow_cuid_street_entry = true;
+    CHECK(contains(handle_route(*state, request).body, R"("connection_id":"street-door")"));
+
+    request.to = "Upper";
+    CHECK(contains(handle_route(*state, request).body, R"("status":"no_route")"));
+    request.to = "Lobby";
+    request.closed = "street-door";
+    CHECK(contains(handle_route(*state, request).body, R"("status":"no_route")"));
+}
+
 TEST(combined_modes_apply_both_filters) {
     const ApiState state = sample_state();
     const ApiResponse response = handle_route(state, query("A", "D", "step-free,weather-protected"));

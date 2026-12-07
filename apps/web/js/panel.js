@@ -87,7 +87,7 @@ function statusContent(state) {
         title: "No route with these settings",
         text: constraints
           ? `Nothing connects ${between}${constraints}. ${remedy(state)}`
-          : `The map data has no walkable connection between ${between} yet.`,
+          : `No route is available between ${between} with the current access settings.`,
         actions,
       };
     }

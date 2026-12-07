@@ -512,7 +512,8 @@ ApiResponse handle_route(const ApiState& state, const RouteQuery& query) {
     }
     const graph::Graph& graph = rebuilt.has_value() ? *rebuilt : state.graph;
 
-    const routing::RouteOptions options{.mode = mode};
+    const routing::RouteOptions options{.mode = mode,
+                                        .allow_cuid_street_entry = query.allow_cuid_street_entry};
     auto route = routing::route_between(graph, *query.from, *query.to, options);
     if (!route) {
         const routing::RoutingError& error = route.error();

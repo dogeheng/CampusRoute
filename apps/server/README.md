@@ -76,6 +76,7 @@ are unknown in the data are `null`, never `0` or `""`; in particular
 | `mode` | no | `fastest` (default), or a comma-separated combination of `step-free` / `step_free` and `weather-protected` / `weather` (same spellings as the CLI's `--mode`; an empty item is an error) |
 | `closed` | no | comma-separated connection ids to treat as closed for this request |
 | `closed_elevators` | no | comma-separated elevator landing ids; each closes its whole elevator |
+| `cuid` | no | set to `1` when the traveler has CUID street-entry access. Other access restrictions still apply. |
 
 An elevator is a group of locations joined by `elevator` connections in either
 direction, computed once at startup and named by its smallest location id.
