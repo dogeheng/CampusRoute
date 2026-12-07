@@ -109,3 +109,41 @@ target_include_directories(campusroute_routing_tests PRIVATE
 target_link_libraries(campusroute_routing_tests PRIVATE campusroute_routing campusroute_warnings)
 set_target_properties(campusroute_routing_tests PROPERTIES CXX_EXTENSIONS OFF)
 add_test(NAME campusroute.routing COMMAND campusroute_routing_tests)
+
+# Local HTTP server for the web front end. The request handlers (api.cpp,
+# json.cpp) do not depend on cpp-httplib, so the tests link them directly.
+find_package(Threads REQUIRED)
+
+# Vendored cpp-httplib (MIT), header-only, built without TLS. SYSTEM keeps its
+# warnings out of our -Wall -Wextra -Wpedantic / /W4 output.
+add_library(campusroute_httplib INTERFACE)
+target_include_directories(campusroute_httplib SYSTEM INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/third_party/httplib>)
+target_link_libraries(campusroute_httplib INTERFACE Threads::Threads)
+if(WIN32)
+    target_link_libraries(campusroute_httplib INTERFACE ws2_32)
+endif()
+
+add_library(campusroute_server_api STATIC
+    apps/server/api.cpp
+    apps/server/json.cpp)
+target_include_directories(campusroute_server_api PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/apps/server>)
+target_compile_features(campusroute_server_api PUBLIC cxx_std_23)
+target_link_libraries(campusroute_server_api
+    PUBLIC campusroute_storage campusroute_routing
+    PRIVATE campusroute_warnings)
+set_target_properties(campusroute_server_api PROPERTIES CXX_EXTENSIONS OFF)
+
+add_executable(campusroute_server apps/server/main.cpp)
+target_link_libraries(campusroute_server PRIVATE campusroute_server_api campusroute_httplib campusroute_warnings)
+set_target_properties(campusroute_server PROPERTIES CXX_EXTENSIONS OFF)
+
+add_executable(campusroute_server_tests
+    tests/server_tests.cpp
+    tests/test_main.cpp)
+target_include_directories(campusroute_server_tests PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+target_link_libraries(campusroute_server_tests PRIVATE campusroute_server_api campusroute_warnings)
+set_target_properties(campusroute_server_tests PROPERTIES CXX_EXTENSIONS OFF)
+add_test(NAME campusroute.server COMMAND campusroute_server_tests)
