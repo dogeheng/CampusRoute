@@ -47,6 +47,23 @@ the candidate data; weather-protected routes are restricted to fully sheltered
 edges and can return `no_path`. See
 [Why a route can say no_path](#why-a-route-can-say-no_path) below.
 
+## Web route planner
+
+The browser front end is served by `campusroute_server`. From the repository
+root, after the build in [Run locally](#run-locally):
+
+```sh
+python3 scripts/build_map_dataset.py   # SQLite database
+python3 scripts/build_web_data.py      # map geometry: apps/web/data/geometry.json
+./build/campusroute_server --db data/processed/morningside-v1/campusroute.sqlite
+```
+
+Then open http://127.0.0.1:8080/. For a Visual Studio build, run
+`.\build\Debug\campusroute_server.exe` instead. Rerun `build_web_data.py`
+after the dataset or `apps/web/data/layout.json` changes. Edits to files under
+`apps/web/` only need a page reload. The API and front end are described in
+[apps/server/README.md](apps/server/README.md).
+
 ## Windows PowerShell run guide
 
 These commands target Windows PowerShell 5.1 or PowerShell 7 with the Visual

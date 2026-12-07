@@ -183,6 +183,17 @@ every elevator connection in the group of elevator connections that share
 landings. The page sends plain tokens as `closed` and elevator tokens (without
 the `@`) as `closed_elevators`; the server expands the elevators.
 
+"Mark closed" appears only on elevator, stairs, passage and ramp steps.
+Closures apply to the page's own requests only: they live in the URL hash and
+are never written to the database, so a new page without them sees every
+connection as the data has it.
+
+A step gets the Outdoors tag, and its legs a dashed line on the map, when every
+leg is outdoors (`isOutdoorLeg` in `js/steps.js`): both ends are outdoor
+locations, or both ends are inside and the connection has `sheltered_fraction`
+0 (an open-air walkway). A leg with one end outdoors and the other inside is a
+door and never counts; an unknown `sheltered_fraction` does not count either.
+
 ### Map geometry
 
 The map reads `apps/web/data/geometry.json`, which is generated from the
