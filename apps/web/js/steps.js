@@ -17,12 +17,18 @@ import { floorName, levelName } from "./format.js";
 export const CLOSABLE_KINDS = new Set(["elevator", "stairs", "passage", "ramp"]);
 
 /**
- * Whether a leg is outdoors: both ends are outdoor locations, or the data says
- * the connection has no shelter at all (sheltered_fraction 0). An unknown
+ * Whether a leg is outdoors: both ends are outdoor locations, or both ends are
+ * inside and the data says the connection has no shelter at all
+ * (sheltered_fraction 0, an open-air walkway). A door between a building and
+ * the outdoors, with one end on each side, never counts. An unknown
  * sheltered_fraction does not count as outdoors.
  */
 export function isOutdoorLeg(leg, from, to) {
-  return (from.building === "Outdoors" && to.building === "Outdoors") || leg.sheltered_fraction === 0;
+  const fromOutside = from.building === "Outdoors";
+  const toOutside = to.building === "Outdoors";
+  if (fromOutside && toOutside) return true;
+  if (fromOutside || toOutside) return false;
+  return leg.sheltered_fraction === 0;
 }
 
 const sameFloor = (a, b) => a.building === b.building && a.floor_label === b.floor_label;
