@@ -31,8 +31,10 @@ def write_database(path, dataset):
                     (id,building,floor_label,source_id,x_m,y_m,elevation_m) VALUES (?,?,?,?,?,?,?)''',
                     (loc['id'], loc['building'] or 'Outdoors', loc['floor_label'] or 'unknown', loc['source_id'],
                      loc.get('x_m'), loc.get('y_m'), loc.get('elevation_m')))
-                db.execute('INSERT INTO location_details VALUES (?,?,?,?)',
-                           (loc['id'], loc['id'] if loc['kind'] == 'floor' else None, loc['kind'], loc['label']))
+                floor_id = loc['id'] if loc['kind'] == 'floor' else loc.get('floor_id')
+                db.execute('''INSERT INTO location_details (location_id,floor_id,kind,label,map_point_id)
+                    VALUES (?,?,?,?,?)''',
+                           (loc['id'], floor_id, loc['kind'], loc['label'], loc.get('map_point_id')))
             for edge in dataset['connections']:
                 write_connection(db, edge)
             db.executemany('INSERT INTO directory_entries VALUES (?,?,?,?,?,?)', [

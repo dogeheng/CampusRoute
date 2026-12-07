@@ -2,7 +2,7 @@
 
 Edit [dataset.json](../data/annotations/morningside-v1/dataset.json) and run `python3 scripts/build_map_dataset.py` from the project root. The build uses [db/schema.sql](../db/schema.sql) and writes SQLite, the floor map index, and SVGs under `data/processed/morningside-v1/`. The application should open SQLite for reading. Regenerate it after an edit to the JSON.
 
-The dataset has 51 floor records and 36 schematic drawings. Northwest Corner has 20 drawings, including a provisional 11M drawing. Pupin has drawings for floors 1–14. CEPSR has drawings for 4F and 9F. The remaining recorded CEPSR floors and all recorded Mudd floors use floor-level destinations. The Computer Science Building connection has an unknown destination floor. The pilot dataset adds street routes, stair and elevator links, and shelter tags.
+The dataset has 57 floor records and 37 schematic drawings. Northwest Corner has 20 drawings, including a provisional 11M drawing. Pupin has drawings for floors 1–14. CEPSR has drawings for 4F, 7F, and 9F. The 7F drawing covers the elevator area only. Pupin and these CEPSR drawings provide approximate approaches to labeled rooms. NW and Mudd use floor landings. The Computer Science Building connection has an unknown destination floor. The pilot dataset adds street routes, stair and elevator links, and shelter tags.
 
 ## JSON format
 
@@ -19,7 +19,7 @@ Keep `version` at `1` for this format. IDs are case-sensitive. A floor ID follow
 
 A floor's `map_mode` is `schematic`, `floor_only`, or `image_reference`. In the `map` object, `width` and `height` define a floor-local drawing area with its origin at the upper left. `geometry` holds `{kind, points}` records, with `points` as a list of `[x, y]` pairs. The kinds are `outline`, `space`, and `corridor_alignment`. Each item in `map.points` has `id`, `kind`, `label`, `x`, and `y`. These coordinates locate marks within the drawing. They cannot be compared across floors or used to infer distance.
 
-Use `floor`, `outdoor`, or `building_endpoint` for `locations.kind`. A floor location shares its ID with the matching floor record. Unknown floor labels are `null` in JSON and `unknown` in SQLite. Outdoor locations use `Outdoors` as the SQLite building value.
+Use `floor`, `outdoor`, `building_endpoint`, or `room` for `locations.kind`. A floor location shares its ID with the matching floor record. A room points to its drawing through `floor_id` and `map_point_id`. Its routing endpoint is a hallway-side approach. Unknown floor labels are `null` in JSON and `unknown` in SQLite. Outdoor locations use `Outdoors` as the SQLite building value.
 
 ## Read the database
 
@@ -28,7 +28,7 @@ Use `floor`, `outdoor`, or `building_endpoint` for `locations.kind`. A floor loc
 | List floors, load the selected drawing | `floor_index`, left joined to `floor_maps` on `floor_id = id`. A floor-only destination can have no drawing. |
 | Draw labels and symbols | `map_points`, filtered by `floor_id`. Its key is `(floor_id, id)`. |
 | Review the drawn corridor network | `schematic_vertices` and `schematic_segments`. Both are indexed by floor. Crossing lines connect only at matching vertices. |
-| Search a posted destination | `directory_entries`. A room number on a sign resolves to its floor at the current scope. |
+| Search a destination | Use `location_details` for mapped rooms and their floor. Use `directory_entries` for destinations that resolve to a floor. |
 | Build the routing graph | `locations`, `location_details`, and `verified_open_connections`. Join details on `location_id = locations.id`. |
 | Review evidence | `floor_sources`, `connection_sources`, `connection_notes`, and `sources`. |
 
@@ -77,11 +77,11 @@ Use existing location IDs for `from_id` and `to_id`. Record each direction separ
 
 In C++, index locations by ID and group edges by `from_id`. `verified_open_connections` contains only verified, open records. Availability is open by default; only an explicit `closed` record blocks an edge. For fastest routes, use a measured `travel_time_s` when present; otherwise estimate time from `distance_m`: walking speed for corridors and outdoor paths, a stair speed for stair length, and an elevator speed plus a wait allowance for elevator rise. For step-free routes, require `step_free = 1` and a non-closed connection, and apply any access restrictions. Weather-protected routing is a hard filter: only fully sheltered connections (`sheltered_fraction = 1`) are eligible, with the same time estimate as fastest. Step-free and weather-protected are composable constraints; the search still minimizes travel time among edges that satisfy all requested constraints. Use a zero A* heuristic until calibrated coordinates or another admissible estimate are available.
 
-The routing layer in [src/routing](../src/routing/README.md) implements those policies: `RouteOptions` selects the mode and the walking, stair, and elevator parameters, `edge_cost()` filters closed, restricted, and non-step-free edges, and `dijkstra()`/`astar()` share one search. The current database has 145 connections and 139 estimated distances but no measured travel times; fastest, weather-protected, and step-free routes use the estimates. `load_graph()` normalizes source `unknown` availability to `open` by default (the school-closure convention), so the loaded graph reports all 145 edges open; pass `load_options{.treat_unknown_as_open = false}` to preserve the raw values. The step-free filter uses the 88 connections marked step-free true and excludes the 30 with unknown step-free state. `verified-open` is a separate strict scope and is empty until availability is verified.
+The routing layer in [src/routing](../src/routing/README.md) implements those policies: `RouteOptions` selects the mode and the walking, stair, and elevator parameters, `edge_cost()` filters closed, restricted, and non-step-free edges, and `dijkstra()`/`astar()` share one search. The current database has estimated distances for its routing edges and no measured travel times; fastest, weather-protected, and step-free routes use the estimates. `load_graph()` normalizes source `unknown` availability to `open` by default (the school-closure convention),; pass `load_options{.treat_unknown_as_open = false}` to preserve the raw values. The step-free filter requires an explicit true tag. `verified-open` is a separate strict scope and is empty until availability is verified.
 
 The graph layer in [src/graph](../src/graph/README.md) already performs that indexing: `make_graph()` validates the records, `NodeId`/`EdgeId` replace string keys during traversal, and `policy::is_available` / `policy::is_step_free` express the default usable and step-free filters; `policy::is_open` is the stricter verified-open predicate. The [storage adapter](../src/storage/README.md) performs the SQLite half: `load_graph()` reads `locations` and `connections`, or the `verified_open_connections` view when the caller asks for verified open edges, and hands the records to the graph builder.
 
-The database currently has 145 candidate connections and zero verified open edges. Drawn corridors and room markers can guide field checks. Room-level routing will need explicit graph nodes and verified edges tied to the drawings.
+The database has candidate connections and zero verified open edges. Elevator banks include direct rides between their modeled stops so the route charges one wait per ride. The separate Pupin 13F–14F lift is marked limited use.
 
 ## Source files
 

@@ -275,12 +275,10 @@ CEPSR:4F --pilot-cepsr-door-reverse--> outdoors:cepsr-campus
          --campus-to-mudd-4f--> Mudd:4F
 ```
 
-The current dataset has 145 connections: 139 have an estimated `distance_m`,
-none has a measured `travel_time_s`, and all 145 source rows have
-`availability = "unknown"`. The SQLite import normalizes unknown availability
-to `open` by default, so the loaded graph and CLI report `open 145`,
-`unknown availability 0`. Closed records stay closed. The raw source values can
-be preserved with `load_options{.treat_unknown_as_open = false}`.
+Most connections have an estimated `distance_m`, and travel times use the
+configured speeds. The SQLite import normalizes unknown availability to
+`open` by default. Closed records stay closed. Preserve raw availability
+with `load_options{.treat_unknown_as_open = false}`.
 
 - `fastest` estimates time from distance. Same-level edges use walking speed
   1.4 m/s, stairs use stair speed 0.5 m/s on the stair length, and elevators use
@@ -290,9 +288,8 @@ be preserved with `load_options{.treat_unknown_as_open = false}`.
   fastest but does not apply a penalty; if no fully sheltered path exists, it
   returns `no_path`.
 - `step-free` is also a hard filter: it requires `step_free = true`;
-  availability is open by default after import. Of the 145 connections, 88 are
-  step-free true, 27 are false, and 30 are unknown. The 30 unknown edges are
-  excluded from step-free routes.
+  availability is open by default after import. Edges with unknown step-free
+  status are excluded from step-free routes.
 - Combining modes requires every selected constraint. For example,
   `--mode step-free,weather-protected` only uses edges that are both step-free
   and fully sheltered; if no path satisfies both, it returns `no_path`.

@@ -16,9 +16,9 @@ small fixture, and checks location and connection mapping, NULL coordinates,
 connection scopes, floor metadata, schema verification, prepared-statement
 binding, statement lifetime after the owning `Database` is destroyed, and
 `load_graph()`. When a generated Morningside database is available, an optional
-integration test reads it and checks the 94 locations, 145 connections, 51 floor
-records, 36 drawings, step-free and shelter counts, and the generated
-`is_sheltered` column. It also verifies the default unknown-to-open import
+integration test reads it and checks the current location, connection, floor and drawing
+counts, room markers linked to their floors, and the generated `is_sheltered`
+column. It also verifies the default unknown-to-open import
 normalization and the raw-value option.
 
 The routing suite covers known shortest paths, directed edges, same-node
@@ -52,5 +52,4 @@ The routing suite uses synthetic records with explicit costs. The generated
 Morningside dataset has estimated distances for most connections; the storage
 import treats unknown availability as open by default and keeps explicit
 `closed` edges closed. Fastest, weather-protected, and step-free routes therefore
-use the walking, stair, and elevator estimates; the step-free mode uses the 88
-step-free true connections and excludes the 30 with unknown step-free state.
+use the walking, stair, and elevator estimates; step-free mode only uses edges explicitly marked step-free.

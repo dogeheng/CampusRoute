@@ -105,8 +105,11 @@ CREATE TABLE schematic_segments (
 CREATE TABLE location_details (
     location_id TEXT PRIMARY KEY REFERENCES locations(id),
     floor_id TEXT REFERENCES floor_index(id),
-    kind TEXT NOT NULL CHECK (kind IN ('floor', 'outdoor', 'building_endpoint')),
-    label TEXT NOT NULL
+    kind TEXT NOT NULL CHECK (kind IN ('floor', 'outdoor', 'building_endpoint', 'room')),
+    label TEXT NOT NULL,
+    map_point_id TEXT,
+    CHECK (map_point_id IS NULL OR floor_id IS NOT NULL),
+    FOREIGN KEY (floor_id, map_point_id) REFERENCES map_points(floor_id, id)
 );
 
 CREATE TABLE connection_notes (

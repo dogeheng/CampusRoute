@@ -458,29 +458,29 @@ TEST(generated_dataset_is_readable_when_present) {
     expect_ok(verify_schema(database));
 
     const auto floors = expect_ok(read_floor_index(database));
-    CHECK_EQ(floors.size(), 51_z);
+    CHECK_EQ(floors.size(), 57_z);
     CHECK_EQ(static_cast<std::size_t>(
                  std::ranges::count_if(floors, [](const auto& floor) { return floor.has_drawing; })),
-             36_z);
+             37_z);
 
     const auto connections = expect_ok(read_connections(database));
-    CHECK_EQ(connections.size(), 145_z);
+    CHECK_EQ(connections.size(), 2204_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return connection.step_free == true;
              })),
-             88_z);
+             2020_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return connection.step_free == false;
              })),
-             27_z);
+             164_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return !connection.step_free.has_value();
              })),
-             30_z);
+             20_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return connection.sheltered_fraction.value_or(-1.0) == 1.0;
              })),
-             96_z);
+             2155_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return connection.sheltered_fraction.value_or(-1.0) == 0.0;
              })),
@@ -508,15 +508,22 @@ TEST(generated_dataset_is_readable_when_present) {
     CHECK_EQ(integrity.row().integer("mismatches").value_or(-1), 0);
 
     const auto graph = expect_ok(load_graph(database));
-    CHECK_EQ(graph.location_count(), 94_z);
-    CHECK_EQ(graph.connection_count(), 145_z);
-    CHECK_EQ(graph.stats().open_connections, 145_z);
+    CHECK_EQ(graph.location_count(), 724_z);
+    CHECK_EQ(graph.connection_count(), 2204_z);
+    CHECK_EQ(graph.stats().open_connections, 2204_z);
     CHECK_EQ(graph.stats().unknown_availability, 0_z);
 
     // The source rows stay unknown; only the imported graph normalizes them.
     const auto raw_graph = expect_ok(load_graph(database, {.treat_unknown_as_open = false}));
     CHECK_EQ(raw_graph.stats().open_connections, 0_z);
-    CHECK_EQ(raw_graph.stats().unknown_availability, 145_z);
+    CHECK_EQ(raw_graph.stats().unknown_availability, 2204_z);
+
+    auto rooms = expect_ok(database.prepare(
+        "SELECT COUNT(*) AS room_count FROM location_details AS d "
+        "JOIN map_points AS p ON p.floor_id = d.floor_id AND p.id = d.map_point_id "
+        "WHERE d.kind = 'room' AND p.kind = 'room_label'"));
+    CHECK(expect_ok(rooms.step()));
+    CHECK_EQ(rooms.row().integer("room_count").value_or(-1), 202);
 
     const auto verified = expect_ok(read_connections(database, connection_scope::verified_open));
     CHECK(verified.empty());
