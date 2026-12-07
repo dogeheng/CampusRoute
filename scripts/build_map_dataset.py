@@ -102,13 +102,21 @@ def write_connection(db, edge):
     verified_at = edge.get('verified_at')
     if status == 'verified' and not verified_at:
         raise ValueError(f"Verified connection requires a verification date: {edge['id']}")
+    sheltered_fraction = edge.get('sheltered_fraction')
+    if 'is_sheltered' in edge:
+        is_sheltered = edge['is_sheltered']
+        if not isinstance(is_sheltered, bool):
+            raise ValueError(f"is_sheltered must be a boolean: {edge['id']}")
+        if sheltered_fraction is not None and sheltered_fraction != int(is_sheltered):
+            raise ValueError(f"Shelter values disagree: {edge['id']}")
+        sheltered_fraction = int(is_sheltered)
     db.execute('''INSERT INTO connections
         (id,from_id,to_id,kind,distance_m,travel_time_s,step_free,availability,access_requirement,
          source_id,sheltered_fraction,verification_status,verified_at)
         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)''',
         (edge['id'], edge['from_id'], edge['to_id'], edge['kind'], edge['distance_m'], edge['travel_time_s'],
          edge['step_free'], edge['availability'], edge['access_requirement'], edge['source_ids'][0],
-         edge.get('sheltered_fraction'), status, verified_at))
+         sheltered_fraction, status, verified_at))
     db.execute('INSERT INTO connection_notes VALUES (?,?,?,?)',
                (edge['id'], edge['evidence'], edge['direction_status'], edge.get('note')))
     db.executemany('INSERT INTO connection_sources VALUES (?,?)', [(edge['id'], s) for s in edge['source_ids']])

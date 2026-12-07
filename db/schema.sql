@@ -31,6 +31,9 @@ CREATE TABLE IF NOT EXISTS connections (
     travel_time_s REAL CHECK (travel_time_s >= 0),
     step_free INTEGER CHECK (step_free IN (0, 1)),
     sheltered_fraction REAL CHECK (sheltered_fraction BETWEEN 0 AND 1),
+    is_sheltered INTEGER GENERATED ALWAYS AS (
+        CASE sheltered_fraction WHEN 0 THEN 0 WHEN 1 THEN 1 END
+    ) VIRTUAL,
     availability TEXT NOT NULL DEFAULT 'unknown'
         CHECK (availability IN ('unknown', 'open', 'closed')),
     access_requirement TEXT,
