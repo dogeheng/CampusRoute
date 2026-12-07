@@ -7,13 +7,16 @@
     "Each building has a local frame: u runs along the street (west to east, 0 at the footprint's west edge, 1 at its east edge) and v runs from the street face (0) to the campus face (1). Anchors are [u, v] in that frame and are shared by every floor of the building.",
     "drawing_axes maps a floor drawing's x and y axes to the local frame. Pupin and NW drawings are already north-up along the street ([\"u\", \"v\"]). The CEPSR drawings are rotated a quarter turn: their y axis runs west to east (Stair W at the top, Stair E at the bottom) and their x axis runs from the campus face to the street ([\"-v\", \"u\"]).",
     "A floor drawing's outline bounding box maps onto the footprint's bounding box unless floors.<id>.target gives a smaller [u0, v0, u1, v1] box.",
+    "Two grounds: an outdoor location at or above display.campus_level_min_elevation_m (42 m) is on the campus platform (about 46-47 m), one below it is on West 120th Street (about 32-36 m). A floor with a passage to an outdoor location is an entry floor for that ground. The campus ground drawn on the map is approximate: a street-aligned rectangle from the middle of the buildings to display.campus_ground_margin_m past the farthest campus location.",
     "Nodes without map_xy are placed by, in order: buildings.<b>.nodes.<id> (an [u, v] anchor, or {\"markers\": [...]}), buildings.<b>.markers.<suffix> (a marker id on that floor's drawing, or a drawing coordinate [x, y]), buildings.<b>.anchors.<suffix>, then the footprint centre. The suffix is the last part of the node id (\"elevator\" in Pupin:6F:elevator) or \"floor\" for a floor node."
   ],
   "display": {
     "vertical_exaggeration": 1.6,
     "view_yaw_deg": -24,
     "view_pitch_deg": 38,
-    "ground_elevation_m": 32
+    "ground_elevation_m": 32,
+    "campus_level_min_elevation_m": 42,
+    "campus_ground_margin_m": 12
   },
   "plane": {
     "meters_per_px": 0.1905,

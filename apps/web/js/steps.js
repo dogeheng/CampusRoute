@@ -16,6 +16,15 @@ import { floorName, levelName } from "./format.js";
 /** Step kinds a person can report as closed. */
 export const CLOSABLE_KINDS = new Set(["elevator", "stairs", "passage", "ramp"]);
 
+/**
+ * Whether a leg is outdoors: both ends are outdoor locations, or the data says
+ * the connection has no shelter at all (sheltered_fraction 0). An unknown
+ * sheltered_fraction does not count as outdoors.
+ */
+export function isOutdoorLeg(leg, from, to) {
+  return (from.building === "Outdoors" && to.building === "Outdoors") || leg.sheltered_fraction === 0;
+}
+
 const sameFloor = (a, b) => a.building === b.building && a.floor_label === b.floor_label;
 
 function stepKind(leg) {
@@ -114,14 +123,18 @@ function describe(kind, from, to) {
 
 // Section a step is listed under: the floor where it starts, or "Outdoors".
 function sectionOf(from) {
-  if (from.building === "Outdoors") return { key: "Outdoors", title: "Outdoors" };
-  return { key: `${from.building}|${from.floor_label}`, title: floorName(from.building, from.floor_label) };
+  if (from.building === "Outdoors") return { key: "Outdoors", title: "Outdoors", floorId: null };
+  return {
+    key: `${from.building}|${from.floor_label}`,
+    title: floorName(from.building, from.floor_label),
+    floorId: from.floor_id ?? `${from.building}:${from.floor_label}`,
+  };
 }
 
 /**
  * @param {{nodes: object[], legs: object[]}} route  /api/route "ok" response
  * @returns {Array<{index, kind, legStart, legEnd, from, to, time_s, distance_m,
- *                  connectionIds, text, section, closable}>}
+ *                  connectionIds, text, section, closable, outdoor}>}
  */
 export function buildSteps(route) {
   const { nodes, legs } = route;
@@ -153,6 +166,7 @@ export function buildSteps(route) {
       text: describe(kind, from, to),
       section: sectionOf(from),
       closable: CLOSABLE_KINDS.has(kind),
+      outdoor: covered.every((leg, i) => isOutdoorLeg(leg, nodes[start + i], nodes[start + i + 1])),
     });
     start = end;
   }
@@ -167,7 +181,7 @@ export function groupSections(steps) {
     if (last && last.key === step.section.key) {
       last.steps.push(step);
     } else {
-      sections.push({ key: step.section.key, title: step.section.title, steps: [step] });
+      sections.push({ ...step.section, steps: [step] });
     }
   }
   return sections;

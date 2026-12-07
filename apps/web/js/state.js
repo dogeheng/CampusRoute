@@ -29,6 +29,10 @@ const initial = {
 
   // Index into route.steps of the step under the pointer or keyboard focus.
   highlightedStep: null,
+
+  // Floor id -> "campus" | "street" for floors with a door to that ground;
+  // set by the map once geometry.json has loaded, null until then.
+  floorGrounds: null,
 };
 
 let state = { ...initial };

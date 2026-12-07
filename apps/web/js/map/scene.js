@@ -1,6 +1,7 @@
 // Turns geometry.json, the map data, and a route into projected primitives.
 // Pure functions: the renderer in index.js only draws what these return.
 
+import { isOutdoorLeg } from "../steps.js";
 import { bounds, centroid } from "./projection.js";
 
 const project3 = (projection, xy, z) => projection.project(xy, z);
@@ -40,6 +41,8 @@ export function edgeScreenPoints(geometry, projection, connectionId, fromId, toI
  */
 export function baseScene(geometry, projection, map) {
   const ground = geometry.display.ground_elevation_m ?? 32;
+  const grounds = geometry.plane.grounds ?? {};
+  const campusZ = grounds.campus ? grounds.campus.elevation_m : -Infinity;
   const buildings = geometry.buildings
     .map((building) => {
       const floors = building.floors;
@@ -55,6 +58,7 @@ export function baseScene(geometry, projection, map) {
           id: floor.id,
           label: floor.label,
           z: floor.elevation_m,
+          below: floor.elevation_m < campusZ - 0.5, // under the campus platform
           points: floor.polygon.map((p) => projection.project(p, floor.elevation_m)),
         })),
         pillars: building.footprint.map((p) => [projection.project(p, bottom), projection.project(p, top)]),
@@ -82,13 +86,24 @@ export function baseScene(geometry, projection, map) {
     ? { at: street[street.length - 1], text: geometry.plane.street_label } // buildings hide the rest of the street
     : null;
 
+  // The campus platform, drawn faintly at its elevation. The polygon runs
+  // west-street, east-street, east-campus, west-campus; the label sits on the
+  // campus edge near its west end.
+  let campus = null;
+  if (grounds.campus && grounds.campus.polygon && grounds.campus.polygon.length === 4) {
+    const points = grounds.campus.polygon.map((p) => projection.project(p, grounds.campus.elevation_m));
+    const [west, east] = [points[3], points[2]];
+    const at = [west[0] + (east[0] - west[0]) * 0.12, west[1] + (east[1] - west[1]) * 0.12];
+    campus = { points, label: { at, text: "Campus level" } };
+  }
+
   const all = [];
   for (const building of buildings) {
     all.push(...building.footprint, ...building.pillars.flat());
   }
   all.push(...street, ...paths.flat());
 
-  return { buildings, paths, street, streetLabel, bounds: bounds(all) };
+  return { buildings, paths, street, streetLabel, campus, bounds: bounds(all) };
 }
 
 /** Floor polygons by floor id, with the building they belong to. */
@@ -99,9 +114,6 @@ export function indexFloors(geometry) {
   }
   return floors;
 }
-
-const isDashed = (leg) =>
-  leg.kind === "outdoor_path" || (leg.kind === "ramp" && leg.sheltered_fraction === 0);
 
 /**
  * Projected route: one entry per leg (tagged with its step), the floors it
@@ -118,12 +130,13 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
   route.legs.forEach((leg, index) => {
     const points = edgeScreenPoints(geometry, projection, leg.connection_id, leg.from, leg.to);
     if (!points) return;
+    const vertical = leg.kind === "elevator" || leg.kind === "stairs";
     legs.push({
       index,
       step: stepOfLeg[index] ?? null,
       kind: leg.kind,
-      dashed: isDashed(leg),
-      vertical: leg.kind === "elevator" || leg.kind === "stairs",
+      dashed: !vertical && isOutdoorLeg(leg, route.nodes[index], route.nodes[index + 1]),
+      vertical,
       points,
     });
     fullPath.push(...(fullPath.length ? points.slice(1) : points));
@@ -145,6 +158,7 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
         buildingDepth: depthOf(building.id),
         z: floor.elevation_m,
         label: floor.label,
+        ground: floor.ground ?? null,
         points,
         corridors: floor.corridors.map((line) => line.map((p) => projection.project(p, floor.elevation_m))),
         labelAt: leftmost,

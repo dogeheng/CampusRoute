@@ -36,3 +36,6 @@ export function floorName(building, floorLabel) {
 export function levelName(floorLabel) {
   return !floorLabel || floorLabel === "unknown" ? "an unknown floor" : floorLabel;
 }
+
+/** Suffix for floors with a door to the campus platform or to the street. */
+export const GROUND_NAMES = { campus: "campus level", street: "street level" };

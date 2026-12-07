@@ -13,6 +13,7 @@ Standard library only; Python 3.9 or newer.
 import argparse
 import json
 import math
+import statistics
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -288,6 +289,65 @@ def build(dataset, layout):
         else:
             edge_sources["straight"] += 1
 
+    # Entry floors: a passage between an outdoor location and a location in a
+    # building makes the building end's floor an entry floor. The outdoor
+    # end's elevation says which ground it opens onto: the campus platform or
+    # West 120th Street. An outdoor end with no elevation is skipped.
+    display = layout.get("display", {})
+    campus_min = display.get("campus_level_min_elevation_m")
+    if campus_min is None:
+        raise LayoutError("layout.json: display.campus_level_min_elevation_m is required")
+
+    def ground_of(elevation):
+        return "campus" if elevation >= campus_min else "street"
+
+    floor_ground = {}
+    for connection in dataset["connections"]:
+        if connection.get("kind") != "passage":
+            continue
+        ends = (locations[connection["from_id"]], locations[connection["to_id"]])
+        outside = [end for end in ends if end.get("kind") == "outdoor"]
+        inside = [end for end in ends if end.get("kind") != "outdoor"]
+        if len(outside) != 1 or len(inside) != 1 or outside[0].get("elevation_m") is None:
+            continue
+        key = floor_key(inside[0])
+        ground = ground_of(outside[0]["elevation_m"])
+        if floor_ground.get(key, ground) != ground:
+            raise LayoutError(f"floor {key} opens onto both the campus and the street")
+        floor_ground[key] = ground
+
+    ground_elevations = defaultdict(list)
+    for location in dataset["locations"]:
+        if location.get("kind") == "outdoor" and location.get("elevation_m") is not None:
+            ground_elevations[ground_of(location["elevation_m"])].append(location["elevation_m"])
+    if not ground_elevations["campus"] or not ground_elevations["street"]:
+        raise LayoutError("need outdoor locations with an elevation on both the campus and the street")
+
+    # The campus ground, drawn approximately: a rectangle in the street-aligned
+    # frame from the middle of the buildings to past the farthest campus
+    # location, as long as the row of buildings.
+    angle = math.radians(axis_deg)
+    along = (math.cos(angle), math.sin(angle))
+    across = (-math.sin(angle), math.cos(angle))
+    meters_per_px = plane.get("meters_per_px", 0.1905)
+    margin_px = display.get("campus_ground_margin_m", 12) / meters_per_px
+
+    def aligned_frame(point):
+        return (point[0] * along[0] + point[1] * along[1], point[0] * across[0] + point[1] * across[1])
+
+    def from_aligned(a, b):
+        return rounded((a * along[0] + b * across[0], a * along[1] + b * across[1]))
+
+    footprint_points = [aligned_frame(p) for config in layout.get("buildings", {}).values() for p in config["footprint"]]
+    campus_points = [aligned_frame(nodes[l["id"]]["xy"]) for l in dataset["locations"]
+                     if l.get("kind") == "outdoor" and l.get("elevation_m") is not None
+                     and ground_of(l["elevation_m"]) == "campus"]
+    a0 = min(p[0] for p in footprint_points + campus_points) - margin_px
+    a1 = max(p[0] for p in footprint_points + campus_points) + margin_px
+    b0 = statistics.mean(p[1] for p in footprint_points)
+    b1 = max(p[1] for p in footprint_points + campus_points) + margin_px
+    campus_polygon = [from_aligned(a0, b0), from_aligned(a1, b0), from_aligned(a1, b1), from_aligned(a0, b1)]
+
     # Buildings with their floors, lowest first.
     buildings = []
     for name, config in layout.get("buildings", {}).items():
@@ -318,6 +378,7 @@ def build(dataset, layout):
                 "has_drawing": transform is not None,
                 "polygon": polygon,
                 "corridors": corridors,
+                "ground": floor_ground.get(floor["id"]),
             })
         building_floors.sort(key=lambda f: f["elevation_m"])
         label_u, label_v = config.get("label_anchor", [0.5, 0.5])
@@ -346,8 +407,16 @@ def build(dataset, layout):
             "street_axis_deg": axis_deg,
             "street": street,
             "street_label": plane.get("street_label", ""),
+            "grounds": {
+                "campus": {
+                    "elevation_m": round(statistics.median(ground_elevations["campus"]), 2),
+                    "polygon": campus_polygon,
+                    "approximate": True,
+                },
+                "street": {"elevation_m": round(statistics.median(ground_elevations["street"]), 2)},
+            },
         },
-        "display": layout.get("display", {}),
+        "display": display,
         "buildings": buildings,
         "nodes": nodes,
         "edges": edges,
@@ -359,7 +428,10 @@ def build(dataset, layout):
         + ", ".join(f"{name} {count}" for name, count in edge_sources.most_common() if name != "straight")
         + f"; {edge_sources['straight']} drawn straight); "
         + f"{sum(len(b['floors']) for b in buildings)} floors, {len(transforms)} with drawings; "
-        + f"{aligned} elevator landings aligned into {len(shafts)} shafts"
+        + f"{aligned} elevator landings aligned into {len(shafts)} shafts; "
+        + f"{len(floor_ground)} entry floors ("
+        + ", ".join(f"{key} {ground}" for key, ground in sorted(floor_ground.items()))
+        + ")"
     )
     return geometry, stats
 

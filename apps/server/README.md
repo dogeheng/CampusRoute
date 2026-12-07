@@ -158,7 +158,7 @@ this program. It works offline: the Overpass font is bundled under
 | `js/main.js` | Startup, URL hash sync, route requests (stale responses are dropped), actions. |
 | `js/state.js` | The central store (`getState`, `setState`, `subscribe`) and hash encoding. |
 | `js/api.js` | `/api/map` and `/api/route` client with normalized errors. |
-| `js/search.js` | Place search index and the ARIA combobox. |
+| `js/search.js` | Place search index (with building aliases such as Schapiro or NWC) and the ARIA combobox; an empty field lists every place by building. |
 | `js/steps.js` | Pure functions that merge legs into readable steps. |
 | `js/panel.js` | Rendering of status messages, summary, closed list, and steps. |
 | `js/closures.js` | Closure tokens: whole elevators and single connections, their labels, and expansion to connection ids. |
@@ -206,3 +206,10 @@ are placed, in order of preference, from their position on the floor drawing,
 a named marker on the drawing, a per-building anchor, or the building center;
 every landing of one elevator is then moved to a shared position so shafts
 stay vertical.
+
+The script also finds the entry floors: a floor with a `passage` to an outdoor
+location opens onto the campus platform when that location is at or above
+`display.campus_level_min_elevation_m` in `layout.json` (42 m), otherwise onto
+West 120th Street. The map draws the campus platform faintly at its elevation,
+fades the floors below it, and labels entry floors "4F, campus level" or
+"1F, street level"; the step list does the same in its floor headings.

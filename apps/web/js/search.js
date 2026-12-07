@@ -1,10 +1,22 @@
 // Place search: the searchable index and an ARIA combobox (list autocomplete
-// with automatic selection of the first match).
+// with automatic selection of the first match; an empty field lists every
+// place by building).
 
 import { floorName } from "./format.js";
 
 const SEARCHABLE_KINDS = new Set(["room", "floor", "outdoor"]);
 const MAX_RESULTS = 8;
+
+// Other names people use for the buildings, keyed by the data's building
+// value. They only widen matching; results show the usual labels.
+const BUILDING_ALIASES = {
+  CEPSR: ["Schapiro", "Schapiro Center", "Schapiro CEPSR", "Engineering and Physical Science Research"],
+  NW: ["Northwest Corner", "Northwest Corner Building", "NWC"],
+  Mudd: ["Seeley W. Mudd", "Mudd Building", "Engineering"],
+  Pupin: ["Pupin Hall", "Pupin Physics Laboratories", "Physics"],
+};
+
+const aliasesOf = (building) => (BUILDING_ALIASES[building] ?? []).join(" ");
 
 const normalize = (text) =>
   text
@@ -32,7 +44,8 @@ export function buildSearchIndex(map, locationsById) {
       meta,
       kind: location.kind,
       building: location.building,
-      haystack: normalize([label, location.id, location.building, meta].join(" ")),
+      floor: location.floor_label ?? "",
+      haystack: normalize([label, location.id, location.building, meta, aliasesOf(location.building)].join(" ")),
     });
   }
   for (const entry of map.directory) {
@@ -48,7 +61,9 @@ export function buildSearchIndex(map, locationsById) {
       fieldLabel: `${entry.label} (${place})`,
       kind: "directory",
       building: floor.building,
-      haystack: normalize([entry.label, entry.room_on_sign ?? "", place, entry.target_building ?? ""].join(" ")),
+      haystack: normalize(
+        [entry.label, entry.room_on_sign ?? "", place, entry.target_building ?? "", aliasesOf(floor.building)].join(" "),
+      ),
     });
   }
   return items;
@@ -83,6 +98,27 @@ export function searchPlaces(items, query, limit = MAX_RESULTS) {
 }
 
 /**
+ * Every place for browsing with an empty field, grouped by building with
+ * Outdoors last: [{name, items}]. Directory entries are left out; they only
+ * appear in search results.
+ */
+export function browseGroups(items) {
+  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const groups = new Map();
+  for (const item of items) {
+    if (item.kind === "directory") continue;
+    if (!groups.has(item.building)) groups.set(item.building, []);
+    groups.get(item.building).push(item);
+  }
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a === "Outdoors") - (b === "Outdoors") || collator.compare(a, b))
+    .map(([name, list]) => ({
+      name,
+      items: list.sort((a, b) => collator.compare(a.floor, b.floor) || collator.compare(a.label, b.label)),
+    }));
+}
+
+/**
  * Wires an <input role="combobox"> to its <ul role="listbox">.
  * onSelect(item) is called with the chosen search item; the owner then calls
  * setCommitted(text) to show the current selection in the field.
@@ -94,12 +130,16 @@ export class PlaceCombobox {
     this.getItems = getItems;
     this.onSelect = onSelect;
     this.results = [];
+    this.groups = null; // set while browsing with an empty field
     this.active = -1;
     this.committed = "";
 
     input.addEventListener("input", () => this.update());
     // Typing replaces the current choice instead of editing its label.
-    input.addEventListener("focus", () => input.select());
+    input.addEventListener("focus", () => {
+      input.select();
+      if (input.value.trim() === "") this.update(); // browse every place
+    });
     input.addEventListener("keydown", (event) => this.onKeyDown(event));
     input.addEventListener("blur", () => {
       this.close();
@@ -124,21 +164,68 @@ export class PlaceCombobox {
     return !this.listbox.hidden;
   }
 
+  // With text: the best matches, the first one active. With an empty field:
+  // every place grouped by building and nothing active, so Enter picks
+  // nothing until the person moves to an option.
   update() {
     const query = this.input.value;
-    this.results = searchPlaces(this.getItems(), query);
-    this.active = this.results.length ? 0 : -1;
     if (query.trim() === "") {
-      this.close();
-      return;
+      this.groups = browseGroups(this.getItems());
+      this.results = this.groups.flatMap((group) => group.items);
+      this.active = -1;
+    } else {
+      this.groups = null;
+      this.results = searchPlaces(this.getItems(), query);
+      this.active = this.results.length ? 0 : -1;
     }
     this.render();
     this.open();
   }
 
+  option(item, index) {
+    const option = document.createElement("li");
+    option.id = `${this.listbox.id}-${index}`;
+    option.className = "combobox-option";
+    option.setAttribute("role", "option");
+    option.dataset.index = String(index);
+    option.setAttribute("aria-selected", String(index === this.active));
+    const label = document.createElement("span");
+    label.className = "option-label";
+    label.textContent = item.label;
+    const meta = document.createElement("span");
+    meta.className = "option-meta";
+    meta.textContent = item.meta;
+    option.append(label, meta);
+    return option;
+  }
+
   render() {
     const { listbox } = this;
     listbox.replaceChildren();
+    if (this.groups) {
+      let index = 0;
+      this.groups.forEach((group, groupIndex) => {
+        const wrapper = document.createElement("li");
+        wrapper.setAttribute("role", "presentation");
+        const heading = document.createElement("div");
+        heading.className = "combobox-group";
+        heading.id = `${listbox.id}-group-${groupIndex}`;
+        heading.setAttribute("role", "presentation");
+        heading.textContent = group.name;
+        const list = document.createElement("ul");
+        list.className = "combobox-group-list";
+        list.setAttribute("role", "group");
+        list.setAttribute("aria-labelledby", heading.id);
+        for (const item of group.items) {
+          list.append(this.option(item, index));
+          index += 1;
+        }
+        wrapper.append(heading, list);
+        listbox.append(wrapper);
+      });
+      this.syncActive();
+      return;
+    }
     if (this.results.length === 0) {
       const empty = document.createElement("li");
       empty.className = "combobox-empty";
@@ -146,22 +233,7 @@ export class PlaceCombobox {
       empty.textContent = "No matching room, floor or office";
       listbox.append(empty);
     }
-    this.results.forEach((item, index) => {
-      const option = document.createElement("li");
-      option.id = `${listbox.id}-${index}`;
-      option.className = "combobox-option";
-      option.setAttribute("role", "option");
-      option.dataset.index = String(index);
-      option.setAttribute("aria-selected", String(index === this.active));
-      const label = document.createElement("span");
-      label.className = "option-label";
-      label.textContent = item.label;
-      const meta = document.createElement("span");
-      meta.className = "option-meta";
-      meta.textContent = item.meta;
-      option.append(label, meta);
-      listbox.append(option);
-    });
+    this.results.forEach((item, index) => listbox.append(this.option(item, index)));
     this.syncActive();
   }
 
@@ -194,7 +266,8 @@ export class PlaceCombobox {
     }
     const count = this.results.length;
     if (count === 0) return;
-    this.active = (this.active + delta + count) % count;
+    if (this.active < 0) this.active = delta > 0 ? 0 : count - 1;
+    else this.active = (this.active + delta + count) % count;
     this.syncActive();
   }
 

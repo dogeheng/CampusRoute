@@ -2,7 +2,7 @@
 // It only reads state and calls the actions passed to mountPanel().
 
 import { closureGroups } from "./closures.js";
-import { formatDistance, formatDuration, plural } from "./format.js";
+import { GROUND_NAMES, formatDistance, formatDuration, plural } from "./format.js";
 import { groupSections, levelChanges } from "./steps.js";
 import { subscribe, getState } from "./state.js";
 
@@ -199,6 +199,13 @@ function renderClosed(container, state) {
   container.append(head, list);
 }
 
+// "Mudd 4F, campus level" for the floors with a door to the campus or the
+// street; floorGrounds comes from the map geometry once it has loaded.
+function sectionTitle(section, floorGrounds) {
+  const ground = section.floorId && floorGrounds ? floorGrounds.get(section.floorId) : null;
+  return ground ? `${section.title}, ${GROUND_NAMES[ground]}` : section.title;
+}
+
 function renderSteps(container, state) {
   container.replaceChildren();
   const { route } = state;
@@ -208,7 +215,7 @@ function renderSteps(container, state) {
   const steps = route.steps;
   for (const section of groupSections(steps)) {
     const block = el("section", "section");
-    const heading = el("h3", "section-title", section.title);
+    const heading = el("h3", "section-title", sectionTitle(section, state.floorGrounds));
     heading.id = `section-${section.steps[0].index}`;
     const list = el("ol", "step-list");
     list.setAttribute("aria-labelledby", heading.id);
@@ -224,7 +231,7 @@ function renderSteps(container, state) {
       meta.append(el("span", "", formatDuration(step.time_s)));
       const distance = formatDistance(step.distance_m);
       if (distance && step.kind !== "elevator") meta.append(el("span", "", distance));
-      if (step.kind === "outdoors") meta.append(el("span", "tag", "Outdoors"));
+      if (step.outdoor) meta.append(el("span", "tag", "Outdoors"));
       if (step.closable) {
         const close = button("Mark closed", "close-step", "link-button step-close", { step: String(step.index) });
         close.setAttribute("aria-label", `Mark closed: ${step.text}`);
@@ -252,7 +259,7 @@ function syncHighlight(container, index) {
 export function mountPanel(elements, actions) {
   const render = (state, changed) => {
     const all = !changed;
-    const routeChanged = all || changed.includes("route");
+    const routeChanged = all || changed.includes("route") || changed.includes("floorGrounds");
     if (all || routeChanged || changed.some((key) => ["mapStatus", "closed", "stepFree", "covered"].includes(key))) {
       renderStatus(elements.status, state);
     }

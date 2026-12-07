@@ -3,10 +3,11 @@
 // reports pointer interaction through the callbacks given to mountMap().
 
 import { closureGroups } from "../closures.js";
+import { GROUND_NAMES } from "../format.js";
 import { createProjection } from "./projection.js";
 import { baseScene, closureMarks, indexFloors, routeScene } from "./scene.js";
 import { createView, fitView, panBy, toScreen, zoomAt } from "./view.js";
-import { getState, subscribe } from "../state.js";
+import { getState, setState, subscribe } from "../state.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const GEOMETRY_URL = "data/geometry.json";
@@ -104,12 +105,16 @@ export function mountMap(container, callbacks) {
       svg("path", { class: "footprint", d: pathData(building.footprint, true) }, layers.ground);
     }
     if (base.street.length) svg("path", { class: "street", d: pathData(base.street) }, layers.ground);
+    if (base.campus) svg("path", { class: "campus-ground", d: pathData(base.campus.points, true) }, layers.ground);
     for (const points of base.paths) svg("path", { class: "outdoor-path", d: pathData(points) }, layers.ground);
 
     for (const building of base.buildings) {
       const group = svg("g", { class: "building", "data-building": building.id }, layers.buildings);
       for (const [low, high] of building.pillars) svg("path", { class: "pillar", d: pathData([low, high]) }, group);
-      for (const ghost of building.ghosts) svg("path", { class: "ghost-floor", d: pathData(ghost.points, true) }, group);
+      for (const ghost of building.ghosts) {
+        const className = ghost.below ? "ghost-floor ghost-floor--below" : "ghost-floor";
+        svg("path", { class: className, d: pathData(ghost.points, true) }, group);
+      }
     }
   }
 
@@ -172,10 +177,14 @@ export function mountMap(container, callbacks) {
     };
 
     if (base.streetLabel) label(base.streetLabel.at, base.streetLabel.text, "label label--street", 16);
+    if (base.campus) label(base.campus.label.at, base.campus.label.text, "label label--ground", -6);
     for (const building of base.buildings) label(building.label.at, building.label.text, "label label--building", -14);
 
     if (routeView) {
-      for (const floor of routeView.floors) label(floor.labelAt, floor.label, "label label--floor", 4).setAttribute("text-anchor", "end");
+      for (const floor of routeView.floors) {
+        const text = floor.ground ? `${floor.label}, ${GROUND_NAMES[floor.ground]}` : floor.label;
+        label(floor.labelAt, text, "label label--floor", 4).setAttribute("text-anchor", "end");
+      }
     }
 
     for (const mark of marks) {
@@ -205,7 +214,11 @@ export function mountMap(container, callbacks) {
   function fit() {
     const box = (routeView && routeView.bounds) || (base && base.bounds);
     const { width, height } = svgRoot.getBoundingClientRect();
-    view = fitView(box, width, height, width < 500 ? 32 : 64);
+    // Floor labels hang off the left edge of their slabs; "4F, campus level"
+    // needs more room than the padding gives.
+    const labelRoom = routeView && routeView.floors.some((floor) => floor.ground) ? 72 : 0;
+    view = fitView(box, width - labelRoom, height, width < 500 ? 32 : 64);
+    view = { ...view, tx: view.tx + labelRoom };
     userMoved = false;
     applyView();
   }
@@ -254,12 +267,18 @@ export function mountMap(container, callbacks) {
       baseElevation: Math.min(display.ground_elevation_m ?? 32, ...allFloors),
     });
     floorsById = indexFloors(geometry);
+    const floorGrounds = new Map();
+    for (const building of geometry.buildings) {
+      for (const floor of building.floors) if (floor.ground) floorGrounds.set(floor.id, floor.ground);
+    }
     base = baseScene(geometry, projection, state.map);
     const depths = new Map(base.buildings.map((b) => [b.id, b.depth]));
     depthOf = (id) => depths.get(id) ?? 0;
     drawBase();
     updateClosures(state);
     updateRoute(state, true);
+    // start() can run inside a store notification; publish after it ends.
+    queueMicrotask(() => setState({ floorGrounds }));
   }
 
   subscribe((state, previous, changed) => {
