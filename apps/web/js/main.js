@@ -2,11 +2,12 @@
 // keeps the URL hash in sync, and requests routes.
 
 import { fetchMap, fetchRoute } from "./api.js";
-import { mountMap } from "./map.js";
+import { mountMap } from "./map/index.js";
 import { mountPanel } from "./panel.js";
 import { buildSearchIndex, PlaceCombobox } from "./search.js";
 import { getState, modeParam, readHash, setState, subscribe, writeHash } from "./state.js";
-import { buildSteps, closureIds } from "./steps.js";
+import { closureParams, closureTokens, indexElevators, isKnownToken } from "./closures.js";
+import { buildSteps } from "./steps.js";
 
 const DEFAULT_ROUTE = { from: "Mudd:4F", to: "Pupin:6F:room_601" };
 const ROUTE_KEYS = ["from", "to", "stepFree", "covered", "closed"];
@@ -18,10 +19,12 @@ let searchItems = [];
 // --- map data ------------------------------------------------------------
 
 function indexMap(map) {
+  const locationsById = new Map(map.locations.map((location) => [location.id, location]));
   return {
     ...map,
-    locationsById: new Map(map.locations.map((location) => [location.id, location])),
+    locationsById,
     connectionsById: new Map(map.connections.map((connection) => [connection.id, connection])),
+    elevators: indexElevators(map.connections, locationsById),
   };
 }
 
@@ -48,7 +51,7 @@ function applyHash(initial) {
     parsed = { ...parsed, ...DEFAULT_ROUTE };
   }
   // Ids that are not in the map would make every request fail; drop them.
-  const closed = parsed.closed.filter((id) => map.connectionsById.has(id));
+  const closed = parsed.closed.filter((token) => isKnownToken(token, map));
   const current = getState();
   setState({
     from: parsed.from,
@@ -99,7 +102,7 @@ async function requestRoute() {
   setState({ route: { ...state.route, status: "loading", error: null } });
 
   const mode = modeParam(state);
-  const request = { from: state.from, to: state.to, closed: state.closed };
+  const request = { from: state.from, to: state.to, ...closureParams(state.closed, state.map) };
   try {
     const [data, baseline] = await Promise.all([
       fetchRoute({ ...request, mode }, signal),
@@ -142,9 +145,9 @@ const actions = {
     setState({ stepFree: false, covered: false, closed: [] });
     $(".result").focus();
   },
-  reopen: ({ ids }) => {
-    const reopen = new Set(ids.split(","));
-    setState({ closed: getState().closed.filter((id) => !reopen.has(id)) });
+  reopen: ({ tokens }) => {
+    const reopen = new Set(tokens.split(","));
+    setState({ closed: getState().closed.filter((token) => !reopen.has(token)) });
     focusAfterClosedChange();
   },
   "close-step": ({ step }) => {
@@ -152,8 +155,8 @@ const actions = {
     const target = state.route.steps[Number(step)];
     if (!target || !state.route.data) return;
     const legs = state.route.data.legs.slice(target.legStart, target.legEnd);
-    const ids = closureIds(legs, state.map.connections);
-    setState({ closed: [...new Set([...state.closed, ...ids])] });
+    const tokens = closureTokens(target, legs, state.map);
+    setState({ closed: [...new Set([...state.closed, ...tokens])] });
     focusAfterClosedChange();
   },
   highlight: (index) => {
@@ -229,7 +232,16 @@ mountPanel(
   { root: $(".panel"), status: $("#status"), summary: $("#summary"), closed: $("#closed"), steps: $("#steps") },
   actions,
 );
-mountMap($("#map"));
+mountMap($("#map"), {
+  onHighlight: (index) => actions.highlight(index),
+  onActivate: (index) => {
+    const item = document.querySelector(`.step[data-step="${index}"]`);
+    if (!item) return;
+    item.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    item.focus({ preventScroll: true });
+    actions.highlight(index);
+  },
+});
 
 subscribe((state, previous, changed) => {
   if (!state.map || !changed.some((key) => ROUTE_KEYS.includes(key))) return;

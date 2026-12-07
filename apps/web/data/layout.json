@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "notes": [
+    "Hand-maintained layout for the web map. scripts/build_web_data.py combines it with data/annotations/morningside-v1/dataset.json into geometry.json.",
+    "The campus plane is the orthophoto pixel grid named in dataset.json estimate_notes.aerial_image (1440 x 1096 px over EPSG:2263, about 0.1905 m per px, north up, y down).",
+    "Footprints are approximate. They were estimated without the aerial image: West 120th Street runs through the sidewalk points at Broadway (254, 233) and Amsterdam (1372, 837), so its bearing in the image is 28.38 degrees below the x axis. Each footprint is a rectangle aligned with the street, placed so that the building's 120th Street door sits on its street face, its campus door on its campus face, and the two skybridge roof samples (pupin_cepsr_bridge_roof and cepsr_mudd_bridge_roof in estimate_notes) fall in the gaps between Pupin and CEPSR and between CEPSR and Mudd. Depths come from the street-to-campus door offsets; lengths from the order of the buildings along the street and the skybridge positions.",
+    "Each building has a local frame: u runs along the street (west to east, 0 at the footprint's west edge, 1 at its east edge) and v runs from the street face (0) to the campus face (1). Anchors are [u, v] in that frame and are shared by every floor of the building.",
+    "drawing_axes maps a floor drawing's x and y axes to the local frame. Pupin and NW drawings are already north-up along the street ([\"u\", \"v\"]). The CEPSR drawings are rotated a quarter turn: their y axis runs west to east (Stair W at the top, Stair E at the bottom) and their x axis runs from the campus face to the street ([\"-v\", \"u\"]).",
+    "A floor drawing's outline bounding box maps onto the footprint's bounding box unless floors.<id>.target gives a smaller [u0, v0, u1, v1] box.",
+    "Nodes without map_xy are placed by, in order: buildings.<b>.nodes.<id> (an [u, v] anchor, or {\"markers\": [...]}), buildings.<b>.markers.<suffix> (a marker id on that floor's drawing, or a drawing coordinate [x, y]), buildings.<b>.anchors.<suffix>, then the footprint centre. The suffix is the last part of the node id (\"elevator\" in Pupin:6F:elevator) or \"floor\" for a floor node."
+  ],
+  "display": {
+    "vertical_exaggeration": 1.6,
+    "view_yaw_deg": -24,
+    "view_pitch_deg": 38,
+    "ground_elevation_m": 32
+  },
+  "plane": {
+    "meters_per_px": 0.1905,
+    "street_axis_deg": 28.38,
+    "street": ["outdoors:west-120th-broadway", "outdoors:west-120th-nw", "outdoors:west-120th-pupin", "outdoors:west-120th-cepsr", "outdoors:west-120th-mudd", "outdoors:west-120th-amsterdam"],
+    "street_label": "West 120th Street"
+  },
+  "buildings": {
+    "NW": {
+      "name": "Northwest Corner",
+      "approximate": true,
+      "footprint": [[262.0, 240.3], [395.9, 312.7], [299.9, 490.5], [165.9, 418.1]],
+      "drawing_axes": ["u", "v"],
+      "markers": {
+        "stair-t": ["stair_t"],
+        "stair-u": ["stair_u"],
+        "bank-c": ["bank_c"],
+        "elevator": ["bank_b", "bank_c"]
+      },
+      "anchors": {
+        "floor": [0.5, 0.45],
+        "stair-t": [0.14, 0.4],
+        "stair-u": [0.87, 0.92],
+        "bank-c": [0.73, 0.27],
+        "elevator": [0.3, 0.35]
+      },
+      "nodes": {
+        "NW:4F": [0.82, 0.96],
+        "NW:1F": [0.42, 0.04]
+      }
+    },
+    "Pupin": {
+      "name": "Pupin",
+      "approximate": true,
+      "footprint": [[403.9, 320.0], [662.5, 459.7], [598.9, 577.5], [340.3, 437.7]],
+      "drawing_axes": ["u", "v"],
+      "markers": {
+        "floor": ["lobby", [512, 171]],
+        "elevator": ["elevator"],
+        "stair-west": ["stair_left"],
+        "stair-east": ["stair_right", "stairs"],
+        "bridge-cepsr": ["cepsr_side"]
+      },
+      "anchors": {
+        "floor": [0.53, 0.45],
+        "elevator": [0.53, 0.27],
+        "stair-west": [0.4, 0.27],
+        "stair-east": [0.59, 0.27],
+        "limited-lift": [0.86, 0.3],
+        "bridge-cepsr": [0.99, 0.58]
+      },
+      "nodes": {
+        "Pupin:2F": [0.03, 0.02],
+        "Pupin:7F": { "markers": [[562, 171]] },
+        "Pupin:8F": { "markers": [[562, 171]] },
+        "Pupin:9F": { "markers": [[562, 171]] },
+        "Pupin:10F": { "markers": [[562, 171]] },
+        "Pupin:11F": { "markers": [[562, 171]] }
+      }
+    },
+    "CEPSR": {
+      "name": "CEPSR",
+      "approximate": true,
+      "footprint": [[696.6, 496.0], [941.4, 628.2], [850.3, 796.8], [605.6, 664.6]],
+      "drawing_axes": ["-v", "u"],
+      "markers": {
+        "elevator": ["elevator_bank", "elevator_area", "elevator_core"],
+        "upper-elevator": ["elevator_bank", "elevator_area", "elevator_core"],
+        "street-elevator": ["elevator_area"],
+        "main-stair": ["stair_symbol"]
+      },
+      "anchors": {
+        "floor": [0.44, 0.5],
+        "elevator": [0.44, 0.33],
+        "upper-elevator": [0.44, 0.33],
+        "street-elevator": [0.4, 0.33],
+        "lower-elevator": [0.4, 0.33],
+        "main-stair": [0.44, 0.14],
+        "bridge-pupin": [0.0, 0.28],
+        "bridge-mudd": [1.0, 0.29]
+      },
+      "nodes": {
+        "CEPSR:4F": [0.52, 0.97],
+        "CEPSR:9F": [0.5, 0.28],
+        "CEPSR:2F": [0.5, 0.12],
+        "CEPSR:120th-lobby": [0.52, 0.05],
+        "CEPSR:120th-lobby:elevator": [0.42, 0.3]
+      },
+      "floors": {
+        "CEPSR:7F": { "target": [0.3, 0.15, 0.6, 0.5], "note": "The 7F drawing covers the elevator area only." }
+      }
+    },
+    "Mudd": {
+      "name": "Mudd",
+      "approximate": true,
+      "footprint": [[981.2, 631.8], [1313.7, 811.5], [1231.4, 963.9], [898.9, 784.3]],
+      "drawing_axes": ["u", "v"],
+      "markers": {},
+      "anchors": {
+        "floor": [0.2, 0.55],
+        "elevator": [0.3, 0.45],
+        "stair-x": [0.1, 0.72]
+      },
+      "nodes": {
+        "Mudd:4F": [0.12, 0.96],
+        "Mudd:10F": [0.02, 0.41],
+        "Mudd:1F": [0.57, 0.04]
+      }
+    }
+  },
+  "nodes": {
+    "cs:connection": { "xy": [1091.0, 947.7], "elevation_m": 46.3, "approximate": true, "note": "Computer Science Building link, placed south of Mudd at the 4F campus level." },
+    "outdoors:cepsr-gate": { "xy": [709.6, 494.1], "elevation_m": 35.8, "approximate": true, "note": "Gate position unknown; placed at the west end of CEPSR's street face." }
+  }
+}

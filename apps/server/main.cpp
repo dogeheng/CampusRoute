@@ -165,6 +165,7 @@ int main(int argc, char** argv) {
             .to = query_param(request, "to"),
             .mode = query_param(request, "mode"),
             .closed = query_param(request, "closed"),
+            .closed_elevators = query_param(request, "closed_elevators"),
         };
         const auto result = campusroute::server::handle_route(state, query);
         response.status = result.status;

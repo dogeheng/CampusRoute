@@ -22,7 +22,7 @@ const initial = {
   toLabel: null,
   stepFree: false,
   covered: false,
-  closed: [], // connection ids, both directions of each closed link
+  closed: [], // closure tokens, see closures.js
 
   /** @type {RouteResult} */
   route: { status: "idle", data: null, baseline: null, steps: [], error: null },

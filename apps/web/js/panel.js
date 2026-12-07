@@ -1,7 +1,8 @@
 // Left panel rendering: status messages, summary, closed list, and steps.
 // It only reads state and calls the actions passed to mountPanel().
 
-import { formatDistance, formatDuration, floorName, levelName, plural } from "./format.js";
+import { closureGroups } from "./closures.js";
+import { formatDistance, formatDuration, plural } from "./format.js";
 import { groupSections, levelChanges } from "./steps.js";
 import { subscribe, getState } from "./state.js";
 
@@ -20,41 +21,6 @@ const button = (label, action, className = "button", extra = {}) => {
   return node;
 };
 
-// --- closed connections, grouped by location pair -------------------------
-
-const KIND_NAMES = {
-  elevator: "Elevator",
-  stairs: "Stairs",
-  passage: "Passage",
-  ramp: "Ramp",
-  corridor: "Corridor",
-  outdoor_path: "Outdoor path",
-};
-
-/** Groups closed ids by the unordered pair of locations they join. */
-export function closedGroups(closedIds, map) {
-  const groups = new Map();
-  for (const id of closedIds) {
-    const connection = map.connectionsById.get(id);
-    if (!connection) continue;
-    const key = [connection.from, connection.to].sort().join("\u0000");
-    if (!groups.has(key)) groups.set(key, { key, ids: [], connection });
-    groups.get(key).ids.push(id);
-  }
-  return [...groups.values()].map((group) => ({ ...group, label: closedLabel(group.connection, map) }));
-}
-
-function closedLabel(connection, map) {
-  const from = map.locationsById.get(connection.from);
-  const to = map.locationsById.get(connection.to);
-  const kind = KIND_NAMES[connection.kind] || "Connection";
-  if (!from || !to) return kind;
-  if (from.building === to.building && from.building !== "Outdoors") {
-    return `${kind} between ${from.building} ${levelName(from.floor_label)} and ${levelName(to.floor_label)}`;
-  }
-  return `${kind} between ${floorName(from.building, from.floor_label)} and ${floorName(to.building, to.floor_label)}`;
-}
-
 // --- status messages -----------------------------------------------------
 
 function describeConstraints(state) {
@@ -63,7 +29,7 @@ function describeConstraints(state) {
   if (state.covered) filters.push("staying under cover");
   let text = filters.length ? ` while ${filters.join(" and ")}` : "";
   if (state.closed.length) {
-    const count = closedGroups(state.closed, state.map).length;
+    const count = closureGroups(state.closed, state.map).length;
     text += `${filters.length ? "," : ""} with ${plural(count, "closure")} in place`;
   }
   return text;
@@ -193,7 +159,7 @@ function renderSummary(container, state) {
   const facts = [];
   const distance = formatDistance(data.total_distance_m);
   if (distance) facts.push(distance);
-  const changes = levelChanges(route.steps);
+  const changes = levelChanges(route.data.legs);
   facts.push(changes === 0 ? "no level changes" : plural(changes, "level change"));
   container.append(el("p", "summary-facts", facts.join(", ")));
 
@@ -209,7 +175,7 @@ function renderSummary(container, state) {
 }
 
 function renderClosed(container, state) {
-  const groups = state.map ? closedGroups(state.closed, state.map) : [];
+  const groups = state.map ? closureGroups(state.closed, state.map) : [];
   container.hidden = groups.length === 0;
   container.replaceChildren();
   if (!groups.length) return;
@@ -225,7 +191,7 @@ function renderClosed(container, state) {
     const item = el("li", "closed-item");
     item.append(
       el("span", "", group.label),
-      button("Reopen", "reopen", "link-button", { ids: group.ids.join(",") }),
+      button("Reopen", "reopen", "link-button", { tokens: group.tokens.join(",") }),
     );
     item.lastChild.setAttribute("aria-label", `Reopen: ${group.label}`);
     list.append(item);

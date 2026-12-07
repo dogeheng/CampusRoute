@@ -75,9 +75,15 @@ are unknown in the data are `null`, never `0` or `""`; in particular
 | `from`, `to` | yes | location ids, for example `Mudd:4F` |
 | `mode` | no | `fastest` (default), or a comma-separated combination of `step-free` / `step_free` and `weather-protected` / `weather` (same spellings as the CLI's `--mode`; an empty item is an error) |
 | `closed` | no | comma-separated connection ids to treat as closed for this request |
+| `closed_elevators` | no | comma-separated elevator landing ids; each closes its whole elevator |
 
-Closed connections are applied by rebuilding the graph for that request with
-their `availability` set to `closed`; the cached data is not changed.
+An elevator is a group of locations joined by `elevator` connections in either
+direction, computed once at startup and named by its smallest location id.
+Giving any landing in `closed_elevators` closes every elevator connection of
+that elevator, so a client never has to list hundreds of connection ids in the
+URL. Both parameters can be combined. Closed connections are applied by
+rebuilding the graph for that request with their `availability` set to
+`closed`; the cached data is not changed.
 
 Success (HTTP 200):
 
@@ -86,7 +92,7 @@ Success (HTTP 200):
   "status": "ok",
   "from": "Mudd:4F", "to": "Pupin:6F:room_601",
   "mode": "step-free,weather-protected", "modes": ["step-free", "weather-protected"],
-  "closed": [],
+  "closed": [], "closed_elevators": [],
   "total_time_s": 207.5,
   "total_distance_m": 218,
   "cost": 207.5,
@@ -112,19 +118,22 @@ Success (HTTP 200):
 - `mode`, `modes` and `closed` echo the request in canonical form: `mode` is
   `fastest` or the constraint names joined with a comma in a fixed order,
   `modes` lists the same names (empty for fastest), and repeated or empty
-  `closed` items are dropped.
+  `closed` items are dropped. `closed` lists only the connection ids the
+  request named; `closed_elevators` lists one name per closed elevator (its
+  smallest landing id), not the connections it expands to.
 
 No route under the chosen mode and closures (HTTP 200):
 
 ```json
-{"status": "no_route", "from": "...", "to": "...", "mode": "...", "modes": [], "closed": [], "message": "..."}
+{"status": "no_route", "from": "...", "to": "...", "mode": "...", "modes": [], "closed": [],
+ "closed_elevators": [], "message": "..."}
 ```
 
 Errors:
 
 | HTTP | `code` | When |
 |---|---|---|
-| 400 | `invalid_request` | `from` or `to` missing or empty, unknown `mode`, unknown id in `closed` |
+| 400 | `invalid_request` | `from` or `to` missing or empty, unknown `mode`, unknown id in `closed`, an id in `closed_elevators` that is unknown or has no elevator connection |
 | 404 | `unknown_node` | `from` or `to` is not a location id |
 | 500 | `internal_error` | should not happen; reports an engine or graph failure |
 
@@ -152,10 +161,48 @@ this program. It works offline: the Overpass font is bundled under
 | `js/search.js` | Place search index and the ARIA combobox. |
 | `js/steps.js` | Pure functions that merge legs into readable steps. |
 | `js/panel.js` | Rendering of status messages, summary, closed list, and steps. |
-| `js/map.js` | Map area placeholder; it subscribes to the store for the coming map. |
+| `js/closures.js` | Closure tokens: whole elevators and single connections, their labels, and expansion to connection ids. |
+| `js/map/index.js` | The 2.5D map (entry point): SVG layers, zoom and pan, step highlighting in both directions, closure marks. |
+| `js/map/projection.js` | Pure axonometric projection from the campus plane plus elevation to the screen. |
+| `js/map/scene.js` | Pure functions that turn `geometry.json`, the map data and a route into projected shapes. |
+| `js/map/view.js` | Zoom and pan arithmetic (fit to bounds, zoom about a point). |
 | `js/format.js` | Time, distance, and floor name formatting. |
+| `data/layout.json` | Hand-maintained map layout: building footprints, drawing orientation, node anchors, display constants. |
+| `data/geometry.json` | Generated, not committed (see below). |
 
 The page state lives in the URL hash, for example
 `#from=Mudd%3A4F&to=Pupin%3A6F%3Aroom_601&step_free=1&covered=1&closed=a,b`,
 so a reload or a shared link restores the route. With no hash the page opens
 on that Mudd 4F to Room 601 example.
+
+`closed` holds closure tokens. A plain token is one connection id; "Mark
+closed" on a stair, passage or ramp step adds the step's connections and the
+connections running the other way. A token starting with `@` is a whole
+elevator, named by its smallest landing id (for example `@Pupin:10F:elevator`):
+every elevator connection in the group of elevator connections that share
+landings. The page sends plain tokens as `closed` and elevator tokens (without
+the `@`) as `closed_elevators`; the server expands the elevators.
+
+### Map geometry
+
+The map reads `apps/web/data/geometry.json`, which is generated from the
+dataset and the layout file and is not committed. Once after checkout, and
+again whenever `data/annotations/morningside-v1/dataset.json` or
+`apps/web/data/layout.json` changes, run from the repository root:
+
+```sh
+python3 scripts/build_web_data.py
+```
+
+It needs Python 3.9 or later and no packages, and prints one line of counts
+(how each location was placed, how many connections have a drawn polyline).
+Without the file the page still plans routes and lists steps; the map area
+says which command to run.
+
+Positions are approximate. Building footprints in `layout.json` were
+estimated from door and skybridge positions, not traced from an aerial image,
+and each floor drawing is stretched onto its building's footprint. Locations
+are placed, in order of preference, from their position on the floor drawing,
+a named marker on the drawing, a per-building anchor, or the building center;
+every landing of one elevator is then moved to a shared position so shafts
+stay vertical.

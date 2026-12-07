@@ -45,11 +45,12 @@ export function fetchMap(signal) {
 }
 
 /**
- * @param {{from: string, to: string, mode: string, closed: string[]}} request
+ * @param {{from: string, to: string, mode: string, closed: string[], closedElevators: string[]}} request
  * @returns {Promise<object>} the /api/route body ("ok" or "no_route")
  */
-export function fetchRoute({ from, to, mode, closed }, signal) {
+export function fetchRoute({ from, to, mode, closed, closedElevators }, signal) {
   const params = new URLSearchParams({ from, to, mode });
   if (closed.length) params.set("closed", closed.join(","));
+  if (closedElevators.length) params.set("closed_elevators", closedElevators.join(","));
   return getJson(`/api/route?${params}`, signal);
 }

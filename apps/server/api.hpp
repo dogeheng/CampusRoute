@@ -48,6 +48,10 @@ struct ApiState {
     MapData data;
     graph::Graph graph;    // built from data, no connections closed
     std::string map_json;  // pre-rendered /api/map body
+    // Elevators: groups of locations joined by elevator connections (either
+    // direction). Each group is named by its smallest location id.
+    std::map<std::string, std::string, std::less<>> elevator_of;  // landing id -> elevator name
+    std::map<std::string, std::vector<std::string>, std::less<>> elevator_connections;  // name -> connection ids
 };
 
 struct ApiResponse {
@@ -61,6 +65,7 @@ struct RouteQuery {
     std::optional<std::string> to;
     std::optional<std::string> mode;
     std::optional<std::string> closed;
+    std::optional<std::string> closed_elevators;  // landing ids; each closes its whole elevator
 };
 
 [[nodiscard]] std::expected<MapData, storage::StorageError> load_map_data(const storage::Database& database);

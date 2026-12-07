@@ -95,9 +95,45 @@ using campusroute::server::RouteQuery;
     return *std::move(state);
 }
 
+// One three-stop elevator, modeled as a direct connection between every pair
+// of landings in both directions, plus slow stairs beside it:
+//   P1 <-> P2 <-> P3 elevator (P1-P3 direct too), 4 m rise per floor
+//   P1 -s12-> P2 -s23-> P3 stairs, 20 m each (40 s each at 0.5 m/s)
+//   L -l-p1-> P1 corridor; a second elevator R1 <-> R2 off L
+// P1 to P3 takes the direct elevator (8 m + 20 s wait = 28 s) unless the
+// elevator is closed, then the stairs (80 s).
+[[nodiscard]] ApiState elevator_state() {
+    MapData data;
+    data.locations = {
+        place("L", "Pupin", "1F"),  place("P1", "Pupin", "1F"), place("P2", "Pupin", "2F"),
+        place("P3", "Pupin", "3F"), place("R1", "Mudd", "1F"),  place("R2", "Mudd", "2F"),
+    };
+    data.connections = {
+        edge("p1-p2", "P1", "P2", ConnectionKind::elevator, 4.0, std::nullopt, 1.0, true),
+        edge("p2-p1", "P2", "P1", ConnectionKind::elevator, 4.0, std::nullopt, 1.0, true),
+        edge("p2-p3", "P2", "P3", ConnectionKind::elevator, 4.0, std::nullopt, 1.0, true),
+        edge("p3-p2", "P3", "P2", ConnectionKind::elevator, 4.0, std::nullopt, 1.0, true),
+        edge("p1-p3", "P1", "P3", ConnectionKind::elevator, 8.0, std::nullopt, 1.0, true),
+        edge("p3-p1", "P3", "P1", ConnectionKind::elevator, 8.0, std::nullopt, 1.0, true),
+        edge("s12", "P1", "P2", ConnectionKind::stairs, 20.0, std::nullopt, 1.0, false),
+        edge("s23", "P2", "P3", ConnectionKind::stairs, 20.0, std::nullopt, 1.0, false),
+        edge("l-p1", "L", "P1", ConnectionKind::corridor, 1.4, std::nullopt, 1.0, true),
+        edge("l-r1", "L", "R1", ConnectionKind::corridor, 1.4, std::nullopt, 1.0, true),
+        edge("r1-r2", "R1", "R2", ConnectionKind::elevator, 4.0, std::nullopt, 1.0, true),
+    };
+    auto state = campusroute::server::make_state(std::move(data));
+    CHECK(state.has_value());
+    return *std::move(state);
+}
+
 [[nodiscard]] RouteQuery query(std::string from, std::string to, std::optional<std::string> mode = std::nullopt,
-                               std::optional<std::string> closed = std::nullopt) {
-    return RouteQuery{.from = std::move(from), .to = std::move(to), .mode = std::move(mode), .closed = std::move(closed)};
+                               std::optional<std::string> closed = std::nullopt,
+                               std::optional<std::string> closed_elevators = std::nullopt) {
+    return RouteQuery{.from = std::move(from),
+                      .to = std::move(to),
+                      .mode = std::move(mode),
+                      .closed = std::move(closed),
+                      .closed_elevators = std::move(closed_elevators)};
 }
 
 [[nodiscard]] bool contains(std::string_view text, std::string_view part) {
@@ -283,7 +319,7 @@ TEST(closing_the_only_way_returns_no_route) {
     const ApiResponse response = handle_route(state, query("A", "E", "fastest", "d-e"));
     CHECK_EQ(response.status, 200);
     CHECK(contains(response.body, R"({"status":"no_route","from":"A","to":"E","mode":"fastest","modes":[],)"
-                                  R"("closed":["d-e"],"message":")"));
+                                  R"("closed":["d-e"],"closed_elevators":[],"message":")"));
     CHECK(!contains(response.body, R"("legs")"));
 }
 
@@ -318,7 +354,68 @@ TEST(bad_requests_are_400) {
     expect_invalid(query("A", "D", "step-free,"), "step-free,");
     expect_invalid(query("A", "D", ""), "unknown mode");
     expect_invalid(query("A", "D", "fastest", "a-c,missing-edge"), "missing-edge");
-    expect_invalid(RouteQuery{.from = "A", .to = std::nullopt, .mode = std::nullopt, .closed = std::nullopt}, "'to'");
-    expect_invalid(RouteQuery{.from = std::nullopt, .to = "D", .mode = std::nullopt, .closed = std::nullopt}, "'from'");
+    expect_invalid(RouteQuery{.from = "A", .to = std::nullopt, .mode = std::nullopt, .closed = std::nullopt,
+                              .closed_elevators = std::nullopt},
+                   "'to'");
+    expect_invalid(RouteQuery{.from = std::nullopt, .to = "D", .mode = std::nullopt, .closed = std::nullopt,
+                              .closed_elevators = std::nullopt},
+                   "'from'");
     expect_invalid(query("", "D"), "'from'");
+}
+
+TEST(open_elevator_is_used_and_echo_is_empty) {
+    const ApiState state = elevator_state();
+    const ApiResponse response = handle_route(state, query("P1", "P3"));
+    CHECK_EQ(response.status, 200);
+    CHECK(contains(response.body, R"("closed":[],"closed_elevators":[],"total_time_s":28,)"));
+    CHECK(contains(response.body, R"("connection_id":"p1-p3")"));
+}
+
+TEST(closing_one_landing_closes_the_whole_elevator) {
+    const ApiState state = elevator_state();
+    // P2 names the elevator through its smallest landing id, P1; the direct
+    // P1-P3 car is closed too, so the route takes both flights of stairs.
+    const ApiResponse response = handle_route(state, query("P1", "P3", std::nullopt, std::nullopt, "P2"));
+    CHECK_EQ(response.status, 200);
+    const std::string& body = response.body;
+    CHECK(contains(body, R"("closed":[],"closed_elevators":["P1"],"total_time_s":80,)"));
+    CHECK(in_order(body, {R"("connection_id":"s12")", R"("connection_id":"s23")"}));
+    CHECK(!contains(body, R"("kind":"elevator")"));
+
+    // Step-free with the elevator closed leaves no way up.
+    const ApiResponse step_free = handle_route(state, query("P1", "P3", "step-free", std::nullopt, "P3"));
+    CHECK_EQ(step_free.status, 200);
+    CHECK(contains(step_free.body, R"({"status":"no_route",)"));
+    CHECK(contains(step_free.body, R"("closed_elevators":["P1"],"message":")"));
+
+    // Other elevators stay open, and the cached graph is unchanged.
+    CHECK(contains(handle_route(state, query("L", "R2", std::nullopt, std::nullopt, "P1")).body, R"("status":"ok")"));
+    CHECK(contains(handle_route(state, query("P1", "P3")).body, R"("total_time_s":28,)"));
+}
+
+TEST(closed_elevators_collapse_to_one_name_each) {
+    const ApiState state = elevator_state();
+    const ApiResponse response = handle_route(state, query("L", "P1", std::nullopt, std::nullopt, ",R2,P3,,P1,R1"));
+    CHECK_EQ(response.status, 200);
+    CHECK(contains(response.body, R"("closed_elevators":["R1","P1"],)"));
+}
+
+TEST(closed_elevators_combine_with_closed_connections) {
+    const ApiState state = elevator_state();
+    const ApiResponse response = handle_route(state, query("P1", "P3", std::nullopt, "s23", "P2"));
+    CHECK_EQ(response.status, 200);
+    CHECK(contains(response.body, R"({"status":"no_route","from":"P1","to":"P3","mode":"fastest","modes":[],)"
+                                  R"("closed":["s23"],"closed_elevators":["P1"],"message":")"));
+}
+
+TEST(closed_elevators_reject_unknown_and_non_elevator_locations) {
+    const ApiState state = elevator_state();
+    const auto expect_invalid = [&](std::string closed_elevators, std::string_view detail) {
+        const ApiResponse response = handle_route(state, query("P1", "P3", std::nullopt, std::nullopt, closed_elevators));
+        CHECK_EQ(response.status, 400);
+        CHECK(contains(response.body, R"({"status":"error","code":"invalid_request","message":")"));
+        CHECK(contains(response.body, detail));
+    };
+    expect_invalid("Nowhere", "unknown elevator landing 'Nowhere'");
+    expect_invalid("P1,L", "'L' is not an elevator landing");
 }

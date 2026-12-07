@@ -173,25 +173,10 @@ export function groupSections(steps) {
   return sections;
 }
 
-/** Number of elevator or stair steps (each merged ride counts once). */
-export function levelChanges(steps) {
-  return steps.filter((step) => step.kind === "elevator" || step.kind === "stairs").length;
-}
-
 /**
- * Connection ids to close for the given legs: each leg plus every connection
- * running the opposite way between the same two locations. Each direction is
- * a separate record in the data.
+ * Number of rides and flights: each elevator or stair leg counts once, so a
+ * transfer between two rides counts as two level changes.
  */
-export function closureIds(legs, connections) {
-  const ids = new Set();
-  for (const leg of legs) {
-    ids.add(leg.connection_id);
-    for (const connection of connections) {
-      if (connection.from === leg.to && connection.to === leg.from) {
-        ids.add(connection.id);
-      }
-    }
-  }
-  return [...ids];
+export function levelChanges(legs) {
+  return legs.filter((leg) => leg.kind === "elevator" || leg.kind === "stairs").length;
 }

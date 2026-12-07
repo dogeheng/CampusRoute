@@ -259,8 +259,69 @@ void write_optional_text(JsonWriter& json, const std::string& text) {
     return ApiResponse{.status = status, .body = json.str()};
 }
 
+// Calls visit(item) for each non-empty item of a comma-separated list and
+// stops at the first error visit returns.
+template <typename Visit>
+[[nodiscard]] std::optional<ApiResponse> for_each_item(std::string_view list, Visit visit) {
+    while (true) {
+        const auto comma = list.find(',');
+        const std::string_view item = list.substr(0, comma);
+        if (!item.empty()) {
+            if (auto error = visit(item)) {
+                return error;
+            }
+        }
+        if (comma == std::string_view::npos) {
+            return std::nullopt;
+        }
+        list.remove_prefix(comma + 1);
+    }
+}
+
+// Union-find over elevator connections; see ApiState::elevator_of.
+void index_elevators(ApiState& state) {
+    std::map<std::string, std::string, std::less<>> parent;
+    const auto find = [&parent](std::string node) {
+        std::string root = node;
+        while (parent.at(root) != root) {
+            root = parent.at(root);
+        }
+        while (node != root) {
+            std::string next = parent.at(node);
+            parent[node] = root;
+            node = std::move(next);
+        }
+        return root;
+    };
+    for (const Connection& connection : state.data.connections) {
+        if (connection.kind != ConnectionKind::elevator) {
+            continue;
+        }
+        parent.try_emplace(connection.from_id, connection.from_id);
+        parent.try_emplace(connection.to_id, connection.to_id);
+        std::string a = find(connection.from_id);
+        std::string b = find(connection.to_id);
+        // Keep the smaller id as the root so it names the elevator.
+        if (b < a) {
+            std::swap(a, b);
+        }
+        if (a != b) {
+            parent[b] = a;
+        }
+    }
+    // find() only reassigns existing entries, so iterating stays valid.
+    for (const auto& entry : parent) {
+        state.elevator_of.insert_or_assign(entry.first, find(entry.first));
+    }
+    for (const Connection& connection : state.data.connections) {
+        if (connection.kind == ConnectionKind::elevator) {
+            state.elevator_connections[state.elevator_of.at(connection.from_id)].push_back(connection.id);
+        }
+    }
+}
+
 void write_request_echo(JsonWriter& json, const std::string& from, const std::string& to, TravelMode mode,
-                        const std::vector<std::string>& closed) {
+                        const std::vector<std::string>& closed, const std::vector<std::string>& closed_elevators) {
     json.key("from").string(from);
     json.key("to").string(to);
     json.key("mode").string(mode_name(mode));
@@ -271,6 +332,11 @@ void write_request_echo(JsonWriter& json, const std::string& from, const std::st
     json.end_array();
     json.key("closed").begin_array();
     for (const std::string& id : closed) {
+        json.string(id);
+    }
+    json.end_array();
+    json.key("closed_elevators").begin_array();
+    for (const std::string& id : closed_elevators) {
         json.string(id);
     }
     json.end_array();
@@ -349,7 +415,13 @@ std::expected<ApiState, std::string> make_state(MapData data) {
         return std::unexpected(graph::format_report(graph.error()));
     }
     std::string map_json = render_map(data);
-    return ApiState{.data = std::move(data), .graph = std::move(*graph), .map_json = std::move(map_json)};
+    ApiState state{.data = std::move(data),
+                   .graph = std::move(*graph),
+                   .map_json = std::move(map_json),
+                   .elevator_of = {},
+                   .elevator_connections = {}};
+    index_elevators(state);
+    return state;
 }
 
 ApiResponse handle_map(const ApiState& state) {
@@ -379,32 +451,56 @@ ApiResponse handle_route(const ApiState& state, const RouteQuery& query) {
     // Comma-separated connection ids; empty items are ignored, repeats collapse.
     std::vector<std::string> closed;
     if (query.closed.has_value()) {
-        std::string_view rest = *query.closed;
-        while (true) {
-            const auto comma = rest.find(',');
-            const std::string_view item = rest.substr(0, comma);
-            if (!item.empty()) {
-                if (!state.graph.find_connection(item)) {
-                    return error_response(400, "invalid_request", std::format("unknown connection id '{}'", item));
-                }
-                if (std::ranges::find(closed, item) == closed.end()) {
-                    closed.emplace_back(item);
-                }
+        auto error = for_each_item(*query.closed, [&](std::string_view item) -> std::optional<ApiResponse> {
+            if (!state.graph.find_connection(item)) {
+                return error_response(400, "invalid_request", std::format("unknown connection id '{}'", item));
             }
-            if (comma == std::string_view::npos) {
-                break;
+            if (std::ranges::find(closed, item) == closed.end()) {
+                closed.emplace_back(item);
             }
-            rest.remove_prefix(comma + 1);
+            return std::nullopt;
+        });
+        if (error) {
+            return *error;
         }
     }
+
+    // Comma-separated elevator landings; each one closes every elevator
+    // connection of its elevator. Echoed as elevator names, one per elevator.
+    std::vector<std::string> closed_elevators;
+    if (query.closed_elevators.has_value()) {
+        auto error = for_each_item(*query.closed_elevators, [&](std::string_view item) -> std::optional<ApiResponse> {
+            const auto elevator = state.elevator_of.find(item);
+            if (elevator == state.elevator_of.end()) {
+                return error_response(400, "invalid_request",
+                                      state.graph.find_location(item)
+                                          ? std::format("location '{}' is not an elevator landing", item)
+                                          : std::format("unknown elevator landing '{}'", item));
+            }
+            if (std::ranges::find(closed_elevators, elevator->second) == closed_elevators.end()) {
+                closed_elevators.push_back(elevator->second);
+            }
+            return std::nullopt;
+        });
+        if (error) {
+            return *error;
+        }
+    }
+
+    std::vector<std::string_view> closed_ids{closed.begin(), closed.end()};
+    for (const std::string& elevator : closed_elevators) {
+        const auto& ids = state.elevator_connections.at(elevator);
+        closed_ids.insert(closed_ids.end(), ids.begin(), ids.end());
+    }
+    std::ranges::sort(closed_ids);
 
     // Closing an edge never changes the graph's shape, only its availability,
     // so the rebuilt graph validates exactly as the cached one did.
     std::optional<graph::Graph> rebuilt;
-    if (!closed.empty()) {
+    if (!closed_ids.empty()) {
         std::vector<Connection> connections = state.data.connections;
         for (Connection& connection : connections) {
-            if (std::ranges::find(closed, connection.id) != closed.end()) {
+            if (std::ranges::binary_search(closed_ids, std::string_view{connection.id})) {
                 connection.availability = Availability::closed;
             }
         }
@@ -427,7 +523,7 @@ ApiResponse handle_route(const ApiState& state, const RouteQuery& query) {
                 JsonWriter json;
                 json.begin_object();
                 json.key("status").string("no_route");
-                write_request_echo(json, *query.from, *query.to, mode, closed);
+                write_request_echo(json, *query.from, *query.to, mode, closed, closed_elevators);
                 json.key("message").string(error.message);
                 json.end_object();
                 return ApiResponse{.status = 200, .body = json.str()};
@@ -465,7 +561,7 @@ ApiResponse handle_route(const ApiState& state, const RouteQuery& query) {
     JsonWriter json;
     json.begin_object();
     json.key("status").string("ok");
-    write_request_echo(json, *query.from, *query.to, mode, closed);
+    write_request_echo(json, *query.from, *query.to, mode, closed, closed_elevators);
     json.key("total_time_s").number(total_time);
     json.key("total_distance_m").optional_number(total_distance);
     json.key("cost").number(route->cost);
