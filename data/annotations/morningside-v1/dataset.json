@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "name": "Morningside v1",
+  "name": "Morningside v1 - estimated routing pilot",
   "sources": [
     {
       "id": "M02",
@@ -294,6 +294,69 @@
       "uri": "data/raw/field-survey/batch-03/index.json",
       "local_file": "data/raw/field-survey/batch-03/index.json",
       "notes": "Field observations. Access and availability still need confirmation."
+    },
+    {
+      "id": "estimate-nys-ortho",
+      "title": "NYS ITS 2024 orthoimagery",
+      "uri": "https://orthos.its.ny.gov/arcgis/rest/services/wms/Latest/MapServer",
+      "local_file": null,
+      "notes": "2024 layer, exported in EPSG:2263 for the north campus."
+    },
+    {
+      "id": "estimate-nyc-footprints",
+      "title": "NYC OTI building and skybridge footprints",
+      "uri": "https://services2.arcgis.com/IsDCghZ73NgoYoz5/ArcGIS/rest/services/NYC_Building_Footprint/FeatureServer/0",
+      "local_file": null,
+      "notes": "City geometry in EPSG:2263. Relevant BINs are 1084474 (Pupin), 1084476 (CEPSR), 1089910 (Mudd), 1795029 (Pupin–CEPSR) and 1795030 (CEPSR–Mudd)."
+    },
+    {
+      "id": "estimate-cu-cs",
+      "title": "Columbia Computer Science campus directions",
+      "uri": "https://www.cs.columbia.edu/resources/directions/",
+      "local_file": null,
+      "notes": "Campus-level Mudd entrance photo and directions to the adjacent CEPSR ramp."
+    },
+    {
+      "id": "estimate-pupin-facade",
+      "title": "Pupin Hall front facade, Penn State University Libraries",
+      "uri": "https://www.flickr.com/photos/psulibscollections/5832722944",
+      "local_file": null,
+      "notes": "South facade photograph by Gary Catchen. Window-row spacing is used with NYC footprint dimensions as an approximate scale check."
+    },
+    {
+      "id": "estimate-nyc-stairs",
+      "title": "2022 NYC Building Code, Chapter 10, section 1011.5.2",
+      "uri": "https://www.nyc.gov/assets/buildings/codes-pdf/cons_codes_2022/2022BC_Chapter10_EgressWBwm.pdf#page=34",
+      "local_file": null,
+      "notes": "Riser and tread dimensions provide modeling references. The existing stair dimensions are unknown."
+    },
+    {
+      "id": "estimate-mudd-tour",
+      "title": "Mudd Hall walkthrough and stair photos, Olin Bose",
+      "uri": "https://bwog.com/2026/05/the-insiders-tour-of-mudd-hall/",
+      "local_file": null,
+      "notes": "First-person report identifying lobby Stairway X, upper-floor layout and the 10F skybridge approach."
+    },
+    {
+      "id": "estimate-mudd-stair-photo",
+      "title": "Mudd Stairway X photo by Olin Bose",
+      "uri": "https://bwog.com/wp-content/uploads/2026/05/image-4-431x575.png",
+      "local_file": null,
+      "notes": "The pictured flight shows approximately 13 risers. The exact floor and opposite flight are not labeled."
+    },
+    {
+      "id": "estimate-cu-bridge-alert",
+      "title": "Columbia Operations, April 2024 campus access advisory",
+      "uri": "https://operations.cufo.columbia.edu/content/schermehorn-extension-elevators-out-service",
+      "local_file": null,
+      "notes": "Historical evidence of access from CEPSR 9F to Mudd. Current conditions are unknown."
+    },
+    {
+      "id": "estimate-mudd-7f",
+      "title": "Columbia biology course directions for Mudd 7F",
+      "uri": "https://www.columbia.edu/~jrg43/cellandmolecular/about2402.html",
+      "local_file": null,
+      "notes": "Names the seventh floor and room 744 Mudd."
     }
   ],
   "floors": [
@@ -4843,12 +4906,22 @@
           }
         ]
       }
+    },
+    {
+      "id": "Mudd:7F",
+      "building": "Mudd",
+      "label": "7F",
+      "map_mode": "floor_only",
+      "source_ids": [
+        "estimate-mudd-7f"
+      ],
+      "notes": "The course directions identify 7F. The routing pilot uses a modeled Stairway X landing."
     }
   ],
   "locations": [
     {
       "id": "CEPSR:4F",
-      "label": "CEPSR 4F",
+      "label": "CEPSR 4F campus entrance, inside",
       "kind": "floor",
       "building": "CEPSR",
       "floor_label": "4F",
@@ -4856,7 +4929,7 @@
     },
     {
       "id": "CEPSR:9F",
-      "label": "CEPSR 9F",
+      "label": "CEPSR 9F bridge-side corridor, modeled midpoint",
       "kind": "floor",
       "building": "CEPSR",
       "floor_label": "9F",
@@ -4864,7 +4937,7 @@
     },
     {
       "id": "NW:4F",
-      "label": "NW 4F",
+      "label": "NW 4F campus entrance, inside",
       "kind": "floor",
       "building": "NW",
       "floor_label": "4F",
@@ -4888,7 +4961,7 @@
     },
     {
       "id": "Mudd:5F",
-      "label": "Mudd 5F",
+      "label": "Mudd 5F Stairway X landing",
       "kind": "floor",
       "building": "Mudd",
       "floor_label": "5F",
@@ -4912,7 +4985,7 @@
     },
     {
       "id": "Mudd:8F",
-      "label": "Mudd 8F",
+      "label": "Mudd 8F Stairway X landing",
       "kind": "floor",
       "building": "Mudd",
       "floor_label": "8F",
@@ -4920,7 +4993,7 @@
     },
     {
       "id": "Mudd:6F",
-      "label": "Mudd 6F",
+      "label": "Mudd 6F Stairway X landing",
       "kind": "floor",
       "building": "Mudd",
       "floor_label": "6F",
@@ -4928,7 +5001,7 @@
     },
     {
       "id": "Mudd:4F",
-      "label": "Mudd 4F",
+      "label": "Mudd 4F campus entrance, inside",
       "kind": "floor",
       "building": "Mudd",
       "floor_label": "4F",
@@ -4936,7 +5009,7 @@
     },
     {
       "id": "Mudd:9F",
-      "label": "Mudd 9F",
+      "label": "Mudd 9F Stairway X landing",
       "kind": "floor",
       "building": "Mudd",
       "floor_label": "9F",
@@ -5128,7 +5201,7 @@
     },
     {
       "id": "Pupin:5F",
-      "label": "Pupin 5F",
+      "label": "Pupin 5F lobby entrance, inside",
       "kind": "floor",
       "building": "Pupin",
       "floor_label": "5F",
@@ -5136,7 +5209,7 @@
     },
     {
       "id": "Pupin:6F",
-      "label": "Pupin 6F",
+      "label": "Pupin 6F main corridor near the elevator",
       "kind": "floor",
       "building": "Pupin",
       "floor_label": "6F",
@@ -5144,7 +5217,7 @@
     },
     {
       "id": "Pupin:7F",
-      "label": "Pupin 7F",
+      "label": "Pupin 7F east stair landing",
       "kind": "floor",
       "building": "Pupin",
       "floor_label": "7F",
@@ -5152,7 +5225,7 @@
     },
     {
       "id": "Pupin:8F",
-      "label": "Pupin 8F",
+      "label": "Pupin 8F east stair landing",
       "kind": "floor",
       "building": "Pupin",
       "floor_label": "8F",
@@ -5160,7 +5233,7 @@
     },
     {
       "id": "Pupin:9F",
-      "label": "Pupin 9F",
+      "label": "Pupin 9F east stair landing",
       "kind": "floor",
       "building": "Pupin",
       "floor_label": "9F",
@@ -5168,7 +5241,7 @@
     },
     {
       "id": "Pupin:10F",
-      "label": "Pupin 10F",
+      "label": "Pupin 10F east stair landing",
       "kind": "floor",
       "building": "Pupin",
       "floor_label": "10F",
@@ -5176,7 +5249,7 @@
     },
     {
       "id": "Pupin:11F",
-      "label": "Pupin 11F",
+      "label": "Pupin 11F east stair landing",
       "kind": "floor",
       "building": "Pupin",
       "floor_label": "11F",
@@ -5240,7 +5313,7 @@
     },
     {
       "id": "Mudd:10F",
-      "label": "Mudd 10F",
+      "label": "Mudd 10F CEPSR bridge approach",
       "kind": "floor",
       "building": "Mudd",
       "floor_label": "10F",
@@ -5309,6 +5382,118 @@
       "building": "Computer Science Building",
       "floor_label": null,
       "source_id": "route-field-03"
+    },
+    {
+      "id": "Mudd:7F",
+      "kind": "floor",
+      "building": "Mudd",
+      "floor_label": "7F",
+      "source_id": "estimate-mudd-7f",
+      "label": "Mudd 7F Stairway X landing"
+    },
+    {
+      "id": "outdoors:pilot-east-ramp",
+      "label": "Mudd–CEPSR ramp approach",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "estimate-nys-ortho"
+    },
+    {
+      "id": "outdoors:pilot-cepsr-walk",
+      "label": "Campus walk in front of CEPSR",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "estimate-nys-ortho"
+    },
+    {
+      "id": "outdoors:pilot-round-plaza",
+      "label": "Paved junction west of CEPSR",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "estimate-nys-ortho"
+    },
+    {
+      "id": "outdoors:pilot-pupin-plaza",
+      "label": "Pupin Plaza north walk junction",
+      "kind": "outdoor",
+      "building": null,
+      "floor_label": null,
+      "source_id": "estimate-nys-ortho"
+    },
+    {
+      "id": "Pupin:5F:stair-east",
+      "label": "Pupin 5F east stair landing",
+      "kind": "building_endpoint",
+      "building": "Pupin",
+      "floor_label": "5F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:5F:stair-west",
+      "label": "Pupin 5F west stair landing",
+      "kind": "building_endpoint",
+      "building": "Pupin",
+      "floor_label": "5F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:6F:stair-east",
+      "label": "Pupin 6F east stair landing",
+      "kind": "building_endpoint",
+      "building": "Pupin",
+      "floor_label": "6F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:6F:stair-west",
+      "label": "Pupin 6F west stair landing",
+      "kind": "building_endpoint",
+      "building": "Pupin",
+      "floor_label": "6F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Pupin:11F:bridge-cepsr",
+      "label": "Pupin 11F CEPSR bridge approach",
+      "kind": "building_endpoint",
+      "building": "Pupin",
+      "floor_label": "11F",
+      "source_id": "E13_01"
+    },
+    {
+      "id": "Mudd:4F:stair-x",
+      "label": "Mudd 4F Stairway X landing",
+      "kind": "building_endpoint",
+      "building": "Mudd",
+      "floor_label": "4F",
+      "source_id": "estimate-mudd-tour"
+    },
+    {
+      "id": "Mudd:10F:stair-x",
+      "label": "Mudd 10F Stairway X landing",
+      "kind": "building_endpoint",
+      "building": "Mudd",
+      "floor_label": "10F",
+      "source_id": "estimate-mudd-tour"
+    },
+    {
+      "id": "CEPSR:9F:bridge-pupin",
+      "label": "CEPSR 9F Pupin bridge approach",
+      "kind": "building_endpoint",
+      "building": "CEPSR",
+      "floor_label": "9F",
+      "source_id": "M02"
+    },
+    {
+      "id": "CEPSR:9F:bridge-mudd",
+      "label": "CEPSR 9F Mudd bridge approach",
+      "kind": "building_endpoint",
+      "building": "CEPSR",
+      "floor_label": "9F",
+      "source_id": "M02"
     }
   ],
   "connections": [
@@ -5427,15 +5612,27 @@
       "availability": "unknown",
       "direction_status": "reported_direction",
       "step_free": null,
-      "distance_m": null,
+      "distance_m": 2,
       "travel_time_s": null,
       "access_requirement": null,
       "evidence": "field_report",
       "source_ids": [
         "route-field-03",
-        "E01"
+        "E01",
+        "M02"
       ],
-      "note": "Campus-level entrance at Mudd 4F."
+      "note": "Campus-level entrance at Mudd 4F. Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m.",
+      "sheltered_fraction": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
     },
     {
       "id": "mudd-1f-to-street",
@@ -5480,15 +5677,27 @@
       "availability": "unknown",
       "direction_status": "direction_unverified",
       "step_free": null,
-      "distance_m": null,
+      "distance_m": 2,
       "travel_time_s": null,
       "access_requirement": null,
       "evidence": "official_reference",
       "source_ids": [
         "E04",
-        "field-01-04"
+        "field-01-04",
+        "M02"
       ],
-      "note": "NW campus-level entry; fixed sign identifies 4F."
+      "note": "NW campus-level entry; fixed sign identifies 4F. Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m.",
+      "sheltered_fraction": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
     },
     {
       "id": "nw-1f-to-120th-street",
@@ -5515,15 +5724,27 @@
       "availability": "unknown",
       "direction_status": "direction_unverified",
       "step_free": null,
-      "distance_m": null,
+      "distance_m": 2,
       "travel_time_s": null,
       "access_requirement": null,
       "evidence": "official_reference",
       "source_ids": [
         "E13_01",
-        "E03"
+        "E03",
+        "M02"
       ],
-      "note": "Official floor guide identifies Pupin Lobby at campus level."
+      "note": "Official floor guide identifies Pupin Lobby at campus level. Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m.",
+      "sheltered_fraction": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
     },
     {
       "id": "campus-to-cepsr-4f",
@@ -5533,7 +5754,7 @@
       "availability": "unknown",
       "direction_status": "direction_unverified",
       "step_free": null,
-      "distance_m": null,
+      "distance_m": 2,
       "travel_time_s": null,
       "access_requirement": null,
       "evidence": "official_reference",
@@ -5541,7 +5762,2236 @@
         "E02",
         "M02"
       ],
-      "note": "Campus-level entrance; exact door position pending."
+      "note": "Campus-level entrance; exact door position pending. Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m.",
+      "sheltered_fraction": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-east-ramp",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:mudd-campus",
+      "to_id": "outdoors:pilot-east-ramp",
+      "kind": "outdoor_path",
+      "distance_m": 16,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 16 m, planning range 9–23 m.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          9,
+          23
+        ],
+        "ortho_polyline_px": [
+          [940, 800],
+          [922, 796],
+          [898, 801],
+          [863, 824]
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-east-ramp-reverse",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-east-ramp",
+      "to_id": "outdoors:mudd-campus",
+      "kind": "outdoor_path",
+      "distance_m": 16,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 16 m, planning range 9–23 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          9,
+          23
+        ],
+        "ortho_polyline_px": [
+          [863, 824],
+          [898, 801],
+          [922, 796],
+          [940, 800]
+        ]
+      }
+    },
+    {
+      "id": "pilot-east-ramp-cepsr",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-east-ramp",
+      "to_id": "outdoors:pilot-cepsr-walk",
+      "kind": "ramp",
+      "distance_m": 30,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 30 m, planning range 24–36 m.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          24,
+          36
+        ],
+        "ortho_polyline_px": [
+          [863, 824],
+          [846, 812],
+          [764, 768],
+          [724, 748]
+        ]
+      }
+    },
+    {
+      "id": "pilot-east-ramp-cepsr-reverse",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-cepsr-walk",
+      "to_id": "outdoors:pilot-east-ramp",
+      "kind": "ramp",
+      "distance_m": 30,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 30 m, planning range 24–36 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          24,
+          36
+        ],
+        "ortho_polyline_px": [
+          [724, 748],
+          [764, 768],
+          [846, 812],
+          [863, 824]
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-door-spur",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-cepsr-walk",
+      "to_id": "outdoors:cepsr-campus",
+      "kind": "outdoor_path",
+      "distance_m": 4,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 4 m, planning range 1–7 m.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          1,
+          7
+        ],
+        "ortho_polyline_px": [
+          [724, 748],
+          [735, 729]
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-door-spur-reverse",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:cepsr-campus",
+      "to_id": "outdoors:pilot-cepsr-walk",
+      "kind": "outdoor_path",
+      "distance_m": 4,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 4 m, planning range 1–7 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          1,
+          7
+        ],
+        "ortho_polyline_px": [
+          [735, 729],
+          [724, 748]
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-round-plaza",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-cepsr-walk",
+      "to_id": "outdoors:pilot-round-plaza",
+      "kind": "outdoor_path",
+      "distance_m": 36,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 36 m, planning range 30–42 m.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          30,
+          42
+        ],
+        "ortho_polyline_px": [
+          [724, 748],
+          [665, 719],
+          [605, 687],
+          [554, 668]
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-round-plaza-reverse",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-round-plaza",
+      "to_id": "outdoors:pilot-cepsr-walk",
+      "kind": "outdoor_path",
+      "distance_m": 36,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 36 m, planning range 30–42 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          30,
+          42
+        ],
+        "ortho_polyline_px": [
+          [554, 668],
+          [605, 687],
+          [665, 719],
+          [724, 748]
+        ]
+      }
+    },
+    {
+      "id": "pilot-round-plaza-pupin",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-round-plaza",
+      "to_id": "outdoors:pilot-pupin-plaza",
+      "kind": "outdoor_path",
+      "distance_m": 41,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 41 m, planning range 33–49 m.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          33,
+          49
+        ],
+        "ortho_polyline_px": [
+          [554, 668],
+          [581, 617],
+          [603, 578],
+          [569, 558],
+          [505, 523]
+        ]
+      }
+    },
+    {
+      "id": "pilot-round-plaza-pupin-reverse",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-pupin-plaza",
+      "to_id": "outdoors:pilot-round-plaza",
+      "kind": "outdoor_path",
+      "distance_m": 41,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 41 m, planning range 33–49 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          33,
+          49
+        ],
+        "ortho_polyline_px": [
+          [505, 523],
+          [569, 558],
+          [603, 578],
+          [581, 617],
+          [554, 668]
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-door-spur",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-pupin-plaza",
+      "to_id": "outdoors:pupin-campus",
+      "kind": "outdoor_path",
+      "distance_m": 4,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 4 m, planning range 1–7 m.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          1,
+          7
+        ],
+        "ortho_polyline_px": [
+          [505, 523],
+          [488, 514]
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-door-spur-reverse",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pupin-campus",
+      "to_id": "outdoors:pilot-pupin-plaza",
+      "kind": "outdoor_path",
+      "distance_m": 4,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 4 m, planning range 1–7 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          1,
+          7
+        ],
+        "ortho_polyline_px": [
+          [488, 514],
+          [505, 523]
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-plaza-nw",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:pilot-pupin-plaza",
+      "to_id": "outdoors:nw-campus",
+      "kind": "outdoor_path",
+      "distance_m": 50,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 50 m, planning range 39–61 m.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          39,
+          61
+        ],
+        "ortho_polyline_px": [
+          [505, 523],
+          [449, 493],
+          [387, 463],
+          [328, 434],
+          [296, 446],
+          [280, 470]
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-plaza-nw-reverse",
+      "source_ids": [
+        "estimate-nys-ortho",
+        "M02",
+        "estimate-cu-cs"
+      ],
+      "from_id": "outdoors:nw-campus",
+      "to_id": "outdoors:pilot-pupin-plaza",
+      "kind": "outdoor_path",
+      "distance_m": 50,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 0,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Centerline traced over the published campus walking route and aerial imagery. Estimated 50 m, planning range 39–61 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "orthophoto_centerline",
+        "confidence": "medium",
+        "distance_range_m": [
+          39,
+          61
+        ],
+        "ortho_polyline_px": [
+          [280, 470],
+          [296, 446],
+          [328, 434],
+          [387, 463],
+          [449, 493],
+          [505, 523]
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-door-reverse",
+      "source_ids": [
+        "E01",
+        "M02"
+      ],
+      "from_id": "Mudd:4F",
+      "to_id": "outdoors:mudd-campus",
+      "kind": "passage",
+      "distance_m": 2,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-door-reverse",
+      "source_ids": [
+        "E02",
+        "M02"
+      ],
+      "from_id": "CEPSR:4F",
+      "to_id": "outdoors:cepsr-campus",
+      "kind": "passage",
+      "distance_m": 2,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-door-reverse",
+      "source_ids": [
+        "E13_01",
+        "M02"
+      ],
+      "from_id": "Pupin:5F",
+      "to_id": "outdoors:pupin-campus",
+      "kind": "passage",
+      "distance_m": 2,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "pilot-nw-door-reverse",
+      "source_ids": [
+        "E04",
+        "M02"
+      ],
+      "from_id": "NW:4F",
+      "to_id": "outdoors:nw-campus",
+      "kind": "passage",
+      "distance_m": 2,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Short allowance across the entrance threshold. Estimated 2 m, planning range 1–4 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "threshold_allowance",
+        "confidence": "low",
+        "distance_range_m": [
+          1,
+          4
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-east-approach",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:5F",
+      "to_id": "Pupin:5F:stair-east",
+      "kind": "corridor",
+      "distance_m": 22,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Lobby centerline and turn to the stair, estimated from the 5F diagram using the footprint dimensions. Estimated 22 m, planning range 16–29 m.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          16,
+          29
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-east-approach-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:5F:stair-east",
+      "to_id": "Pupin:5F",
+      "kind": "corridor",
+      "distance_m": 22,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Lobby centerline and turn to the stair, estimated from the 5F diagram using the footprint dimensions. Estimated 22 m, planning range 16–29 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          16,
+          29
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-6f-east-approach",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:6F:stair-east",
+      "to_id": "Pupin:6F",
+      "kind": "corridor",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Stair door to the center of the main 6F corridor on the department guide. Estimated 8 m, planning range 5–11 m.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          5,
+          11
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-6f-east-approach-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:6F",
+      "to_id": "Pupin:6F:stair-east",
+      "kind": "corridor",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Stair door to the center of the main 6F corridor on the department guide. Estimated 8 m, planning range 5–11 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          5,
+          11
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-6f-stair-east",
+      "source_ids": [
+        "estimate-pupin-facade",
+        "E13_01",
+        "estimate-nyc-footprints",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:5F:stair-east",
+      "to_id": "Pupin:6F:stair-east",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Facade window spacing gives a rough story height. Two flights and a turning landing use modeled tread geometry. Estimated 8 m, planning range 6–11 m. Signed rise estimate +3.5 m. Modeled riser count 20.",
+      "estimate": {
+        "method": "facade_scale_and_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": 3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-6f-stair-east-reverse",
+      "source_ids": [
+        "estimate-pupin-facade",
+        "E13_01",
+        "estimate-nyc-footprints",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:6F:stair-east",
+      "to_id": "Pupin:5F:stair-east",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Facade window spacing gives a rough story height. Two flights and a turning landing use modeled tread geometry. Estimated 8 m, planning range 6–11 m. Signed rise estimate -3.5 m. Modeled riser count 20. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "facade_scale_and_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": -3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-west-approach",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:5F",
+      "to_id": "Pupin:5F:stair-west",
+      "kind": "corridor",
+      "distance_m": 23,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Lobby centerline and turn to the stair, estimated from the 5F diagram using the footprint dimensions. Estimated 23 m, planning range 16–29 m.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          16,
+          29
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-west-approach-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:5F:stair-west",
+      "to_id": "Pupin:5F",
+      "kind": "corridor",
+      "distance_m": 23,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Lobby centerline and turn to the stair, estimated from the 5F diagram using the footprint dimensions. Estimated 23 m, planning range 16–29 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          16,
+          29
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-6f-west-approach",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:6F:stair-west",
+      "to_id": "Pupin:6F",
+      "kind": "corridor",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Stair door to the center of the main 6F corridor on the department guide. Estimated 8 m, planning range 5–11 m.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          5,
+          11
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-6f-west-approach-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints"
+      ],
+      "from_id": "Pupin:6F",
+      "to_id": "Pupin:6F:stair-west",
+      "kind": "corridor",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Stair door to the center of the main 6F corridor on the department guide. Estimated 8 m, planning range 5–11 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          5,
+          11
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-6f-stair-west",
+      "source_ids": [
+        "estimate-pupin-facade",
+        "E13_01",
+        "estimate-nyc-footprints",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:5F:stair-west",
+      "to_id": "Pupin:6F:stair-west",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Facade window spacing gives a rough story height. Two flights and a turning landing use modeled tread geometry. Estimated 8 m, planning range 6–11 m. Signed rise estimate +3.5 m. Modeled riser count 20.",
+      "estimate": {
+        "method": "facade_scale_and_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": 3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-5f-6f-stair-west-reverse",
+      "source_ids": [
+        "estimate-pupin-facade",
+        "E13_01",
+        "estimate-nyc-footprints",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:6F:stair-west",
+      "to_id": "Pupin:5F:stair-west",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Facade window spacing gives a rough story height. Two flights and a turning landing use modeled tread geometry. Estimated 8 m, planning range 6–11 m. Signed rise estimate -3.5 m. Modeled riser count 20. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "facade_scale_and_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": -3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-6f-7f-east",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:6F:stair-east",
+      "to_id": "Pupin:7F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate +3.5 m. Modeled riser count 20.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": 3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-6f-7f-east-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:7F",
+      "to_id": "Pupin:6F:stair-east",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate -3.5 m. Modeled riser count 20. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": -3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-7f-8f-east",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:7F",
+      "to_id": "Pupin:8F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate +3.5 m. Modeled riser count 20.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": 3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-7f-8f-east-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:8F",
+      "to_id": "Pupin:7F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate -3.5 m. Modeled riser count 20. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": -3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-8f-9f-east",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:8F",
+      "to_id": "Pupin:9F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate +3.5 m. Modeled riser count 20.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": 3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-8f-9f-east-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:9F",
+      "to_id": "Pupin:8F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate -3.5 m. Modeled riser count 20. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": -3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-9f-10f-east",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:9F",
+      "to_id": "Pupin:10F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate +3.5 m. Modeled riser count 20.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": 3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-9f-10f-east-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:10F",
+      "to_id": "Pupin:9F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate -3.5 m. Modeled riser count 20. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": -3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-10f-11f-east",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:10F",
+      "to_id": "Pupin:11F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate +3.5 m. Modeled riser count 20.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": 3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-10f-11f-east-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-pupin-facade",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Pupin:11F",
+      "to_id": "Pupin:10F",
+      "kind": "stairs",
+      "distance_m": 8,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Repeated east stair position on the department guide. The 5F–6F story estimate is reused for this interval. Estimated 8 m, planning range 6–11 m. Signed rise estimate -3.5 m. Modeled riser count 20. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "repeated_story_stair_model",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          11
+        ],
+        "rise_m": -3.5,
+        "rise_range_abs_m": [
+          2.8,
+          4.2
+        ],
+        "riser_count_estimate": 20
+      }
+    },
+    {
+      "id": "pilot-pupin-11f-bridge-approach",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints",
+        "M02"
+      ],
+      "from_id": "Pupin:11F",
+      "to_id": "Pupin:11F:bridge-cepsr",
+      "kind": "corridor",
+      "distance_m": 24,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Trace along the east half of the 11F main corridor into the depicted extension. Estimated 24 m, planning range 18–31 m.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          18,
+          31
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-11f-bridge-approach-reverse",
+      "source_ids": [
+        "E13_01",
+        "estimate-nyc-footprints",
+        "M02"
+      ],
+      "from_id": "Pupin:11F:bridge-cepsr",
+      "to_id": "Pupin:11F",
+      "kind": "corridor",
+      "distance_m": 24,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Trace along the east half of the 11F main corridor into the depicted extension. Estimated 24 m, planning range 18–31 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "approximate_plan_rectification",
+        "confidence": "low",
+        "distance_range_m": [
+          18,
+          31
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-cepsr-bridge",
+      "source_ids": [
+        "estimate-nyc-footprints",
+        "M02",
+        "E03",
+        "E02"
+      ],
+      "from_id": "Pupin:11F:bridge-cepsr",
+      "to_id": "CEPSR:9F:bridge-pupin",
+      "kind": "passage",
+      "distance_m": 9,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Horizontal skybridge span, NYC DOITT_ID 41212. Floor rise is unknown. Estimated 9 m, planning range 8–11 m.",
+      "estimate": {
+        "method": "city_skybridge_footprint",
+        "confidence": "medium",
+        "distance_range_m": [
+          8,
+          11
+        ]
+      }
+    },
+    {
+      "id": "pilot-pupin-cepsr-bridge-reverse",
+      "source_ids": [
+        "estimate-nyc-footprints",
+        "M02",
+        "E03",
+        "E02"
+      ],
+      "from_id": "CEPSR:9F:bridge-pupin",
+      "to_id": "Pupin:11F:bridge-cepsr",
+      "kind": "passage",
+      "distance_m": 9,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Horizontal skybridge span, NYC DOITT_ID 41212. Floor rise is unknown. Estimated 9 m, planning range 8–11 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "city_skybridge_footprint",
+        "confidence": "medium",
+        "distance_range_m": [
+          8,
+          11
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-mudd-bridge",
+      "source_ids": [
+        "estimate-nyc-footprints",
+        "M02",
+        "E01",
+        "E02",
+        "estimate-cu-bridge-alert"
+      ],
+      "from_id": "CEPSR:9F:bridge-mudd",
+      "to_id": "Mudd:10F",
+      "kind": "passage",
+      "distance_m": 11,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Horizontal skybridge span, NYC DOITT_ID 195086. Floor rise is unknown. Estimated 11 m, planning range 9–13 m.",
+      "estimate": {
+        "method": "city_skybridge_footprint",
+        "confidence": "medium",
+        "distance_range_m": [
+          9,
+          13
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-mudd-bridge-reverse",
+      "source_ids": [
+        "estimate-nyc-footprints",
+        "M02",
+        "E01",
+        "E02",
+        "estimate-cu-bridge-alert"
+      ],
+      "from_id": "Mudd:10F",
+      "to_id": "CEPSR:9F:bridge-mudd",
+      "kind": "passage",
+      "distance_m": 11,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": null,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Horizontal skybridge span, NYC DOITT_ID 195086. Floor rise is unknown. Estimated 11 m, planning range 9–13 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "city_skybridge_footprint",
+        "confidence": "medium",
+        "distance_range_m": [
+          9,
+          13
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-9f-west-corridor",
+      "source_ids": [
+        "field-01-02",
+        "estimate-nyc-footprints",
+        "M02"
+      ],
+      "from_id": "CEPSR:9F:bridge-pupin",
+      "to_id": "CEPSR:9F",
+      "kind": "corridor",
+      "distance_m": 27,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Modeled half of the connecting walk along the bridge side of the corridor loop. Bridge door to corridor alignment is inferred from the building outline. Estimated 27 m, planning range 19–39 m.",
+      "estimate": {
+        "method": "inferred_corridor_alignment",
+        "confidence": "low",
+        "distance_range_m": [
+          19,
+          39
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-9f-west-corridor-reverse",
+      "source_ids": [
+        "field-01-02",
+        "estimate-nyc-footprints",
+        "M02"
+      ],
+      "from_id": "CEPSR:9F",
+      "to_id": "CEPSR:9F:bridge-pupin",
+      "kind": "corridor",
+      "distance_m": 27,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Modeled half of the connecting walk along the bridge side of the corridor loop. Bridge door to corridor alignment is inferred from the building outline. Estimated 27 m, planning range 19–39 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "inferred_corridor_alignment",
+        "confidence": "low",
+        "distance_range_m": [
+          19,
+          39
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-9f-east-corridor",
+      "source_ids": [
+        "field-01-02",
+        "estimate-nyc-footprints",
+        "M02"
+      ],
+      "from_id": "CEPSR:9F:bridge-mudd",
+      "to_id": "CEPSR:9F",
+      "kind": "corridor",
+      "distance_m": 27,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Modeled half of the connecting walk along the bridge side of the corridor loop. Bridge door to corridor alignment is inferred from the building outline. Estimated 27 m, planning range 19–39 m.",
+      "estimate": {
+        "method": "inferred_corridor_alignment",
+        "confidence": "low",
+        "distance_range_m": [
+          19,
+          39
+        ]
+      }
+    },
+    {
+      "id": "pilot-cepsr-9f-east-corridor-reverse",
+      "source_ids": [
+        "field-01-02",
+        "estimate-nyc-footprints",
+        "M02"
+      ],
+      "from_id": "CEPSR:9F",
+      "to_id": "CEPSR:9F:bridge-mudd",
+      "kind": "corridor",
+      "distance_m": 27,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Modeled half of the connecting walk along the bridge side of the corridor loop. Bridge door to corridor alignment is inferred from the building outline. Estimated 27 m, planning range 19–39 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "inferred_corridor_alignment",
+        "confidence": "low",
+        "distance_range_m": [
+          19,
+          39
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-4f-stair-approach",
+      "source_ids": [
+        "estimate-cu-cs",
+        "estimate-mudd-tour",
+        "E01"
+      ],
+      "from_id": "Mudd:4F",
+      "to_id": "Mudd:4F:stair-x",
+      "kind": "corridor",
+      "distance_m": 12,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Short lobby-to-stair approach inferred from the entrance directions and firsthand stair walkthrough. Estimated 12 m, planning range 6–24 m.",
+      "estimate": {
+        "method": "modeled_approach",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          24
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-4f-stair-approach-reverse",
+      "source_ids": [
+        "estimate-cu-cs",
+        "estimate-mudd-tour",
+        "E01"
+      ],
+      "from_id": "Mudd:4F:stair-x",
+      "to_id": "Mudd:4F",
+      "kind": "corridor",
+      "distance_m": 12,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Short lobby-to-stair approach inferred from the entrance directions and firsthand stair walkthrough. Estimated 12 m, planning range 6–24 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "modeled_approach",
+        "confidence": "low",
+        "distance_range_m": [
+          6,
+          24
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-10f-bridge-approach",
+      "source_ids": [
+        "estimate-mudd-tour",
+        "field-03-01",
+        "estimate-nyc-footprints",
+        "E01"
+      ],
+      "from_id": "Mudd:10F:stair-x",
+      "to_id": "Mudd:10F",
+      "kind": "corridor",
+      "distance_m": 32,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "Modeled distance from the stair near the lobby core toward the west end of an 81 m floorplate. The 9F sketch is a layout reference only. Estimated 32 m, planning range 18–47 m.",
+      "estimate": {
+        "method": "modeled_approach",
+        "confidence": "low",
+        "distance_range_m": [
+          18,
+          47
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-10f-bridge-approach-reverse",
+      "source_ids": [
+        "estimate-mudd-tour",
+        "field-03-01",
+        "estimate-nyc-footprints",
+        "E01"
+      ],
+      "from_id": "Mudd:10F",
+      "to_id": "Mudd:10F:stair-x",
+      "kind": "corridor",
+      "distance_m": 32,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "Modeled distance from the stair near the lobby core toward the west end of an 81 m floorplate. The 9F sketch is a layout reference only. Estimated 32 m, planning range 18–47 m. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "modeled_approach",
+        "confidence": "low",
+        "distance_range_m": [
+          18,
+          47
+        ]
+      }
+    },
+    {
+      "id": "pilot-mudd-4f-5f-stair-x",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:4F:stair-x",
+      "to_id": "Mudd:5F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate +4.2 m. Modeled riser count 26.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": 4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-4f-5f-stair-x-reverse",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:5F",
+      "to_id": "Mudd:4F:stair-x",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate -4.2 m. Modeled riser count 26. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": -4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-5f-6f-stair-x",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:5F",
+      "to_id": "Mudd:6F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate +4.2 m. Modeled riser count 26.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": 4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-5f-6f-stair-x-reverse",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:6F",
+      "to_id": "Mudd:5F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate -4.2 m. Modeled riser count 26. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": -4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-6f-7f-stair-x",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:6F",
+      "to_id": "Mudd:7F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate +4.2 m. Modeled riser count 26.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": 4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-6f-7f-stair-x-reverse",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:7F",
+      "to_id": "Mudd:6F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate -4.2 m. Modeled riser count 26. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": -4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-7f-8f-stair-x",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:7F",
+      "to_id": "Mudd:8F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate +4.2 m. Modeled riser count 26.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": 4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-7f-8f-stair-x-reverse",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:8F",
+      "to_id": "Mudd:7F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate -4.2 m. Modeled riser count 26. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": -4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-8f-9f-stair-x",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:8F",
+      "to_id": "Mudd:9F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate +4.2 m. Modeled riser count 26.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": 4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-8f-9f-stair-x-reverse",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:9F",
+      "to_id": "Mudd:8F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate -4.2 m. Modeled riser count 26. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": -4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-9f-10f-stair-x",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:9F",
+      "to_id": "Mudd:10F:stair-x",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate +4.2 m. Modeled riser count 26.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": 4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
+    },
+    {
+      "id": "pilot-mudd-9f-10f-stair-x-reverse",
+      "source_ids": [
+        "estimate-mudd-stair-photo",
+        "estimate-mudd-tour",
+        "estimate-nyc-stairs"
+      ],
+      "from_id": "Mudd:10F:stair-x",
+      "to_id": "Mudd:9F",
+      "kind": "stairs",
+      "distance_m": 10,
+      "travel_time_s": null,
+      "step_free": false,
+      "availability": "unknown",
+      "sheltered_fraction": 1,
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "note": "One photographed flight shows approximately 13 risers. The model assumes two similar flights at 0.16 m per riser, approximately 0.28 m treads and a 1.8 m turning path. The estimate is reused across six intervals. Estimated 10 m, planning range 7–13 m. Signed rise estimate -4.2 m. Modeled riser count 26. Reverse traversal is a routing assumption.",
+      "estimate": {
+        "method": "stair_photo_and_geometry_model",
+        "confidence": "low",
+        "distance_range_m": [
+          7,
+          13
+        ],
+        "rise_m": -4.2,
+        "rise_range_abs_m": [
+          3.3,
+          4.9
+        ],
+        "riser_count_estimate": 26
+      }
     }
   ],
   "directory_entries": [
@@ -5835,5 +8285,26 @@
       "bridge_floor": "10F",
       "note": "Typical corridor sketch only. Mudd destinations remain floor-level."
     }
-  ]
+  ],
+  "estimate_notes": {
+    "branch_commit": "3fe44ab9a24e5bf8e10fb32887aed92b3dcdd61e",
+    "scope": "Two modeled routes between the Mudd 4F campus entrance and the center of the Pupin 6F corridor. NW 4F and CEPSR 4F are campus-door destinations.",
+    "distance_m": "Estimated distance traveled along each edge. For stairs it includes the sloped flights and landings.",
+    "availability": "Pilot edges describe candidate topology. Current access, permissions and reverse traversal were not independently confirmed.",
+    "ranges": "Planning estimates based on mapped geometry and modeling assumptions. They are not statistical confidence intervals.",
+    "aerial_image": {
+      "source_id": "estimate-nys-ortho",
+      "image_extent_2263_us_survey_ft": [
+        994620,
+        233970,
+        995520,
+        234655
+      ],
+      "size_px": [
+        1440,
+        1096
+      ],
+      "distance_method": "Horizontal centerline polylines measured in EPSG:2263 and converted from US survey feet to meters."
+    }
+  }
 }
