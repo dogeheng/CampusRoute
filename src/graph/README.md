@@ -12,7 +12,7 @@ supplies `Location`/`Connection` values, and `src/routing` will consume node and
 | `include/campusroute/graph/graph.hpp` | Immutable `Graph`, floor groups, statistics, filtered traversal views. |
 | `include/campusroute/graph/builder.hpp` | `GraphBuilder` and `make_graph`, producing `std::expected<Graph, ValidationReport>`. |
 | `include/campusroute/graph/validation.hpp` | Issue codes, severities, `ValidationReport`, `validate_records`, text rendering. |
-| `include/campusroute/graph/policy.hpp` | Small `constexpr` connection predicates (`is_open`, `is_step_free`, ...). |
+| `include/campusroute/graph/policy.hpp` | Small `constexpr` connection predicates (`is_available`, `is_open`, `is_step_free`, ...). |
 | `src/graph/graph.cpp` | CSR construction, id indexes, floor grouping, lookups, statistics. |
 | `src/graph/validation.cpp` | Record validation and report formatting. |
 | `src/graph/builder.cpp` | Build orchestration and the `make_graph` factory. |
@@ -38,14 +38,14 @@ if (!built) {
 const Graph& graph = *built;
 const NodeId start = *graph.find_location("CEPSR:9F");
 
-// Only traversable edges, lazily and without allocating.
-for (const EdgeId edge : graph.outgoing(start, policy::is_open)) {
+// Traversable by default: only explicitly closed edges are excluded.
+for (const EdgeId edge : graph.outgoing(start, policy::is_available)) {
     const NodeId next = graph.target(edge);
     // ...
 }
 
 for (const NodeId next : graph.neighbors_where(start, [](const Connection& connection) {
-         return policy::is_open(connection) && policy::is_step_free(connection);
+         return policy::is_available(connection) && policy::is_step_free(connection);
      })) {
     // ...
 }
@@ -72,6 +72,11 @@ data can still be loaded and inspected.
 - **Floors are building-local labels, never elevations.** Locations are grouped by
   `(building, floor_label)`; `"2F"` in CEPSR and `"2F"` in Pupin are unrelated groups.
   `crosses_level()` compares those pairs, not coordinates.
+- **Availability defaults to usable.** Building a graph never drops an edge by
+  availability; `closed` records are kept for reporting and policy checks.
+  `policy::is_available` is the default rule (`availability != closed`, so
+  unknown is usable), while `policy::is_open` is the stricter verified-open
+  selection.
 - **Unknown accessibility stays unknown.** `step_free` remains `std::optional<bool>`.
   `policy::is_step_free` accepts only a verified `true`, so a step-free route cannot
   silently use an unverified passage.

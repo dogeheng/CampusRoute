@@ -357,9 +357,9 @@ TEST(load_graph_builds_an_indexed_graph_from_sqlite) {
     CHECK_EQ(graph.connection_count(), 5_z);
 
     const auto stats = graph.stats();
-    CHECK_EQ(stats.open_connections, 3_z);
+    CHECK_EQ(stats.open_connections, 4_z);
     CHECK_EQ(stats.closed_connections, 1_z);
-    CHECK_EQ(stats.unknown_availability, 1_z);
+    CHECK_EQ(stats.unknown_availability, 0_z);
     CHECK_EQ(stats.step_free_connections, 2_z);
     CHECK_EQ(stats.unknown_step_free, 1_z);
     CHECK_EQ(stats.timed_connections, 4_z);
@@ -458,15 +458,65 @@ TEST(generated_dataset_is_readable_when_present) {
     expect_ok(verify_schema(database));
 
     const auto floors = expect_ok(read_floor_index(database));
-    CHECK_EQ(floors.size(), 50_z);
+    CHECK_EQ(floors.size(), 51_z);
     CHECK_EQ(static_cast<std::size_t>(
                  std::ranges::count_if(floors, [](const auto& floor) { return floor.has_drawing; })),
              36_z);
 
+    const auto connections = expect_ok(read_connections(database));
+    CHECK_EQ(connections.size(), 145_z);
+    CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
+                 return connection.step_free == true;
+             })),
+             88_z);
+    CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
+                 return connection.step_free == false;
+             })),
+             27_z);
+    CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
+                 return !connection.step_free.has_value();
+             })),
+             30_z);
+    CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
+                 return connection.sheltered_fraction.value_or(-1.0) == 1.0;
+             })),
+             96_z);
+    CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
+                 return connection.sheltered_fraction.value_or(-1.0) == 0.0;
+             })),
+             49_z);
+
+    const auto elevator = std::ranges::find_if(
+        connections, [](const Connection& connection) { return connection.id == "mudd-1f-4f-elevator"; });
+    CHECK(elevator != connections.end());
+    CHECK(elevator->kind == ConnectionKind::elevator);
+    CHECK(elevator->step_free == true);
+    CHECK(elevator->sheltered_fraction.value_or(-1.0) == 1.0);
+    CHECK(std::abs(elevator->distance_m.value_or(0.0) - 13.0) < 1e-12);
+
+    const auto outdoor = std::ranges::find_if(
+        connections, [](const Connection& connection) { return connection.id == "cepsr-2f-to-campus-exit"; });
+    CHECK(outdoor != connections.end());
+    CHECK(outdoor->sheltered_fraction.value_or(-1.0) == 0.0);
+
+    // `is_sheltered` is a generated column derived from sheltered_fraction.
+    // Verify that the database itself agrees with the value the C++ mapper reads.
+    auto integrity = expect_ok(database.prepare(
+        "SELECT COUNT(*) AS mismatches FROM connections WHERE is_sheltered IS NOT "
+        "(CASE WHEN sheltered_fraction = 1 THEN 1 WHEN sheltered_fraction = 0 THEN 0 END)"));
+    CHECK(expect_ok(integrity.step()));
+    CHECK_EQ(integrity.row().integer("mismatches").value_or(-1), 0);
+
     const auto graph = expect_ok(load_graph(database));
-    CHECK_EQ(graph.location_count(), 58_z);
-    CHECK_EQ(graph.connection_count(), 13_z);
-    CHECK_EQ(graph.stats().unknown_availability, 13_z);
+    CHECK_EQ(graph.location_count(), 94_z);
+    CHECK_EQ(graph.connection_count(), 145_z);
+    CHECK_EQ(graph.stats().open_connections, 145_z);
+    CHECK_EQ(graph.stats().unknown_availability, 0_z);
+
+    // The source rows stay unknown; only the imported graph normalizes them.
+    const auto raw_graph = expect_ok(load_graph(database, {.treat_unknown_as_open = false}));
+    CHECK_EQ(raw_graph.stats().open_connections, 0_z);
+    CHECK_EQ(raw_graph.stats().unknown_availability, 145_z);
 
     const auto verified = expect_ok(read_connections(database, connection_scope::verified_open));
     CHECK(verified.empty());

@@ -63,9 +63,13 @@ rows with `availability = 'open'` and `verification_status = 'verified'`.
 - `connection_scope::verified_open` — only the verified open view; the correct
   input for a route query that must not use unverified evidence.
 
-The current dataset has 13 candidate connections and zero verified open edges,
-so the verified scope currently produces a graph with no connections. That is
-the intended, conservative result rather than a bug.
+`load_graph()` also normalizes source `unknown` availability to `open` by
+default, because the school treats an unannounced connection as passable; only
+an explicit `closed` record remains closed. Set
+`load_options{.treat_unknown_as_open = false}` when the raw unknown values are
+needed for analysis. The current dataset has 145 candidate connections and zero
+verified open edges, so the verified scope currently produces a graph with no
+connections. That is the intended, conservative result rather than a bug.
 
 ## Schema contract
 
@@ -103,8 +107,9 @@ before the next `step()` or `reset()`.
 inserts a small fixture, and checks row mapping, NULL handling, scope filtering,
 schema errors, binding, statement lifetime, and `load_graph()`. An optional
 integration test reads the generated Morningside database when CMake finds it
-(the repository's `.cache/report-build/campusroute.sqlite` by default) and
-checks the 58 locations, 13 connections, 50 floors, and 36 drawings.
+(the repository's `data/processed/morningside-v1/campusroute.sqlite` by default)
+and checks the 94 locations, 145 connections, 51 floors, 36 drawings, step-free
+and shelter counts, and the generated `is_sheltered` consistency.
 
 ```sh
 cmake -S . -B build

@@ -15,6 +15,7 @@
 namespace {
 
 using campusroute::TravelMode;
+using campusroute::has_mode;
 using campusroute::storage::connection_scope;
 
 struct cli_options {
@@ -40,21 +41,50 @@ struct cli_options {
     return std::nullopt;
 }
 
-[[nodiscard]] std::string_view mode_name(TravelMode mode) {
-    switch (mode) {
-        case TravelMode::fastest:
-            return "fastest";
-        case TravelMode::step_free:
-            return "step-free";
-        case TravelMode::weather_protected:
-            return "weather-protected";
+[[nodiscard]] std::optional<TravelMode> parse_modes(std::string_view text) {
+    TravelMode modes{TravelMode::fastest};
+    std::size_t start = 0;
+    while (start <= text.size()) {
+        const std::size_t comma = text.find(',', start);
+        const std::string_view token =
+            text.substr(start, comma == std::string_view::npos ? std::string_view::npos : comma - start);
+        if (token.empty()) {
+            return std::nullopt;
+        }
+        const auto mode = parse_mode(token);
+        if (!mode.has_value()) {
+            return std::nullopt;
+        }
+        modes = modes | *mode;
+        if (comma == std::string_view::npos) {
+            break;
+        }
+        start = comma + 1;
     }
-    return "unknown";
+    return modes;
+}
+
+[[nodiscard]] std::string mode_name(TravelMode mode) {
+    if (mode == TravelMode::fastest) {
+        return "fastest";
+    }
+
+    std::string name;
+    if (has_mode(mode, TravelMode::step_free)) {
+        name = "step-free";
+    }
+    if (has_mode(mode, TravelMode::weather_protected)) {
+        if (!name.empty()) {
+            name += "+";
+        }
+        name += "weather-protected";
+    }
+    return name;
 }
 
 void print_usage(std::string_view program) {
     std::cout << "Usage: " << program
-              << " --db <path> [--all | --verified-open] [--floors] [--from <id> --to <id> [--mode <mode>]]\n"
+              << " --db <path> [--all | --verified-open] [--floors] [--from <id> --to <id> [--mode <mode>[,<mode>...]]]\n"
               << "\n"
               << "  --db <path>       read-only SQLite database built by scripts/build_map_dataset.py\n"
               << "  --all             use every candidate connection (default)\n"
@@ -62,7 +92,8 @@ void print_usage(std::string_view program) {
               << "  --floors          list the floor index after the graph summary\n"
               << "  --from <id>       start location id (for example CEPSR:1F)\n"
               << "  --to <id>         destination location id\n"
-              << "  --mode <mode>     fastest (default), step-free, or weather-protected\n"
+              << "  --mode <modes>    fastest (default); combine step-free and weather-protected\n"
+              << "                    with a comma or by repeating --mode\n"
               << "  --help            show this message\n";
 }
 
@@ -95,11 +126,11 @@ void print_usage(std::string_view program) {
             if (++index >= arguments.size()) {
                 return std::nullopt;
             }
-            const auto mode = parse_mode(arguments[index]);
-            if (!mode.has_value()) {
+            const auto modes = parse_modes(arguments[index]);
+            if (!modes.has_value()) {
                 return std::nullopt;
             }
-            options.mode = *mode;
+            options.mode = options.mode | *modes;
         } else if (argument == "--help" || argument == "-h") {
             options.help = true;
         } else {

@@ -8,6 +8,14 @@ namespace campusroute::graph::policy {
 // they can be passed straight to Graph::outgoing / Graph::neighbors_where, and
 // so routing policies can combine them without the graph knowing about costs.
 
+// Graph-building keeps every connection, including ones recorded as closed.
+// `is_available` is the default usability rule: unknown availability means the
+// school has not announced a closure, so the edge is usable. `is_open` is the
+// stricter, explicitly-verified-open rule used by the verified-open scope.
+[[nodiscard]] constexpr bool is_available(const Connection& connection) noexcept {
+    return connection.availability != Availability::closed;
+}
+
 [[nodiscard]] constexpr bool is_open(const Connection& connection) noexcept {
     return connection.availability == Availability::open;
 }

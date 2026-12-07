@@ -44,12 +44,15 @@ struct SearchStats {
     std::size_t frontier_peak{};
 };
 
-// Cost and filtering policy for one query. The travel mode selects the edge
-// rule; the numeric fields tune the cost model.
+// Cost and filtering policy for one query. TravelMode is a bitmask of hard
+// constraints; fastest is the zero/default mode. The search always minimizes
+// travel time, so combining constraints selects the fastest eligible path.
 struct RouteOptions {
     TravelMode mode{TravelMode::fastest};
-    double walking_speed_mps{1.4};        // fallback when only distance is measured
-    double unsheltered_penalty{2.0};      // weather mode: multiplier at zero shelter
+    double walking_speed_mps{1.4};        // same-level corridor, passage, outdoor path
+    double stair_speed_mps{0.5};          // along-stair speed; distance_m is stair length
+    double elevator_speed_mps{1.0};       // cabin speed; distance_m is the rise
+    double elevator_wait_s{20.0};         // average wait added once per elevator ride
     bool require_open_availability{false};  // unknown availability is allowed by default
     bool allow_restricted_access{false};    // access_requirement must be empty by default
 };

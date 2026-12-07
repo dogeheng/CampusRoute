@@ -2,7 +2,7 @@
 
 Edit [dataset.json](../data/annotations/morningside-v1/dataset.json) and run `python3 scripts/build_map_dataset.py` from the project root. The build uses [db/schema.sql](../db/schema.sql) and writes SQLite, the floor map index, and SVGs under `data/processed/morningside-v1/`. The application should open SQLite for reading. Regenerate it after an edit to the JSON.
 
-The dataset has 50 floor records and 36 schematic drawings. Northwest Corner has 20 drawings, including a provisional 11M drawing. Pupin has drawings for floors 1–14. CEPSR has drawings for 4F and 9F. The remaining recorded CEPSR floors and all recorded Mudd floors use floor-level destinations. The Computer Science Building connection has an unknown destination floor.
+The dataset has 51 floor records and 36 schematic drawings. Northwest Corner has 20 drawings, including a provisional 11M drawing. Pupin has drawings for floors 1–14. CEPSR has drawings for 4F and 9F. The remaining recorded CEPSR floors and all recorded Mudd floors use floor-level destinations. The Computer Science Building connection has an unknown destination floor. The pilot dataset adds street routes, stair and elevator links, and shelter tags.
 
 ## JSON format
 
@@ -68,19 +68,20 @@ Use existing location IDs for `from_id` and `to_id`. Record each direction separ
 | `kind` | `corridor`, `outdoor_path`, `ramp`, `stairs`, `elevator`, or `passage`. |
 | `availability` | `unknown`, `open`, or `closed`. |
 | `step_free` | `true`, `false`, or `null` in JSON. SQLite stores `1`, `0`, or `NULL`. |
-| `distance_m`, `travel_time_s` | Meters and seconds. Use `null` when unmeasured. |
+| `distance_m`, `travel_time_s` | Meters and seconds. Use `null` when unmeasured. For stairs, `distance_m` is the stair length; for elevators, it is the vertical rise. |
 | `sheltered_fraction` | A value between 0 and 1, or `null` when unknown. |
+| `is_sheltered` | Optional boolean shelter tag; SQLite exposes a generated `is_sheltered` column derived from a 0/1 `sheltered_fraction`. |
 | `access_requirement` | Free-text access notes or `null`. Permission checks need an application rule. |
 | `verification_status`, `verified_at` | Status defaults to `unverified`. Set `verified` and add a date after checking the edge. |
 | `source_ids` | At least one observation or reference. The first entry becomes the primary source. |
 
-In C++, index locations by ID and group edges by `from_id`. `verified_open_connections` contains only verified, open records. For fastest routes, use a measured `travel_time_s` when present and fall back to `distance_m / walking_speed` otherwise; an edge with neither is unusable. For step-free routes, require `step_free = 1` and an open connection, and apply any access restrictions. Use a zero A* heuristic until calibrated coordinates or another admissible estimate are available.
+In C++, index locations by ID and group edges by `from_id`. `verified_open_connections` contains only verified, open records. Availability is open by default; only an explicit `closed` record blocks an edge. For fastest routes, use a measured `travel_time_s` when present; otherwise estimate time from `distance_m`: walking speed for corridors and outdoor paths, a stair speed for stair length, and an elevator speed plus a wait allowance for elevator rise. For step-free routes, require `step_free = 1` and a non-closed connection, and apply any access restrictions. Weather-protected routing is a hard filter: only fully sheltered connections (`sheltered_fraction = 1`) are eligible, with the same time estimate as fastest. Step-free and weather-protected are composable constraints; the search still minimizes travel time among edges that satisfy all requested constraints. Use a zero A* heuristic until calibrated coordinates or another admissible estimate are available.
 
-The routing layer in [src/routing](../src/routing/README.md) implements those policies: `RouteOptions` selects the mode, `edge_cost()` filters closed, restricted, and non-step-free edges, and `dijkstra()`/`astar()` share one search. The current dataset has no measured distance or time on its connections, so a route over the real database currently reports `no_path` until costs are recorded.
+The routing layer in [src/routing](../src/routing/README.md) implements those policies: `RouteOptions` selects the mode and the walking, stair, and elevator parameters, `edge_cost()` filters closed, restricted, and non-step-free edges, and `dijkstra()`/`astar()` share one search. The current database has 145 connections and 139 estimated distances but no measured travel times; fastest, weather-protected, and step-free routes use the estimates. `load_graph()` normalizes source `unknown` availability to `open` by default (the school-closure convention), so the loaded graph reports all 145 edges open; pass `load_options{.treat_unknown_as_open = false}` to preserve the raw values. The step-free filter uses the 88 connections marked step-free true and excludes the 30 with unknown step-free state. `verified-open` is a separate strict scope and is empty until availability is verified.
 
-The graph layer in [src/graph](../src/graph/README.md) already performs that indexing: `make_graph()` validates the records, `NodeId`/`EdgeId` replace string keys during traversal, and `policy::is_open` / `policy::is_step_free` express the open and step-free filters. The [storage adapter](../src/storage/README.md) performs the SQLite half: `load_graph()` reads `locations` and `connections`, or the `verified_open_connections` view when the caller asks for verified open edges, and hands the records to the graph builder.
+The graph layer in [src/graph](../src/graph/README.md) already performs that indexing: `make_graph()` validates the records, `NodeId`/`EdgeId` replace string keys during traversal, and `policy::is_available` / `policy::is_step_free` express the default usable and step-free filters; `policy::is_open` is the stricter verified-open predicate. The [storage adapter](../src/storage/README.md) performs the SQLite half: `load_graph()` reads `locations` and `connections`, or the `verified_open_connections` view when the caller asks for verified open edges, and hands the records to the graph builder.
 
-The database currently has 13 candidate connections and zero verified open edges. Drawn corridors and room markers can guide field checks. Room-level routing will need explicit graph nodes and verified edges tied to the drawings.
+The database currently has 145 candidate connections and zero verified open edges. Drawn corridors and room markers can guide field checks. Room-level routing will need explicit graph nodes and verified edges tied to the drawings.
 
 ## Source files
 

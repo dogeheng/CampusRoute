@@ -2,10 +2,27 @@
 
 #include <optional>
 #include <string>
+#include <utility>
 
 namespace campusroute {
 
-enum class TravelMode { fastest, step_free, weather_protected };
+// Travel modes are composable constraints; `fastest` is the zero/default mode.
+// The search always minimizes travel time, so combinations such as
+// step_free | weather_protected keep both hard filters and still pick the
+// fastest eligible path.
+enum class TravelMode : unsigned char {
+    fastest = 0,
+    step_free = 1U << 0U,
+    weather_protected = 1U << 1U,
+};
+
+[[nodiscard]] constexpr TravelMode operator|(TravelMode left, TravelMode right) noexcept {
+    return static_cast<TravelMode>(std::to_underlying(left) | std::to_underlying(right));
+}
+
+[[nodiscard]] constexpr bool has_mode(TravelMode modes, TravelMode flag) noexcept {
+    return (std::to_underlying(modes) & std::to_underlying(flag)) != 0U;
+}
 enum class ConnectionKind { corridor, outdoor_path, ramp, stairs, elevator, passage };
 enum class Availability { unknown, open, closed };
 

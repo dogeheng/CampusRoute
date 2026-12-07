@@ -65,10 +65,22 @@ struct frontier_compare {
             .message = "walking_speed_mps must be positive and finite",
         };
     }
-    if (!(options.unsheltered_penalty >= 0.0) || !std::isfinite(options.unsheltered_penalty)) {
+    if (!(options.stair_speed_mps > 0.0) || !std::isfinite(options.stair_speed_mps)) {
         return RoutingError{
             .code = routing_error_code::invalid_options,
-            .message = "unsheltered_penalty must be non-negative and finite",
+            .message = "stair_speed_mps must be positive and finite",
+        };
+    }
+    if (!(options.elevator_speed_mps > 0.0) || !std::isfinite(options.elevator_speed_mps)) {
+        return RoutingError{
+            .code = routing_error_code::invalid_options,
+            .message = "elevator_speed_mps must be positive and finite",
+        };
+    }
+    if (!(options.elevator_wait_s >= 0.0) || !std::isfinite(options.elevator_wait_s)) {
+        return RoutingError{
+            .code = routing_error_code::invalid_options,
+            .message = "elevator_wait_s must be non-negative and finite",
         };
     }
     return std::nullopt;

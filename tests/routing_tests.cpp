@@ -208,6 +208,11 @@ TEST(closed_edges_are_never_used) {
     const Route route = expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F")));
     CHECK(std::abs(route.cost - 10.0) < 1e-9);
     expect_edges(graph, route, {"a-c", "c-b"});
+
+    const Route step_free = expect_route(
+        dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"), {.mode = TravelMode::step_free}));
+    CHECK(std::abs(step_free.cost - 10.0) < 1e-9);
+    expect_edges(graph, step_free, {"a-c", "c-b"});
 }
 
 TEST(step_free_mode_skips_stairs) {
@@ -253,7 +258,7 @@ TEST(restricted_access_is_opt_in) {
     CHECK(std::abs(allowed.cost - 10.0) < 1e-9);
 }
 
-TEST(unknown_availability_is_configurable) {
+TEST(unknown_availability_is_allowed_by_default) {
     const Graph graph =
         build(simple_network(edge("candidate", "A:1F", "B:1F", ConnectionKind::passage, Availability::unknown,
                                   true, 10.0)));
@@ -266,12 +271,17 @@ TEST(unknown_availability_is_configurable) {
     CHECK(!strict.has_value());
     CHECK(strict.error().code == routing_error_code::no_path);
 
-    const auto step_free =
-        dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"), {.mode = TravelMode::step_free});
-    CHECK(!step_free.has_value());
+    const Route step_free =
+        expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"), {.mode = TravelMode::step_free}));
+    CHECK(std::abs(step_free.cost - 10.0) < 1e-9);
+
+    const auto strict_step_free = dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                                           {.mode = TravelMode::step_free, .require_open_availability = true});
+    CHECK(!strict_step_free.has_value());
+    CHECK(strict_step_free.error().code == routing_error_code::no_path);
 }
 
-TEST(weather_mode_prefers_shelter) {
+TEST(weather_mode_uses_only_sheltered_edges) {
     Network network;
     network.locations = {place("A:1F", "A", "1F"), place("B:1F", "B", "1F")};
     network.connections = {
@@ -323,9 +333,17 @@ TEST(invalid_options_are_reported) {
     CHECK(!zero_speed.has_value());
     CHECK(zero_speed.error().code == routing_error_code::invalid_options);
 
-    const auto negative_penalty = dijkstra(graph, a1, b1, {.unsheltered_penalty = -1.0});
-    CHECK(!negative_penalty.has_value());
-    CHECK(negative_penalty.error().code == routing_error_code::invalid_options);
+    const auto zero_stair_speed = dijkstra(graph, a1, b1, {.stair_speed_mps = 0.0});
+    CHECK(!zero_stair_speed.has_value());
+    CHECK(zero_stair_speed.error().code == routing_error_code::invalid_options);
+
+    const auto zero_elevator_speed = dijkstra(graph, a1, b1, {.elevator_speed_mps = 0.0});
+    CHECK(!zero_elevator_speed.has_value());
+    CHECK(zero_elevator_speed.error().code == routing_error_code::invalid_options);
+
+    const auto negative_wait = dijkstra(graph, a1, b1, {.elevator_wait_s = -1.0});
+    CHECK(!negative_wait.has_value());
+    CHECK(negative_wait.error().code == routing_error_code::invalid_options);
 
     const auto negative_heuristic = astar(graph, a1, b1, {}, [](NodeId, NodeId) { return -1.0; });
     CHECK(!negative_heuristic.has_value());
@@ -343,6 +361,162 @@ TEST(distance_is_used_when_time_is_missing) {
     const auto blocked = dijkstra(no_cost, node_of(no_cost, "A:1F"), node_of(no_cost, "B:1F"));
     CHECK(!blocked.has_value());
     CHECK(blocked.error().code == routing_error_code::no_path);
+}
+
+TEST(stairs_and_elevator_use_kind_specific_speeds) {
+    const Graph stairs = build(simple_network(edge(
+        "stairs", "A:1F", "B:1F", ConnectionKind::stairs, Availability::open, false, std::nullopt, 10.0)));
+    const Route stairs_route = expect_route(dijkstra(stairs, node_of(stairs, "A:1F"), node_of(stairs, "B:1F")));
+    CHECK(std::abs(stairs_route.cost - 20.0) < 1e-9);  // 10 m / 0.5 m/s
+
+    const Graph elevator = build(simple_network(edge(
+        "elevator", "A:1F", "B:1F", ConnectionKind::elevator, Availability::open, true, std::nullopt, 13.0)));
+    const Route elevator_route =
+        expect_route(dijkstra(elevator, node_of(elevator, "A:1F"), node_of(elevator, "B:1F")));
+    CHECK(std::abs(elevator_route.cost - 33.0) < 1e-9);  // 13 m / 1.0 m/s + 20 s wait
+
+    // An explicit measured time wins over any distance-based estimate.
+    const Graph measured = build(simple_network(edge(
+        "measured-stairs", "A:1F", "B:1F", ConnectionKind::stairs, Availability::open, false, 4.0, 10.0)));
+    const Route measured_route =
+        expect_route(dijkstra(measured, node_of(measured, "A:1F"), node_of(measured, "B:1F")));
+    CHECK(std::abs(measured_route.cost - 4.0) < 1e-9);
+}
+
+TEST(kind_speeds_and_elevator_wait_are_configurable) {
+    const Graph stairs = build(simple_network(edge(
+        "stairs", "A:1F", "B:1F", ConnectionKind::stairs, Availability::open, false, std::nullopt, 10.0)));
+    const Route stairs_route = expect_route(dijkstra(
+        stairs, node_of(stairs, "A:1F"), node_of(stairs, "B:1F"), {.stair_speed_mps = 0.4}));
+    CHECK(std::abs(stairs_route.cost - 25.0) < 1e-9);
+
+    const Graph elevator = build(simple_network(edge(
+        "elevator", "A:1F", "B:1F", ConnectionKind::elevator, Availability::open, true, std::nullopt, 13.0)));
+    const Route elevator_route = expect_route(dijkstra(
+        elevator, node_of(elevator, "A:1F"), node_of(elevator, "B:1F"),
+        {.elevator_speed_mps = 2.0, .elevator_wait_s = 5.0}));
+    CHECK(std::abs(elevator_route.cost - 11.5) < 1e-9);  // 13 / 2 + 5
+}
+
+TEST(step_free_distance_only_route_uses_elevator) {
+    Network network;
+    network.locations = {place("A:1F", "A", "1F"), place("B:1F", "B", "1F")};
+    network.connections = {
+        edge("stairs", "A:1F", "B:1F", ConnectionKind::stairs, Availability::open, false, std::nullopt, 5.0),
+        edge("elevator", "A:1F", "B:1F", ConnectionKind::elevator, Availability::open, true, std::nullopt, 13.0),
+    };
+    const Graph graph = build(std::move(network));
+
+    const Route fastest = expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F")));
+    CHECK(std::abs(fastest.cost - 10.0) < 1e-9);  // 5 m / 0.5 m/s
+    expect_edges(graph, fastest, {"stairs"});
+
+    const Route step_free = expect_route(
+        dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"), {.mode = TravelMode::step_free}));
+    CHECK(std::abs(step_free.cost - 33.0) < 1e-9);  // 13 m / 1.0 m/s + 20 s
+    expect_edges(graph, step_free, {"elevator"});
+}
+
+TEST(weather_mode_treats_unknown_shelter_as_unsheltered) {
+    Network network;
+    network.locations = {place("A:1F", "A", "1F"), place("B:1F", "B", "1F")};
+    network.connections = {
+        edge("unknown-shelter", "A:1F", "B:1F", ConnectionKind::corridor, Availability::open, true, 100.0),
+        edge("sheltered", "A:1F", "B:1F", ConnectionKind::passage, Availability::open, true, 120.0,
+             std::nullopt, 1.0),
+    };
+    const Graph graph = build(std::move(network));
+
+    const Route fastest = expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F")));
+    CHECK(std::abs(fastest.cost - 100.0) < 1e-9);
+    expect_edges(graph, fastest, {"unknown-shelter"});
+
+    const Route weather = expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                                                {.mode = TravelMode::weather_protected}));
+    CHECK(std::abs(weather.cost - 120.0) < 1e-9);
+    expect_edges(graph, weather, {"sheltered"});
+}
+
+TEST(weather_mode_rejects_unsheltered_and_partial_shelter) {
+    const Graph unsheltered = build(simple_network(edge(
+        "outdoor", "A:1F", "B:1F", ConnectionKind::outdoor_path, Availability::open, true, 100.0, std::nullopt, 0.0)));
+    CHECK(expect_route(dijkstra(unsheltered, node_of(unsheltered, "A:1F"), node_of(unsheltered, "B:1F")))
+              .cost == 100.0);
+    const auto no_shelter = dijkstra(unsheltered, node_of(unsheltered, "A:1F"), node_of(unsheltered, "B:1F"),
+                                     {.mode = TravelMode::weather_protected});
+    CHECK(!no_shelter.has_value());
+    CHECK(no_shelter.error().code == routing_error_code::no_path);
+
+    const Graph partial = build(simple_network(edge(
+        "canopy", "A:1F", "B:1F", ConnectionKind::corridor, Availability::open, true, 100.0, std::nullopt, 0.5)));
+    CHECK(expect_route(dijkstra(partial, node_of(partial, "A:1F"), node_of(partial, "B:1F"))).cost == 100.0);
+    const auto partial_shelter = dijkstra(partial, node_of(partial, "A:1F"), node_of(partial, "B:1F"),
+                                          {.mode = TravelMode::weather_protected});
+    CHECK(!partial_shelter.has_value());
+    CHECK(partial_shelter.error().code == routing_error_code::no_path);
+}
+
+TEST(combined_step_free_and_weather_constraints) {
+    Network network;
+    network.locations = {place("A:1F", "A", "1F"), place("B:1F", "B", "1F")};
+    network.connections = {
+        edge("stairs-sheltered", "A:1F", "B:1F", ConnectionKind::stairs, Availability::open, false, 10.0,
+             std::nullopt, 1.0),
+        edge("ramp-unsheltered", "A:1F", "B:1F", ConnectionKind::ramp, Availability::open, true, 10.0,
+             std::nullopt, 0.0),
+        edge("both", "A:1F", "B:1F", ConnectionKind::passage, Availability::open, true, 20.0, std::nullopt, 1.0),
+    };
+    const Graph graph = build(std::move(network));
+
+    const Route weather = expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                                                {.mode = TravelMode::weather_protected}));
+    CHECK(std::abs(weather.cost - 10.0) < 1e-9);
+    expect_edges(graph, weather, {"stairs-sheltered"});
+
+    const Route step_free = expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                                                 {.mode = TravelMode::step_free}));
+    CHECK(std::abs(step_free.cost - 10.0) < 1e-9);
+    expect_edges(graph, step_free, {"ramp-unsheltered"});
+
+    // Both hard constraints must hold; only "both" qualifies, even though it is
+    // slower than either single-constraint option.
+    const Route combined = expect_route(
+        dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                 {.mode = TravelMode::step_free | TravelMode::weather_protected}));
+    CHECK(std::abs(combined.cost - 20.0) < 1e-9);
+    expect_edges(graph, combined, {"both"});
+}
+
+TEST(combined_modes_return_no_path_when_no_edge_satisfies_all_constraints) {
+    Network network;
+    network.locations = {place("A:1F", "A", "1F"), place("B:1F", "B", "1F")};
+    network.connections = {
+        edge("stairs-sheltered", "A:1F", "B:1F", ConnectionKind::stairs, Availability::open, false, 10.0,
+             std::nullopt, 1.0),
+        edge("ramp-unsheltered", "A:1F", "B:1F", ConnectionKind::ramp, Availability::open, true, 10.0,
+             std::nullopt, 0.0),
+    };
+    const Graph graph = build(std::move(network));
+
+    const auto combined = dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                                   {.mode = TravelMode::step_free | TravelMode::weather_protected});
+    CHECK(!combined.has_value());
+    CHECK(combined.error().code == routing_error_code::no_path);
+}
+
+TEST(combined_modes_reject_unknown_step_free_even_when_sheltered) {
+    const Graph graph = build(simple_network(edge("bridge", "A:1F", "B:1F", ConnectionKind::passage,
+                                                  Availability::open, std::nullopt, 10.0, std::nullopt, 1.0)));
+
+    const Route weather = expect_route(dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                                                {.mode = TravelMode::weather_protected}));
+    CHECK(std::abs(weather.cost - 10.0) < 1e-9);
+    expect_edges(graph, weather, {"bridge"});
+
+    const auto combined = dijkstra(graph, node_of(graph, "A:1F"), node_of(graph, "B:1F"),
+                                   {.mode = TravelMode::step_free | TravelMode::weather_protected});
+    CHECK(!combined.has_value());
+    CHECK(combined.error().code == routing_error_code::no_path);
 }
 
 TEST(route_between_resolves_location_ids) {
