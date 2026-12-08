@@ -267,8 +267,9 @@ export function mountMap(container, callbacks) {
       }
     }
     // "Campus level" sits on the campus edge, on a stretch no building hides;
-    // failing that, just outside the platform's west corner, then its east
-    // corner, where it may overlap a building's outline but not the route.
+    // failing that, just outside the platform's west corner, where it may
+    // overlap a building's outline but not the route. Never at the east
+    // corner: that is where the street name goes.
     if (base.campus) {
       const [west, east] = base.campus.label.edge.map((point) => toScreen(view, point));
       const candidates = [];
@@ -282,11 +283,6 @@ export function mountMap(container, callbacks) {
         candidates.push({ x: west[0] - 6, y: west[1] + 4, anchor: "end", overBuildings: true });
         candidates.push({ x: west[0] - 6, y: west[1] + 17, anchor: "end", overBuildings: true });
         candidates.push({ x: west[0], y: west[1] + 17, anchor: "start", overBuildings: true });
-      }
-      if (onScreen(east)) {
-        candidates.push({ x: east[0] + 6, y: east[1] + 4, anchor: "start", overBuildings: true });
-        candidates.push({ x: east[0] + 6, y: east[1] + 17, anchor: "start", overBuildings: true });
-        candidates.push({ x: east[0], y: east[1] + 17, anchor: "end", overBuildings: true });
       }
       if (candidates.length) {
         add("campus", "ground", base.campus.label.text, 3, candidates, { avoidAreas: true, avoidBuildings: true });
