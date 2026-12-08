@@ -15,6 +15,8 @@ const BUILDING_ALIASES = {
   Mudd: ["Seeley W. Mudd", "Mudd Building", "Engineering"],
   Pupin: ["Pupin Hall", "Pupin Physics Laboratories", "Physics"],
 };
+// Common misspellings matched as if they were aliases.
+BUILDING_ALIASES.CEPSR.push("Shapiro");
 
 const aliasesOf = (building) => (BUILDING_ALIASES[building] ?? []).join(" ");
 
@@ -25,10 +27,30 @@ const normalize = (text) =>
     .replace(/[̀-ͯ]/g, "")
     .replace(/[–—]/g, "-");
 
+// Room numbers in a label or on a sign: "Room 1018", "Davis Auditorium (412)".
+const ROOM_NUMBER = /^\d{3,4}[a-z]?$/;
+const roomNumbersIn = (text) => normalize(text).split(/[^a-z0-9]+/).filter((word) => ROOM_NUMBER.test(word));
+
+// "4F" -> 4; mezzanines ("10M") and unknown floors -> null.
+const floorNumber = (floorLabel) => {
+  const match = /^(\d+)F$/i.exec(floorLabel ?? "");
+  return match ? Number(match[1]) : null;
+};
+
+// CEPSR signs show the last two digits only: "Room label 05 on sign" on 4F
+// is room 405.
+function signNumber(location) {
+  const match = /^Room label (\d+)([a-z]?) on sign$/i.exec(location.label ?? "");
+  const floor = floorNumber(location.floor_label);
+  if (!match || floor === null) return null;
+  return normalize(`${floor}${match[1].padStart(2, "0")}${match[2]}`);
+}
+
 /**
  * Searchable items: rooms, floors and outdoor places, plus directory entries
  * that resolve to their floor. Corridor waypoints and other building
- * endpoints are left out.
+ * endpoints are left out. Each item keeps its room numbers (`numbers`) and
+ * floor number (`floorNumber`) for room-number matching.
  */
 export function buildSearchIndex(map, locationsById) {
   const items = [];
@@ -37,6 +59,9 @@ export function buildSearchIndex(map, locationsById) {
     const label = location.label || location.id;
     const place = location.kind === "outdoor" ? "Outdoors" : floorName(location.building, location.floor_label);
     const meta = place === label ? "Floor" : place;
+    const numbers = location.kind === "room" ? roomNumbersIn(label) : [];
+    const sign = location.kind === "room" ? signNumber(location) : null;
+    if (sign) numbers.push(sign);
     items.push({
       key: `location:${location.id}`,
       target: location.id,
@@ -45,7 +70,11 @@ export function buildSearchIndex(map, locationsById) {
       kind: location.kind,
       building: location.building,
       floor: location.floor_label ?? "",
-      haystack: normalize([label, location.id, location.building, meta, aliasesOf(location.building)].join(" ")),
+      floorNumber: floorNumber(location.floor_label),
+      numbers,
+      haystack: normalize(
+        [label, location.id, location.building, meta, aliasesOf(location.building), sign ?? ""].join(" "),
+      ),
     });
   }
   for (const entry of map.directory) {
@@ -61,6 +90,9 @@ export function buildSearchIndex(map, locationsById) {
       fieldLabel: `${entry.label} (${place})`,
       kind: "directory",
       building: floor.building,
+      floor: floor.floor_label ?? "",
+      floorNumber: floorNumber(floor.floor_label),
+      numbers: entry.room_on_sign ? roomNumbersIn(entry.room_on_sign) : [],
       haystack: normalize(
         [entry.label, entry.room_on_sign ?? "", place, entry.target_building ?? "", aliasesOf(floor.building)].join(" "),
       ),
@@ -69,32 +101,170 @@ export function buildSearchIndex(map, locationsById) {
   return items;
 }
 
-// Lower is better: exact label, then labels where every query word starts a
-// word ("room 7" -> "Room 705" before "Room 207"), then the label prefix.
-function score(item, tokens) {
-  const label = normalize(item.label);
-  if (label === tokens.join(" ")) return 0;
-  const words = label.split(/[\s,()-]+/);
-  const misses = tokens.filter((token) => !words.some((word) => word.startsWith(token))).length;
-  return 1 + misses * 2 + (label.startsWith(tokens[0]) ? 0 : 1);
+// --- query parsing -------------------------------------------------------
+
+/**
+ * Query words, with floor phrases folded into one word: "10th floor",
+ * "floor 10", "level 10", "10 floor" and "10f" all become "10f".
+ */
+export function queryTokens(query) {
+  const text = normalize(query)
+    .replace(/\b(?:floor|level)\s+(\d{1,2})\b/g, "$1f")
+    .replace(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(?:floor|level)\b/g, "$1f");
+  return text.split(/[\s,]+/).filter(Boolean);
 }
 
-/** Items whose text contains every word of the query, best matches first. */
-export function searchPlaces(items, query, limit = MAX_RESULTS) {
-  const tokens = normalize(query).split(/\s+/).filter(Boolean);
-  if (tokens.length === 0) return [];
+// Optimal string alignment distance (Damerau-Levenshtein with adjacent
+// transpositions), stopping early once it exceeds `max`.
+export function editDistance(a, b, max = Infinity) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const rows = [];
+  for (let i = 0; i <= a.length; i += 1) {
+    rows.push([i]);
+    let best = i;
+    for (let j = 1; j <= b.length; j += 1) {
+      if (i === 0) {
+        rows[0][j] = j;
+        continue;
+      }
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let value = Math.min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        value = Math.min(value, rows[i - 2][j - 2] + 1);
+      }
+      rows[i][j] = value;
+      best = Math.min(best, value);
+    }
+    if (i > 0 && best > max) return max + 1;
+  }
+  return rows[a.length][b.length];
+}
+
+const allowedTypos = (word) => (word.length >= 8 ? 2 : word.length >= 4 ? 1 : 0);
+
+// Words of every haystack, for typo matching; cached per index.
+const vocabularies = new WeakMap();
+function vocabulary(items) {
+  if (!vocabularies.has(items)) {
+    const words = new Set();
+    for (const item of items) {
+      for (const word of item.haystack.split(/[^a-z]+/)) if (word.length >= 3) words.add(word);
+    }
+    vocabularies.set(items, [...words]);
+  }
+  return vocabularies.get(items);
+}
+
+/**
+ * Each query word becomes a list of alternatives that a haystack must
+ * contain one of: the word itself, or, for a letters-only word that matches
+ * nothing anywhere, the index words within its typo allowance.
+ * Returns {terms: [{word, alternatives, typo}]}.
+ */
+function expandTokens(items, tokens) {
+  return tokens.map((word) => {
+    if (!/^[a-z]+$/.test(word) || items.some((item) => item.haystack.includes(word))) {
+      return { word, alternatives: [word], typo: false };
+    }
+    const max = allowedTypos(word);
+    const near = max ? vocabulary(items).filter((candidate) => editDistance(word, candidate, max) <= max) : [];
+    return { word, alternatives: near.length ? near : [word], typo: near.length > 0 };
+  });
+}
+
+// --- ranking -------------------------------------------------------------
+
+// Lower is better: exact label, then labels where every query word starts a
+// word ("room 7" -> "Room 705" before "Room 207"), then the label prefix.
+function score(item, terms) {
+  const label = normalize(item.label);
+  const words = label.split(/[\s,()-]+/);
+  if (label === terms.map((term) => term.word).join(" ")) return 0;
+  const misses = terms.filter((term) => !term.alternatives.some((alt) => words.some((word) => word.startsWith(alt)))).length;
+  const first = terms[0].alternatives.some((alt) => label.startsWith(alt));
+  let rank = 1 + misses * 2 + (first ? 0 : 1);
+  if (terms.some((term) => ROOM_NUMBER.test(term.word) && item.numbers.includes(term.word))) rank -= 10;
+  if (terms.some((term) => term.typo)) rank += 20;
+  return rank;
+}
+
+const byBuildingName = (buildings, terms) => {
+  // Buildings named by a query word (name or alias, typos included).
+  const named = new Set();
+  for (const term of terms) {
+    if (ROOM_NUMBER.test(term.word)) continue;
+    for (const building of buildings) {
+      const names = normalize(`${building} ${aliasesOf(building)}`).split(/[^a-z0-9]+/);
+      if (term.alternatives.some((alt) => names.some((name) => name.startsWith(alt)))) named.add(building);
+    }
+  }
+  return named;
+};
+
+/**
+ * Stand-ins for a room number with no mapped room: up to three rooms on the
+ * same floor with the closest numbers, then that floor in each building
+ * (only the buildings named in the query, if any). The floor is the number
+ * without its last two digits (1017 -> 10F).
+ */
+function roomFallback(items, number, terms) {
+  const digits = number.replace(/[a-z]$/, "");
+  const floor = Number(digits.slice(0, -2));
+  const buildings = [...new Set(items.map((item) => item.building))].filter((b) => b !== "Outdoors");
+  const named = byBuildingName(buildings, terms);
+  const inScope = (item) => item.floorNumber === floor && (named.size === 0 || named.has(item.building));
+  const value = Number(digits);
+  const rooms = items
+    .filter((item) => item.kind === "room" && inScope(item))
+    .map((item) => {
+      const nums = item.numbers.map((n) => Number(n.replace(/[a-z]$/, ""))).filter(Number.isFinite);
+      return { item, gap: nums.length ? Math.min(...nums.map((n) => Math.abs(n - value))) : Infinity };
+    })
+    .filter(({ gap }) => Number.isFinite(gap))
+    .sort((a, b) => a.gap - b.gap)
+    .slice(0, 3)
+    .map(({ item }) => ({ ...item, key: `fallback:${item.key}`, meta: `Nearest to ${number}, ${item.meta}` }));
   const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
-  return items
-    .filter((item) => tokens.every((token) => item.haystack.includes(token)))
-    .map((item) => ({ item, rank: score(item, tokens) }))
+  const floors = buildings
+    .filter((building) => named.size === 0 || named.has(building))
+    .sort((a, b) => collator.compare(a, b))
+    .map((building) => items.find((item) => item.kind === "floor" && item.target === `${building}:${floor}F`))
+    .filter(Boolean)
+    .map((item) => ({ ...item, key: `fallback:${item.key}`, meta: `${number} is not mapped, try this floor` }));
+  return [...rooms, ...floors];
+}
+
+/**
+ * Items whose text contains every word of the query (letters-only words may
+ * be misspelt), best matches first. A room number with no mapped room adds
+ * nearby rooms and floors after the real matches.
+ */
+export function searchPlaces(items, query, limit = MAX_RESULTS) {
+  const tokens = queryTokens(query);
+  if (tokens.length === 0) return [];
+  const terms = expandTokens(items, tokens);
+  const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const matches = items
+    .filter((item) => terms.every((term) => term.alternatives.some((alt) => item.haystack.includes(alt))))
+    .map((item) => ({ item, rank: score(item, terms) }))
     .sort(
       (a, b) =>
         a.rank - b.rank ||
+        (a.item.kind === "directory") - (b.item.kind === "directory") ||
         collator.compare(a.item.building, b.item.building) ||
         collator.compare(a.item.label, b.item.label),
     )
-    .slice(0, limit)
     .map(({ item }) => item);
+
+  const results = matches.slice(0, limit);
+  for (const term of terms) {
+    if (!ROOM_NUMBER.test(term.word) || matches.some((item) => item.numbers.includes(term.word))) continue;
+    for (const item of roomFallback(items, term.word, terms)) {
+      if (results.length >= limit) break;
+      if (!results.some((result) => result.target === item.target)) results.push(item);
+    }
+  }
+  return results;
 }
 
 /**
@@ -136,9 +306,11 @@ export class PlaceCombobox {
 
     input.addEventListener("input", () => this.update());
     // Typing replaces the current choice instead of editing its label.
-    input.addEventListener("focus", () => {
-      input.select();
-      if (input.value.trim() === "") this.update(); // browse every place
+    input.addEventListener("focus", () => input.select());
+    // A click in an empty field lists every place; focusing alone (Tab, page
+    // load) does not, so the list never covers the page uninvited.
+    input.addEventListener("click", () => {
+      if (input.value.trim() === "" && !this.isOpen) this.update();
     });
     input.addEventListener("keydown", (event) => this.onKeyDown(event));
     input.addEventListener("blur", () => {
@@ -262,6 +434,10 @@ export class PlaceCombobox {
   move(delta) {
     if (!this.isOpen) {
       this.update(); // reopen with the current text; the first match is active
+      if (this.active < 0 && this.results.length) {
+        this.active = 0; // browsing opened from the keyboard starts on the first place
+        this.syncActive();
+      }
       return;
     }
     const count = this.results.length;
