@@ -56,7 +56,6 @@ export function mountMap(container, callbacks) {
         <g class="map-world">
           <g class="layer-ground"></g>
           <g class="layer-buildings"></g>
-          <g class="layer-street-lit"></g>
           <g class="layer-slabs"></g>
           <g class="layer-closed"></g>
           <g class="layer-route"></g>
@@ -81,7 +80,6 @@ export function mountMap(container, callbacks) {
   const layers = {
     ground: root.querySelector(".layer-ground"),
     buildings: root.querySelector(".layer-buildings"),
-    streetLit: root.querySelector(".layer-street-lit"),
     slabs: root.querySelector(".layer-slabs"),
     closed: root.querySelector(".layer-closed"),
     route: root.querySelector(".layer-route"),
@@ -101,7 +99,7 @@ export function mountMap(container, callbacks) {
   let routeView = null; // routeScene() result for the current route
   let chosen = null; // {start, end} markers for chosen places when no route is drawn
   let marks = [];
-  const groundFaces = { campus: null, street: null }; // <path>s of the ground faces
+  const groundFaces = { campus: null }; // the grey <path>s, hidden while lit
   let streetLine = null;
   let view = createView();
   let userMoved = false; // the person zoomed or panned since the last fit
@@ -119,20 +117,12 @@ export function mountMap(container, callbacks) {
   function drawBase() {
     layers.ground.replaceChildren();
     layers.buildings.replaceChildren();
-    layers.streetLit.replaceChildren();
     for (const building of base.buildings) {
       svg("path", { class: "footprint", d: pathData(building.footprint, true) }, layers.ground);
     }
     streetLine = base.street.length ? svg("path", { class: "street", d: pathData(base.street) }, layers.ground) : null;
     groundFaces.campus = base.campus
       ? svg("path", { class: "campus-ground", d: pathData(base.campus.points, true) }, layers.ground)
-      : null;
-    // The street runs behind the buildings from this angle, so their pale
-    // floors would wash a band drawn under them out completely. It is drawn
-    // above them instead, multiplied in (see .layer-street-lit), so it tints
-    // them without hiding a line; the slabs and the route stay on top.
-    groundFaces.street = base.streetBand
-      ? svg("path", { class: "street-band", d: pathData(base.streetBand.points, true) }, layers.streetLit)
       : null;
     for (const points of base.paths) svg("path", { class: "outdoor-path", d: pathData(points) }, layers.ground);
 
@@ -152,11 +142,35 @@ export function mountMap(container, callbacks) {
     layers.route.removeAttribute("mask");
     if (!routeView) return;
 
-    for (const floor of routeView.floors) {
-      const group = svg("g", { class: "slab", "data-floor": floor.id }, layers.slabs);
+    // A ground the route walks on is drawn as a route slab too. An entry
+    // floor on that ground is the same level, so its shape joins the ground's
+    // fill, which is made translucent once as a whole (.slab-merge): one
+    // surface, one colour, no darker overlap. The floor itself keeps only a
+    // faint outline and its corridors (.slab--on-ground). Floors below a
+    // ground are drawn before it, the rest after it.
+    const drawn = new Set();
+    const drawFloor = (floor) => {
+      drawn.add(floor);
+      const onGround = floor.ground && routeView.grounds.has(floor.ground);
+      const group = svg("g", { class: onGround ? "slab slab--on-ground" : "slab", "data-floor": floor.id }, layers.slabs);
       svg("path", { class: "slab-fill", d: pathData(floor.points, true) }, group);
       for (const line of floor.corridors) svg("path", { class: "slab-corridor", d: pathData(line) }, group);
+    };
+    for (const lit of [...routeView.litGrounds].sort((a, b) => a.z - b.z)) {
+      for (const floor of routeView.floors) {
+        if (!drawn.has(floor) && floor.ground !== lit.ground && floor.z < lit.z) drawFloor(floor);
+      }
+      const group = svg("g", { class: "slab slab--ground", "data-ground": lit.ground }, layers.slabs);
+      const merge = svg("g", { class: "slab-merge" }, group);
+      svg("path", { class: "slab-merge-face", d: pathData(lit.points, true) }, merge);
+      for (const floor of routeView.floors) {
+        if (floor.ground === lit.ground) {
+          svg("path", { class: "slab-merge-face", d: pathData(floor.points, true) }, merge);
+        }
+      }
+      svg("path", { class: "slab-outline", d: pathData(lit.points, true) }, group);
     }
+    for (const floor of routeView.floors) if (!drawn.has(floor)) drawFloor(floor);
 
     const casing = svg("g", { class: "route-casing" }, layers.route);
     const color = svg("g", { class: "route-color" }, layers.route);
@@ -280,7 +294,8 @@ export function mountMap(container, callbacks) {
     });
     const faceCandidates = (ground, face, text, centreline = []) => {
       if (!crossed(ground) || !face) return [];
-      const polygon = face.map((point) => toScreen(view, point));
+      const lit = routeView.litGrounds.find((item) => item.ground === ground);
+      const polygon = (lit ? lit.points : face).map((point) => toScreen(view, point));
       const half = textWidth(text, "ground") / 2;
       const samples = [];
       for (const points of routeView.groundPaths[ground]) {

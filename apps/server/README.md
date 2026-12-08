@@ -250,5 +250,7 @@ West 120th Street. The map draws the campus platform faintly at its elevation,
 fades the floors below it, and labels entry floors "4F, campus level" or
 "1F, street level"; the step list does the same in its floor headings. When a
 route walks outdoors (or starts or ends outdoors), the ground it walks on,
-judged by the same elevation threshold, turns light blue: the campus platform,
-or an approximate 14 m band along West 120th Street.
+judged by the same elevation threshold, is drawn like a route floor in the
+same blue: the campus platform, or an approximate 14 m band along West 120th
+Street, at the average height of the route's outdoor points there. Entry
+floors on that ground merge into the same surface, without a darker overlap.

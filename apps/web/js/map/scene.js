@@ -105,10 +105,10 @@ const STREET_HALF_WIDTH_M = 7;
 
 /**
  * The street as a face rather than a line: the street polyline widened by a
- * fixed amount on both sides, each point at its own elevation. Approximate;
- * it only marks where the street ground is.
+ * fixed amount on both sides, each point at its own elevation (or all at
+ * `z` when given). Approximate; it only marks where the street ground is.
  */
-function streetBand(geometry, projection) {
+function streetBand(geometry, projection, z = null) {
   const line = geometry.plane.street;
   if (!line || line.length < 2) return null;
   const half = STREET_HALF_WIDTH_M / geometry.plane.meters_per_px;
@@ -121,10 +121,20 @@ function streetBand(geometry, projection) {
     const dy = after[1] - before[1];
     const length = Math.hypot(dx, dy) || 1;
     const [nx, ny] = [-dy / length, dx / length];
-    left.push(projection.project([point.xy[0] + nx * half, point.xy[1] + ny * half], point.z));
-    right.push(projection.project([point.xy[0] - nx * half, point.xy[1] - ny * half], point.z));
+    left.push(projection.project([point.xy[0] + nx * half, point.xy[1] + ny * half], z ?? point.z));
+    right.push(projection.project([point.xy[0] - nx * half, point.xy[1] - ny * half], z ?? point.z));
   });
   return { points: [...left, ...right.reverse()], approximate: true };
+}
+
+/** A ground's face projected flat at elevation z, or null without data. */
+function groundFace(geometry, projection, ground, z) {
+  if (ground === "street") {
+    const band = streetBand(geometry, projection, z);
+    return band && band.points;
+  }
+  const campus = geometry.plane.grounds?.campus;
+  return campus && campus.polygon ? campus.polygon.map((p) => projection.project(p, z)) : null;
 }
 
 /**
@@ -179,10 +189,15 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
   // to put the ground's name near them.
   const grounds = new Set();
   const groundPaths = { campus: [], street: [] };
+  const groundHeights = { campus: [], street: [] }; // z of the route's outdoor nodes
   const outdoorGround = (node) => {
     const placed = node.building === "Outdoors" && geometry.nodes[node.id];
     return placed ? groundOf(geometry, placed.z) : null;
   };
+  for (const node of route.nodes) {
+    const ground = outdoorGround(node);
+    if (ground) groundHeights[ground].push(geometry.nodes[node.id].z);
+  }
   for (const end of [route.nodes[0], route.nodes[route.nodes.length - 1]]) {
     const ground = end && outdoorGround(end);
     if (!ground) continue;
@@ -241,11 +256,23 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
     return placed ? { at: projection.project(placed.xy, placed.z), text: node.label || node.id } : null;
   };
 
+  // Each crossed ground as a face drawn like a route slab, flat at the
+  // average height of the route's outdoor nodes on it, so it meets the entry
+  // floors at that level without a visible step.
+  const litGrounds = [];
+  for (const ground of grounds) {
+    const heights = groundHeights[ground];
+    const z = heights.reduce((sum, value) => sum + value, 0) / heights.length;
+    const face = groundFace(geometry, projection, ground, z);
+    if (face) litGrounds.push({ ground, z, points: face });
+  }
+
   return {
     legs,
     floors,
     grounds,
     groundPaths,
+    litGrounds,
     fullPath,
     start: endpoint(route.nodes[0]),
     end: endpoint(route.nodes[route.nodes.length - 1]),
