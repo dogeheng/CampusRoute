@@ -695,6 +695,33 @@ input {
   stroke-width: 1;
 }
 
+/* The street as a face; only drawn when the route walks on it. */
+.street-band {
+  fill: none;
+  stroke: none;
+}
+
+/* A ground the route walks on: lighter than a route floor's slab and with
+   no corridor lines, so the two don't read as the same thing. */
+.campus-ground.is-crossed,
+.street-band.is-crossed {
+  fill: var(--slab-light);
+  fill-opacity: 0.85;
+  stroke: var(--slab);
+  stroke-opacity: 1;
+  stroke-width: 1;
+}
+
+.street.is-crossed {
+  stroke: none;
+}
+
+/* The street band sits over the buildings (they hide the street from this
+   angle); multiplying keeps every building line visible through it. */
+.layer-street-lit {
+  mix-blend-mode: multiply;
+}
+
 .outdoor-path {
   stroke: #c3ccd5;
   stroke-width: 2;
@@ -816,6 +843,10 @@ input {
 .label--ground {
   fill: var(--ink-soft);
   letter-spacing: 0.04em;
+}
+
+.label--crossed {
+  fill: var(--ink);
 }
 
 .label--floor {

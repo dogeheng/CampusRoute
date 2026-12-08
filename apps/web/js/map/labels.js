@@ -48,7 +48,7 @@ function segmentHits(p, q, box) {
   return true;
 }
 
-function pointInPolygon(x, y, polygon) {
+export function pointInPolygon(x, y, polygon) {
   let hit = false;
   for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i, i += 1) {
     const [xi, yi] = polygon[i];

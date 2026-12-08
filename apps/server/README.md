@@ -248,4 +248,7 @@ location opens onto the campus platform when that location is at or above
 `display.campus_level_min_elevation_m` in `layout.json` (42 m), otherwise onto
 West 120th Street. The map draws the campus platform faintly at its elevation,
 fades the floors below it, and labels entry floors "4F, campus level" or
-"1F, street level"; the step list does the same in its floor headings.
+"1F, street level"; the step list does the same in its floor headings. When a
+route walks outdoors (or starts or ends outdoors), the ground it walks on,
+judged by the same elevation threshold, turns light blue: the campus platform,
+or an approximate 14 m band along West 120th Street.

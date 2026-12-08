@@ -97,7 +97,45 @@ export function baseScene(geometry, projection, map) {
     campus = { points, label: { edge: [points[3], points[2]], text: "Campus level" } };
   }
 
-  return { buildings, paths, street, streetLabel, campus };
+  return { buildings, paths, street, streetLabel, campus, streetBand: streetBand(geometry, projection) };
+}
+
+// Half the width of the street face: roadway and both sidewalks, roughly.
+const STREET_HALF_WIDTH_M = 7;
+
+/**
+ * The street as a face rather than a line: the street polyline widened by a
+ * fixed amount on both sides, each point at its own elevation. Approximate;
+ * it only marks where the street ground is.
+ */
+function streetBand(geometry, projection) {
+  const line = geometry.plane.street;
+  if (!line || line.length < 2) return null;
+  const half = STREET_HALF_WIDTH_M / geometry.plane.meters_per_px;
+  const left = [];
+  const right = [];
+  line.forEach((point, index) => {
+    const before = line[Math.max(0, index - 1)].xy;
+    const after = line[Math.min(line.length - 1, index + 1)].xy;
+    const dx = after[0] - before[0];
+    const dy = after[1] - before[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const [nx, ny] = [-dy / length, dx / length];
+    left.push(projection.project([point.xy[0] + nx * half, point.xy[1] + ny * half], point.z));
+    right.push(projection.project([point.xy[0] - nx * half, point.xy[1] - ny * half], point.z));
+  });
+  return { points: [...left, ...right.reverse()], approximate: true };
+}
+
+/**
+ * The ground ("campus" or "street") an outdoor location stands on, from its
+ * elevation; the same threshold build_web_data.py uses for entry floors.
+ */
+export function groundOf(geometry, z) {
+  const grounds = geometry.plane.grounds ?? {};
+  const threshold = geometry.display?.campus_level_min_elevation_m
+    ?? (grounds.campus && grounds.street ? (grounds.campus.elevation_m + grounds.street.elevation_m) / 2 : 42);
+  return z >= threshold ? "campus" : "street";
 }
 
 /** Floor polygons by floor id, with the building they belong to. */
@@ -135,6 +173,32 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
     });
     fullPath.push(...(fullPath.length ? points.slice(1) : points));
   });
+
+  // The grounds the route crosses: a leg with both ends outdoors, or an
+  // outdoor start or end. `groundPaths` keeps those legs' points per ground,
+  // to put the ground's name near them.
+  const grounds = new Set();
+  const groundPaths = { campus: [], street: [] };
+  const outdoorGround = (node) => {
+    const placed = node.building === "Outdoors" && geometry.nodes[node.id];
+    return placed ? groundOf(geometry, placed.z) : null;
+  };
+  for (const end of [route.nodes[0], route.nodes[route.nodes.length - 1]]) {
+    const ground = end && outdoorGround(end);
+    if (!ground) continue;
+    grounds.add(ground);
+    const placed = geometry.nodes[end.id];
+    groundPaths[ground].push([projection.project(placed.xy, placed.z)]);
+  }
+  for (const leg of legs) {
+    const from = outdoorGround(route.nodes[leg.index]);
+    const to = outdoorGround(route.nodes[leg.index + 1]);
+    if (!from || !to) continue;
+    grounds.add(from);
+    grounds.add(to);
+    groundPaths[from].push(leg.points);
+    if (to !== from) groundPaths[to].push(leg.points);
+  }
 
   // Slabs only for the floors the route walks along (a corridor, passage or
   // ramp starts or ends there), plus the start and end floors. Floors an
@@ -180,6 +244,8 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
   return {
     legs,
     floors,
+    grounds,
+    groundPaths,
     fullPath,
     start: endpoint(route.nodes[0]),
     end: endpoint(route.nodes[route.nodes.length - 1]),

@@ -6,7 +6,7 @@ import { closureGroups } from "../closures.js";
 import { GROUND_NAMES } from "../format.js";
 import { createProjection } from "./projection.js";
 import { baseScene, closureMarks, indexFloors, routeScene } from "./scene.js";
-import { convexHull, placeLabels, shorten } from "./labels.js";
+import { convexHull, placeLabels, pointInPolygon, shorten } from "./labels.js";
 import { createView, fitScreen, panBy, toScreen, zoomAt } from "./view.js";
 import { getState, setState, subscribe } from "../state.js";
 
@@ -56,6 +56,7 @@ export function mountMap(container, callbacks) {
         <g class="map-world">
           <g class="layer-ground"></g>
           <g class="layer-buildings"></g>
+          <g class="layer-street-lit"></g>
           <g class="layer-slabs"></g>
           <g class="layer-closed"></g>
           <g class="layer-route"></g>
@@ -80,6 +81,7 @@ export function mountMap(container, callbacks) {
   const layers = {
     ground: root.querySelector(".layer-ground"),
     buildings: root.querySelector(".layer-buildings"),
+    streetLit: root.querySelector(".layer-street-lit"),
     slabs: root.querySelector(".layer-slabs"),
     closed: root.querySelector(".layer-closed"),
     route: root.querySelector(".layer-route"),
@@ -99,6 +101,8 @@ export function mountMap(container, callbacks) {
   let routeView = null; // routeScene() result for the current route
   let chosen = null; // {start, end} markers for chosen places when no route is drawn
   let marks = [];
+  const groundFaces = { campus: null, street: null }; // <path>s of the ground faces
+  let streetLine = null;
   let view = createView();
   let userMoved = false; // the person zoomed or panned since the last fit
 
@@ -115,11 +119,21 @@ export function mountMap(container, callbacks) {
   function drawBase() {
     layers.ground.replaceChildren();
     layers.buildings.replaceChildren();
+    layers.streetLit.replaceChildren();
     for (const building of base.buildings) {
       svg("path", { class: "footprint", d: pathData(building.footprint, true) }, layers.ground);
     }
-    if (base.street.length) svg("path", { class: "street", d: pathData(base.street) }, layers.ground);
-    if (base.campus) svg("path", { class: "campus-ground", d: pathData(base.campus.points, true) }, layers.ground);
+    streetLine = base.street.length ? svg("path", { class: "street", d: pathData(base.street) }, layers.ground) : null;
+    groundFaces.campus = base.campus
+      ? svg("path", { class: "campus-ground", d: pathData(base.campus.points, true) }, layers.ground)
+      : null;
+    // The street runs behind the buildings from this angle, so their pale
+    // floors would wash a band drawn under them out completely. It is drawn
+    // above them instead, multiplied in (see .layer-street-lit), so it tints
+    // them without hiding a line; the slabs and the route stay on top.
+    groundFaces.street = base.streetBand
+      ? svg("path", { class: "street-band", d: pathData(base.streetBand.points, true) }, layers.streetLit)
+      : null;
     for (const points of base.paths) svg("path", { class: "outdoor-path", d: pathData(points) }, layers.ground);
 
     for (const building of base.buildings) {
@@ -251,20 +265,68 @@ export function mountMap(container, callbacks) {
       ], { avoidAreas: true });
     }
 
+    const { width, height } = svgRoot.getBoundingClientRect();
+    const onScreen = ([x, y]) => x >= 0 && y >= 0 && x <= width && y <= height;
+
+    // A ground the route crosses is named like a route floor, and its name
+    // may also sit inside the highlighted face, next to the route's outdoor
+    // legs there (placeLabels keeps it off the line itself). These positions
+    // come first.
+    const crossed = (ground) => Boolean(routeView && routeView.grounds.has(ground));
+    const groundPriority = (ground) => (crossed(ground) ? 1 : 3);
+    const groundExtra = (ground) => ({
+      avoidAreas: true,
+      className: crossed(ground) ? "label label--ground label--crossed" : undefined,
+    });
+    const faceCandidates = (ground, face, text, centreline = []) => {
+      if (!crossed(ground) || !face) return [];
+      const polygon = face.map((point) => toScreen(view, point));
+      const half = textWidth(text, "ground") / 2;
+      const samples = [];
+      for (const points of routeView.groundPaths[ground]) {
+        const screen = points.map((point) => toScreen(view, point));
+        for (let i = 0; i < screen.length; i += 1) {
+          samples.push(screen[i]);
+          if (i > 0) samples.push([(screen[i - 1][0] + screen[i][0]) / 2, (screen[i - 1][1] + screen[i][1]) / 2]);
+        }
+      }
+      const candidates = [];
+      for (const [x, y] of samples) {
+        for (const candidate of [
+          { x, y: y - 12, anchor: "middle", centre: [x, y - 16] },
+          { x, y: y + 22, anchor: "middle", centre: [x, y + 18] },
+          { x: x + 14, y: y + 4, anchor: "start", centre: [x + 14 + half, y] },
+          { x: x - 14, y: y + 4, anchor: "end", centre: [x - 14 - half, y] },
+        ]) {
+          if (!onScreen(candidate.centre) || !pointInPolygon(candidate.centre[0], candidate.centre[1], polygon)) continue;
+          candidates.push({ x: candidate.x, y: candidate.y, anchor: candidate.anchor, overBuildings: true });
+        }
+      }
+      // Then along the middle of the face (the street's own line), where
+      // the name sits inside the lit band.
+      for (let i = 1; i < centreline.length; i += 1) {
+        for (const share of [0.25, 0.5, 0.75]) {
+          const [ax, ay] = toScreen(view, centreline[i - 1]);
+          const [bx, by] = toScreen(view, centreline[i]);
+          const x = ax + (bx - ax) * share;
+          const y = ay + (by - ay) * share;
+          if (onScreen([x, y]) && pointInPolygon(x, y, polygon)) candidates.push({ x, y: y + 4, anchor: "middle", overBuildings: true });
+        }
+      }
+      return candidates;
+    };
+
     // The street name sits just under the street line at one of its two
     // ends, and only while that end is on screen; it never slides along the
     // street, where it would read as naming a campus path.
-    const { width, height } = svgRoot.getBoundingClientRect();
-    const onScreen = ([x, y]) => x >= 0 && y >= 0 && x <= width && y <= height;
     if (base.streetLabel && base.street.length >= 2) {
       const west = toScreen(view, base.street[0]);
       const east = toScreen(view, base.streetLabel.at);
-      const candidates = [];
+      const text = base.streetLabel.text;
+      const candidates = faceCandidates("street", base.streetBand && base.streetBand.points, text, base.street);
       if (onScreen(east)) candidates.push({ x: east[0], y: east[1] + 16, anchor: "end" });
       if (onScreen(west)) candidates.push({ x: west[0], y: west[1] + 16, anchor: "start" });
-      if (candidates.length) {
-        add("street", "ground", base.streetLabel.text, 3, candidates, { avoidAreas: true });
-      }
+      if (candidates.length) add("street", "ground", text, groundPriority("street"), candidates, groundExtra("street"));
     }
     // "Campus level" sits on the campus edge, on a stretch no building hides;
     // failing that, just outside the platform's west corner, where it may
@@ -272,7 +334,7 @@ export function mountMap(container, callbacks) {
     // corner: that is where the street name goes.
     if (base.campus) {
       const [west, east] = base.campus.label.edge.map((point) => toScreen(view, point));
-      const candidates = [];
+      const candidates = faceCandidates("campus", base.campus.points, base.campus.label.text);
       for (let share = 0.02; share < 1; share += 0.04) {
         const at = [west[0] + (east[0] - west[0]) * share, west[1] + (east[1] - west[1]) * share];
         if (!onScreen(at)) continue;
@@ -285,7 +347,8 @@ export function mountMap(container, callbacks) {
         candidates.push({ x: west[0], y: west[1] + 17, anchor: "start", overBuildings: true });
       }
       if (candidates.length) {
-        add("campus", "ground", base.campus.label.text, 3, candidates, { avoidAreas: true, avoidBuildings: true });
+        add("campus", "ground", base.campus.label.text, groundPriority("campus"), candidates,
+          { ...groundExtra("campus"), avoidBuildings: true });
       }
     }
     return requests;
@@ -332,7 +395,7 @@ export function mountMap(container, callbacks) {
       const at = placed.get(request.id);
       if (!at) continue;
       const node = svg("text", {
-        x: fmt(at.x), y: fmt(at.y), "text-anchor": at.anchor, class: LABEL_STYLES[request.kind].className,
+        x: fmt(at.x), y: fmt(at.y), "text-anchor": at.anchor, class: request.className ?? LABEL_STYLES[request.kind].className,
       }, overlay);
       if (request.text !== request.full) svg("title", {}, node).textContent = request.full;
       node.append(request.text);
@@ -427,6 +490,11 @@ export function mountMap(container, callbacks) {
       };
       chosen = { start: endpoint(state.from), end: endpoint(state.to) };
     }
+    // Light up the grounds the route crosses; the rest stay grey.
+    for (const [ground, face] of Object.entries(groundFaces)) {
+      face?.classList.toggle("is-crossed", Boolean(routeView && routeView.grounds.has(ground)));
+    }
+    streetLine?.classList.toggle("is-crossed", Boolean(routeView && routeView.grounds.has("street")));
     drawRoute(animate);
     fit();
   }
