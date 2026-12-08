@@ -173,8 +173,8 @@ this program. It works offline: the Overpass font is bundled under
 
 The page state lives in the URL hash, for example
 `#from=Mudd%3A4F&to=Pupin%3A6F%3Aroom_601&step_free=1&covered=1&cuid=1&closed=a,b`,
-so a reload or a shared link restores the route; `cuid=1` is the "Need CUID
-access" switch. With no hash the page starts empty: no route is requested, the
+so a reload or a shared link restores the route; `cuid=1` is the "I have a
+Columbia ID" switch. With no hash the page starts empty: no route is requested, the
 map shows the whole campus, and the panel offers "Show an example route" (Mudd
 4F to Room 601). With only one end chosen, the panel asks for the other and the
 map marks the chosen place.

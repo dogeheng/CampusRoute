@@ -103,23 +103,31 @@ input {
 
 /* Layout ---------------------------------------------------------------- */
 
+/* The DOM runs controls, map, result so a narrow screen stacks them in that
+   order; on a wide screen the controls and the result share the left column. */
 .app {
   display: grid;
   grid-template-columns: var(--panel-width) 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "panel map"
+    "result map";
   height: 100vh;
   height: 100dvh;
 }
 
-.panel {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow-y: auto;
+.panel,
+.result {
   background: var(--panel);
   border-right: 1px solid var(--rule);
 }
 
-.panel > * {
+.panel {
+  grid-area: panel;
+}
+
+.panel > *,
+.result {
   padding-inline: var(--space-5);
 }
 
@@ -141,6 +149,7 @@ input {
 }
 
 .map {
+  grid-area: map;
   position: relative;
   min-width: 0;
   min-height: 0;
@@ -150,14 +159,21 @@ input {
 @media (max-width: 799px) {
   .app {
     grid-template-columns: 1fr;
-    grid-template-rows: auto minmax(60vh, 1fr);
+    grid-template-rows: auto min(52vh, 420px) auto;
+    grid-template-areas:
+      "panel"
+      "map"
+      "result";
     height: auto;
     min-height: 100vh;
   }
 
-  .panel {
-    overflow: visible;
+  .panel,
+  .result {
     border-right: 0;
+  }
+
+  .panel {
     border-bottom: 1px solid var(--rule);
   }
 }
@@ -197,6 +213,7 @@ input {
   background: var(--panel);
   border: 1px solid var(--ink-soft);
   border-radius: var(--radius);
+  text-overflow: ellipsis;
 }
 
 .combobox-input::placeholder {
@@ -285,12 +302,12 @@ input {
 
 /* Option switches -------------------------------------------------------- */
 
+/* One switch per row, left-aligned; each row is a 44px target. */
 .options {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-5);
+  display: grid;
+  justify-items: start;
   margin: 0;
-  padding-block: var(--space-3) var(--space-4);
+  padding-block: var(--space-1) var(--space-2);
   border: 0;
   border-top: 1px solid var(--rule);
 }
@@ -299,8 +316,8 @@ input {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 32px;
+  gap: var(--space-3);
+  min-height: 44px;
   cursor: pointer;
 }
 
@@ -351,10 +368,18 @@ input {
 /* Result ---------------------------------------------------------------- */
 
 .result {
-  flex: 1;
+  grid-area: result;
+  min-height: 0;
+  overflow-y: auto;
   outline-offset: -3px;
   padding-block: var(--space-4) var(--space-5);
   border-top: 1px solid var(--rule);
+}
+
+@media (max-width: 799px) {
+  .result {
+    overflow: visible;
+  }
 }
 
 .status:empty {
@@ -401,6 +426,7 @@ input {
 }
 
 .link-button {
+  position: relative;
   padding: 0;
   background: none;
   border: 0;
@@ -409,6 +435,17 @@ input {
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
+}
+
+/* A 44px tall target around the text without changing the line height. */
+.link-button::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  right: -6px;
+  height: 44px;
+  transform: translateY(-50%);
 }
 
 .summary {
@@ -474,12 +511,11 @@ input {
   justify-content: space-between;
   align-items: baseline;
   gap: var(--space-3);
-  padding: var(--space-1) 0 var(--space-1) var(--space-3);
-  border-left: 3px solid var(--alert);
+  padding: var(--space-3) 0;
 }
 
 .closed-item + .closed-item {
-  margin-top: var(--space-1);
+  border-top: 1px solid var(--rule);
 }
 
 /* Steps ----------------------------------------------------------------- */
@@ -581,7 +617,16 @@ input {
   background: var(--slab-light);
 }
 
+/* Quiet until its step is in play; red is kept for things that are closed. */
 .step-close {
+  color: var(--ink-soft);
+  text-decoration-thickness: 1px;
+}
+
+.step:hover .step-close,
+.step:focus-within .step-close,
+.step-close:hover,
+.step-close:focus-visible {
   color: var(--alert);
 }
 

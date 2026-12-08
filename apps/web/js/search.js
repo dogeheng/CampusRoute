@@ -291,7 +291,7 @@ export function browseGroups(items) {
 /**
  * Wires an <input role="combobox"> to its <ul role="listbox">.
  * onSelect(item) is called with the chosen search item; the owner then calls
- * setCommitted(text) to show the current selection in the field.
+ * setCommitted(text, title) to show the current selection in the field.
  */
 export class PlaceCombobox {
   constructor({ input, listbox, getItems, onSelect }) {
@@ -325,8 +325,9 @@ export class PlaceCombobox {
     });
   }
 
-  setCommitted(text) {
+  setCommitted(text, title = text) {
     this.committed = text;
+    this.input.title = title;
     if (document.activeElement !== this.input) {
       this.input.value = text;
     }

@@ -65,7 +65,7 @@ after the dataset or `apps/web/data/layout.json` changes. Edits to files under
 `apps/web/` only need a page reload. The API and front end are described in
 [apps/server/README.md](apps/server/README.md).
 
-Enable **Need CUID access** to include street entrances you can use with
+Enable **I have a Columbia ID** to include street entrances you can use with
 your Columbia ID. The switch is off by default. Closed entrances and
 separate access restrictions still apply.
 

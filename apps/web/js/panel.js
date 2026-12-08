@@ -35,14 +35,6 @@ function describeConstraints(state) {
   return text;
 }
 
-function remedy(state) {
-  const hints = [];
-  if (state.stepFree || state.covered) hints.push("turn off an option");
-  if (state.closed.length) hints.push("reopen a closure");
-  const text = `${hints.join(" or ")} to find a route.`;
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
 function placeLabel(state, id) {
   const location = state.map && state.map.locationsById.get(id);
   return (location && location.label) || id;
@@ -93,9 +85,8 @@ function statusContent(state) {
       return {
         tone: "error",
         title: "No route with these settings",
-        text: constraints
-          ? `Nothing connects ${between}${constraints}. ${remedy(state)}`
-          : `No route is available between ${between} with the current access settings.`,
+        // One sentence; the buttons below say what to change.
+        text: `Nothing connects ${between}${constraints || " with the current access settings"}.`,
         actions,
       };
     }

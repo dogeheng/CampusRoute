@@ -196,6 +196,16 @@ function fieldText(state, which) {
   return (location && location.label) || id;
 }
 
+// A long directory choice such as "Industrial Engineering & Operations
+// Research (Mudd 3F)" drops the floor in brackets, which the search result
+// showed as its meta; the field's title keeps the full name. Anything else
+// still too long is cut with an ellipsis by the CSS.
+function commit(combobox, state, which) {
+  const full = fieldText(state, which);
+  const bracketed = /^(.+) \(([^()]+)\)$/.exec(full);
+  combobox.setCommitted(full.length > 28 && bracketed ? bracketed[1] : full, full);
+}
+
 function mountControls() {
   const comboboxes = {};
   for (const which of ["from", "to"]) {
@@ -205,7 +215,7 @@ function mountControls() {
       getItems: () => searchItems,
       onSelect: (item) => {
         setState({ [which]: item.target, [`${which}Label`]: item.fieldLabel || item.label });
-        comboboxes[which].setCommitted(fieldText(getState(), which));
+        commit(comboboxes[which], getState(), which);
       },
     });
   }
@@ -224,8 +234,8 @@ function mountControls() {
   cuid.addEventListener("change", () => setState({ cuidStreetAccess: cuid.checked }));
 
   const sync = (state) => {
-    comboboxes.from.setCommitted(fieldText(state, "from"));
-    comboboxes.to.setCommitted(fieldText(state, "to"));
+    commit(comboboxes.from, state, "from");
+    commit(comboboxes.to, state, "to");
     stepFree.checked = state.stepFree;
     covered.checked = state.covered;
     cuid.checked = state.cuidStreetAccess;
@@ -240,7 +250,7 @@ function mountControls() {
 
 mountControls();
 mountPanel(
-  { root: $(".panel"), status: $("#status"), summary: $("#summary"), closed: $("#closed"), steps: $("#steps") },
+  { root: $(".result"), status: $("#status"), summary: $("#summary"), closed: $("#closed"), steps: $("#steps") },
   actions,
 );
 mountMap($("#map"), {
