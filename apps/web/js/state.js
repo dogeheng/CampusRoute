@@ -72,7 +72,7 @@ export function modeParam(current = state) {
 
 // --- URL hash -------------------------------------------------------------
 
-/** Reads from/to/options/closed from a location hash. */
+/** Reads from/to/options/closed from a location hash (cuid=1 is CUID street access). */
 export function readHash(hash) {
   const params = new URLSearchParams(hash.replace(/^#/, ""));
   const list = (params.get("closed") || "").split(",").filter(Boolean);
@@ -81,6 +81,7 @@ export function readHash(hash) {
     to: params.get("to") || null,
     stepFree: params.get("step_free") === "1",
     covered: params.get("covered") === "1",
+    cuidStreetAccess: params.get("cuid") === "1",
     closed: [...new Set(list)],
   };
 }
@@ -91,6 +92,7 @@ export function writeHash(current = state) {
   if (current.to) params.set("to", current.to);
   if (current.stepFree) params.set("step_free", "1");
   if (current.covered) params.set("covered", "1");
+  if (current.cuidStreetAccess) params.set("cuid", "1");
   if (current.closed.length) params.set("closed", current.closed.join(","));
   const text = params.toString();
   return text ? `#${text}` : "";

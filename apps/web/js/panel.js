@@ -64,9 +64,16 @@ function statusContent(state) {
   const { route } = state;
   switch (route.status) {
     case "idle":
+      if (state.from && !state.to) {
+        return { title: "Choose a destination", text: "Search for a room number, floor, building or office." };
+      }
+      if (state.to && !state.from) {
+        return { title: "Choose a start", text: "Search for a room number, floor, building or office." };
+      }
       return {
-        title: "Where are you going?",
-        text: "Choose a start and a destination to see the walking route, floor by floor.",
+        title: "Choose a start and a destination",
+        text: "Search for a room number, floor, building or office to see the walking route, floor by floor.",
+        actions: [button("Show an example route", "show-example", "link-button")],
       };
     case "loading":
       return { title: "Finding a route" };
@@ -81,6 +88,7 @@ function statusContent(state) {
       if (state.stepFree) actions.push(button("Allow stairs", "allow-stairs"));
       if (state.covered) actions.push(button("Allow outdoor sections", "allow-outdoors"));
       if (state.closed.length) actions.push(button("Reopen all", "reopen-all"));
+      if (!state.cuidStreetAccess) actions.push(button("Use Columbia ID entrances", "use-cuid"));
       const between = `${placeLabel(state, state.from)} and ${placeLabel(state, state.to)}`;
       return {
         tone: "error",

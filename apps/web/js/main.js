@@ -9,7 +9,8 @@ import { getState, modeParam, readHash, setState, subscribe, writeHash } from ".
 import { closureParams, closureTokens, indexElevators, isKnownToken } from "./closures.js";
 import { buildSteps } from "./steps.js";
 
-const DEFAULT_ROUTE = { from: "Mudd:4F", to: "Pupin:6F:room_601" };
+// Filled in only when the person asks for an example; the page starts empty.
+const EXAMPLE_ROUTE = { from: "Mudd:4F", to: "Pupin:6F:room_601" };
 const ROUTE_KEYS = ["from", "to", "stepFree", "covered", "cuidStreetAccess", "closed"];
 
 const $ = (selector) => document.querySelector(selector);
@@ -34,7 +35,7 @@ async function loadMap() {
     const map = indexMap(await fetchMap());
     searchItems = buildSearchIndex(map, map.locationsById);
     setState({ map, mapStatus: "ready" });
-    applyHash(true);
+    applyHash();
   } catch (error) {
     console.warn("campusroute: map request failed", error);
     setState({ mapStatus: "error" });
@@ -43,13 +44,10 @@ async function loadMap() {
 
 // --- URL hash ------------------------------------------------------------
 
-function applyHash(initial) {
+function applyHash() {
   const { map } = getState();
   if (!map) return;
-  let parsed = readHash(window.location.hash);
-  if (initial && !window.location.hash.replace(/^#/, "")) {
-    parsed = { ...parsed, ...DEFAULT_ROUTE };
-  }
+  const parsed = readHash(window.location.hash);
   // Ids that are not in the map would make every request fail; drop them.
   const closed = parsed.closed.filter((token) => isKnownToken(token, map));
   const current = getState();
@@ -60,6 +58,7 @@ function applyHash(initial) {
     toLabel: parsed.to === current.to ? current.toLabel : null,
     stepFree: parsed.stepFree,
     covered: parsed.covered,
+    cuidStreetAccess: parsed.cuidStreetAccess,
     closed: sameList(closed, current.closed) ? current.closed : closed,
   });
 }
@@ -140,6 +139,14 @@ const actions = {
   },
   "reopen-all": () => {
     setState({ closed: [] });
+    $(".result").focus();
+  },
+  "use-cuid": () => {
+    setState({ cuidStreetAccess: true });
+    $("#opt-cuid").focus();
+  },
+  "show-example": () => {
+    setState({ ...EXAMPLE_ROUTE, fromLabel: null, toLabel: null });
     $(".result").focus();
   },
   "reset-options": () => {
@@ -253,6 +260,6 @@ subscribe((state, previous, changed) => {
   requestRoute();
 });
 
-window.addEventListener("hashchange", () => applyHash(false));
+window.addEventListener("hashchange", () => applyHash());
 
 loadMap();

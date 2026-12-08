@@ -84,6 +84,7 @@ export function mountMap(container, callbacks) {
   let floorsById = null;
   let base = null;
   let routeView = null; // routeScene() result for the current route
+  let chosen = null; // {start, end} markers for chosen places when no route is drawn
   let marks = [];
   let view = createView();
   let userMoved = false; // the person zoomed or panned since the last fit
@@ -195,8 +196,10 @@ export function mountMap(container, callbacks) {
       svg("path", { d: "M-4 -4L4 4M4 -4L-4 4" }, group);
     }
 
-    if (routeView) {
-      for (const [end, className] of [[routeView.start, "endpoint endpoint--start"], [routeView.end, "endpoint endpoint--end"]]) {
+    // Without a drawn route, still mark whichever ends have been chosen.
+    const ends = routeView || chosen;
+    if (ends) {
+      for (const [end, className] of [[ends.start, "endpoint endpoint--start"], [ends.end, "endpoint endpoint--end"]]) {
         if (!end) continue;
         const [x, y] = toScreen(view, end.at);
         svg("circle", { cx: fmt(x), cy: fmt(y), r: 7, class: className }, overlay);
@@ -242,6 +245,16 @@ export function mountMap(container, callbacks) {
     desc.textContent = routeView && route.data
       ? `Route from ${routeView.start?.text ?? route.data.from} to ${routeView.end?.text ?? route.data.to}, drawn on the buildings and floors it uses. The step list has the same information.`
       : "The four buildings and the outdoor paths between them. Choose a start and a destination to see a route.";
+    chosen = null;
+    if (!routeView && state.map && (state.from || state.to)) {
+      const endpoint = (id) => {
+        const placed = id && geometry.nodes[id];
+        if (!placed) return null;
+        const location = state.map.locationsById.get(id);
+        return { at: projection.project(placed.xy, placed.z), text: (location && location.label) || id };
+      };
+      chosen = { start: endpoint(state.from), end: endpoint(state.to) };
+    }
     drawRoute(animate);
     fit();
   }
