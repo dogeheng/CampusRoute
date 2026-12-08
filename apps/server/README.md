@@ -159,7 +159,7 @@ this program. It works offline: the Overpass font is bundled under
 | `js/main.js` | Startup, URL hash sync, route requests (stale responses are dropped), actions. |
 | `js/state.js` | The central store (`getState`, `setState`, `subscribe`) and hash encoding. |
 | `js/api.js` | `/api/map` and `/api/route` client with normalized errors. |
-| `js/search.js` | Place search index (with building aliases such as Schapiro or NWC) and the ARIA combobox; an empty field lists every place by building. |
+| `js/search.js` | Place search (aliases, room numbers, floor phrases, typo tolerance; see below) and the ARIA combobox. |
 | `js/steps.js` | Pure functions that merge legs into readable steps. |
 | `js/panel.js` | Rendering of status messages, summary, closed list, and steps. |
 | `js/closures.js` | Closure tokens: whole elevators and single connections, their labels, and expansion to connection ids. |
@@ -172,9 +172,33 @@ this program. It works offline: the Overpass font is bundled under
 | `data/geometry.json` | Generated, not committed (see below). |
 
 The page state lives in the URL hash, for example
-`#from=Mudd%3A4F&to=Pupin%3A6F%3Aroom_601&step_free=1&covered=1&closed=a,b`,
-so a reload or a shared link restores the route. With no hash the page opens
-on that Mudd 4F to Room 601 example.
+`#from=Mudd%3A4F&to=Pupin%3A6F%3Aroom_601&step_free=1&covered=1&cuid=1&closed=a,b`,
+so a reload or a shared link restores the route; `cuid=1` is the "Need CUID
+access" switch. With no hash the page starts empty: no route is requested, the
+map shows the whole campus, and the panel offers "Show an example route" (Mudd
+4F to Room 601). With only one end chosen, the panel asks for the other and the
+map marks the chosen place.
+
+Place search (`js/search.js`, pure functions apart from the combobox):
+
+- Every query word must occur in an item's text (label, id, floor, building
+  names and aliases such as Schapiro, NWC or Pupin Hall). This comes first.
+- A word of 3–4 digits with an optional letter is a room number. Rooms and
+  directory signs with that number rank first. CEPSR signs show only the last
+  two digits, so "Room label 05 on sign" on 4F also answers to 405.
+- A room number with no mapped room (1017) adds stand-ins after the real
+  matches: up to three rooms on that floor with the nearest numbers, then the
+  floor itself in each building (the number without its last two digits, so
+  10F), limited to a building named in the query. Their second line says the
+  room is not mapped.
+- "10f", "10th floor", "floor 10", "level 10" and "10 floor" all mean 10F;
+  NW's 10M mezzanine is found with "10m".
+- A letters-only word that occurs nowhere is matched against the index words
+  with a Damerau-Levenshtein allowance of 1 (4–7 letters) or 2 (8 or more);
+  shorter words and digits are never corrected. Corrected matches rank last.
+- Floors and rooms rank before directory entries; at most 8 results.
+- An empty field lists every place by building when clicked or on ↓; focusing
+  it alone does not open the list.
 
 `closed` holds closure tokens. A plain token is one connection id; "Mark
 closed" on a stair, passage or ramp step adds the step's connections and the

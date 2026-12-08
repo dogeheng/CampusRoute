@@ -58,6 +58,7 @@ python3 scripts/build_web_data.py      # map geometry: apps/web/data/geometry.js
 ./build/campusroute_server --db data/processed/morningside-v1/campusroute.sqlite
 ```
 
+On Windows, use `python` (or `py -3`) if `python3` is not on `PATH`.
 Then open http://127.0.0.1:8080/. For a Visual Studio build, run
 `.\build\Debug\campusroute_server.exe` instead. Rerun `build_web_data.py`
 after the dataset or `apps/web/data/layout.json` changes. Edits to files under

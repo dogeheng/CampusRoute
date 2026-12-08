@@ -122,6 +122,10 @@ target_include_directories(campusroute_httplib SYSTEM INTERFACE
 target_link_libraries(campusroute_httplib INTERFACE Threads::Threads)
 if(WIN32)
     target_link_libraries(campusroute_httplib INTERFACE ws2_32)
+    # Keep <windows.h> from defining min/max macros and pulling in rarely
+    # used headers; cpp-httplib needs Windows 10 APIs.
+    target_compile_definitions(campusroute_httplib INTERFACE
+        NOMINMAX WIN32_LEAN_AND_MEAN _WIN32_WINNT=0x0A00)
 endif()
 
 add_library(campusroute_server_api STATIC
