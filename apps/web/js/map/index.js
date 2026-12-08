@@ -266,7 +266,9 @@ export function mountMap(container, callbacks) {
         add("street", "ground", base.streetLabel.text, 3, candidates, { avoidAreas: true });
       }
     }
-    // "Campus level" sits on the campus edge, on a stretch no building hides.
+    // "Campus level" sits on the campus edge, on a stretch no building hides;
+    // failing that, just outside the platform's west corner, then its east
+    // corner, where it may overlap a building's outline but not the route.
     if (base.campus) {
       const [west, east] = base.campus.label.edge.map((point) => toScreen(view, point));
       const candidates = [];
@@ -275,6 +277,16 @@ export function mountMap(container, callbacks) {
         if (!onScreen(at)) continue;
         const anchor = share < 0.1 ? "start" : share > 0.9 ? "end" : "middle";
         candidates.push({ x: at[0], y: at[1] - 5, anchor });
+      }
+      if (onScreen(west)) {
+        candidates.push({ x: west[0] - 6, y: west[1] + 4, anchor: "end", overBuildings: true });
+        candidates.push({ x: west[0] - 6, y: west[1] + 17, anchor: "end", overBuildings: true });
+        candidates.push({ x: west[0], y: west[1] + 17, anchor: "start", overBuildings: true });
+      }
+      if (onScreen(east)) {
+        candidates.push({ x: east[0] + 6, y: east[1] + 4, anchor: "start", overBuildings: true });
+        candidates.push({ x: east[0] + 6, y: east[1] + 17, anchor: "start", overBuildings: true });
+        candidates.push({ x: east[0], y: east[1] + 17, anchor: "end", overBuildings: true });
       }
       if (candidates.length) {
         add("campus", "ground", base.campus.label.text, 3, candidates, { avoidAreas: true, avoidBuildings: true });
@@ -378,6 +390,8 @@ export function mountMap(container, callbacks) {
         const half = textWidth(building.label.text, "building") / 2 + 4;
         point(building.label.at, half, half, 32, 0);
       }
+      // Room for "Campus level" outside the platform's west corner.
+      if (base.campus) point(base.campus.label.edge[0], textWidth(base.campus.label.text, "ground") + 12, 0, 14, 20);
       for (const [end] of ends()) endLabel(end);
       const x = Math.round(width * 0.07);
       const y = Math.round(height * 0.07);

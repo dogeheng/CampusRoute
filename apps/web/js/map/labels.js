@@ -68,8 +68,9 @@ function polygonHits(polygon, box) {
 
 /**
  * @param {Array} requests  {id, priority, width, size, required?, avoidAreas?,
- *   avoidBuildings?, candidates: [{x, y, anchor}]}; lower priority numbers are
- *   placed first.
+ *   avoidBuildings?, candidates: [{x, y, anchor, overBuildings?}]}; lower
+ *   priority numbers are placed first. A candidate with overBuildings skips
+ *   the building check.
  * @param {object} scene  {width, height, lines: [[p, q], ...] (route segments),
  *   boxes: [{x0, y0, x1, y1}] (markers), areas: [polygon] (route slabs, avoided
  *   by requests with avoidAreas), buildings: [polygon] (building outlines,
@@ -104,7 +105,7 @@ export function placeLabels(requests, scene) {
           }
         }
       }
-      if (request.avoidBuildings) {
+      if (request.avoidBuildings && !candidate.overBuildings) {
         for (const outline of scene.buildings) {
           if (polygonHits(outline, box)) {
             conflicts += 1;
