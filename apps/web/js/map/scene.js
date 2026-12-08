@@ -63,6 +63,8 @@ export function baseScene(geometry, projection, map) {
         })),
         pillars: building.footprint.map((p) => [projection.project(p, bottom), projection.project(p, top)]),
         label: { at: projection.project(building.label_xy ?? center, top), text: building.name },
+        // The top floor's outline; a name that a route slab covers moves above it.
+        roof: (floors.length ? floors[floors.length - 1].polygon : building.footprint).map((p) => projection.project(p, top)),
       };
     })
     .sort((a, b) => a.depth - b.depth);
@@ -86,15 +88,13 @@ export function baseScene(geometry, projection, map) {
     ? { at: street[street.length - 1], text: geometry.plane.street_label } // buildings hide the rest of the street
     : null;
 
-  // The campus platform, drawn faintly at its elevation. The polygon runs
-  // west-street, east-street, east-campus, west-campus; the label sits on the
-  // campus edge near its west end.
+  // The campus platform, drawn at its elevation. The polygon runs
+  // west-street, east-street, east-campus, west-campus; the label goes
+  // somewhere along the campus edge (west to east), wherever it fits.
   let campus = null;
   if (grounds.campus && grounds.campus.polygon && grounds.campus.polygon.length === 4) {
     const points = grounds.campus.polygon.map((p) => projection.project(p, grounds.campus.elevation_m));
-    const [west, east] = [points[3], points[2]];
-    const at = [west[0] + (east[0] - west[0]) * 0.12, west[1] + (east[1] - west[1]) * 0.12];
-    campus = { points, label: { at, text: "Campus level" } };
+    campus = { points, label: { edge: [points[3], points[2]], text: "Campus level" } };
   }
 
   const all = [];
@@ -142,16 +142,27 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
     fullPath.push(...(fullPath.length ? points.slice(1) : points));
   });
 
+  // Slabs only for the floors the route walks along (a corridor, passage or
+  // ramp starts or ends there), plus the start and end floors. Floors an
+  // elevator or stairs only passes through stay as outlines.
   const floorIds = new Set();
-  for (const node of route.nodes) {
-    const placed = geometry.nodes[node.id];
+  const addFloor = (id) => {
+    const placed = id && geometry.nodes[id];
     if (placed && placed.floor && floorsById.has(placed.floor)) floorIds.add(placed.floor);
+  };
+  if (route.nodes.length) addFloor(route.nodes[0].id);
+  for (const leg of route.legs) {
+    if (leg.kind === "elevator" || leg.kind === "stairs") continue;
+    addFloor(leg.from);
+    addFloor(leg.to);
   }
+  if (route.nodes.length) addFloor(route.nodes[route.nodes.length - 1].id);
   const floors = [...floorIds]
     .map((id) => floorsById.get(id))
     .map(({ building, floor }) => {
       const points = floor.polygon.map((p) => projection.project(p, floor.elevation_m));
       const leftmost = points.reduce((best, p) => (p[0] < best[0] ? p : best), points[0]);
+      const rightmost = points.reduce((best, p) => (p[0] > best[0] ? p : best), points[0]);
       return {
         id: floor.id,
         building: building.id,
@@ -162,6 +173,7 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
         points,
         corridors: floor.corridors.map((line) => line.map((p) => projection.project(p, floor.elevation_m))),
         labelAt: leftmost,
+        labelAtRight: rightmost,
       };
     })
     .sort((a, b) => a.buildingDepth - b.buildingDepth || a.z - b.z);

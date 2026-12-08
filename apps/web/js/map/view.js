@@ -9,19 +9,49 @@ export function createView() {
 
 const clampScale = (k) => Math.min(MAX_SCALE, Math.max(MIN_SCALE, k));
 
-/** View that fits world bounds into a width x height box with padding. */
-export function fitView(box, width, height, padding = 48, maxScale = 12) {
-  if (!box || width <= 0 || height <= 0) return createView();
-  const spanX = Math.max(box.maxX - box.minX, 1);
-  const spanY = Math.max(box.maxY - box.minY, 1);
-  const usableX = Math.max(width - padding * 2, 40);
-  const usableY = Math.max(height - padding * 2, 40);
-  const k = clampScale(Math.min(usableX / spanX, usableY / spanY, maxScale));
-  return {
-    k,
-    tx: width / 2 - k * (box.minX + spanX / 2),
-    ty: height / 2 - k * (box.minY + spanY / 2),
+/**
+ * View that fits world points that carry fixed screen-size extents (labels,
+ * markers) into a width x height box. Each item is {x, y, l, r, t, b}: a world
+ * point and how many pixels it reaches left, right, up and down. `padding` is
+ * {top, right, bottom, left} in pixels. Picks the largest scale up to
+ * maxScale at which every item fits, then centres the items in the box.
+ */
+export function fitScreen(items, width, height, padding, maxScale = 12) {
+  if (!items.length || width <= 0 || height <= 0) return createView();
+  const range = (k, axis) => {
+    const [lo, hi, size, before, after] = axis === "x"
+      ? ["l", "r", width, padding.left, padding.right]
+      : ["t", "b", height, padding.top, padding.bottom];
+    let min = Infinity;
+    let max = -Infinity;
+    for (const item of items) {
+      const at = (axis === "x" ? item.x : item.y) * k;
+      min = Math.min(min, at - item[lo]);
+      max = Math.max(max, at + item[hi]);
+    }
+    // Offsets t that keep [min, max] + t inside [before, size - after].
+    return { from: before - min, to: size - after - max };
   };
+  const fits = (k) => {
+    const x = range(k, "x");
+    const y = range(k, "y");
+    return x.from <= x.to && y.from <= y.to;
+  };
+  const top = Math.min(maxScale, MAX_SCALE);
+  let k = top;
+  if (!fits(k)) {
+    let low = MIN_SCALE;
+    let high = top;
+    for (let i = 0; i < 40; i += 1) {
+      const mid = (low + high) / 2;
+      if (fits(mid)) low = mid;
+      else high = mid;
+    }
+    k = low;
+  }
+  const x = range(k, "x");
+  const y = range(k, "y");
+  return { k, tx: (x.from + x.to) / 2, ty: (y.from + y.to) / 2 };
 }
 
 /** Scales by `factor` keeping the screen point (sx, sy) fixed. */

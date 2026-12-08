@@ -679,10 +679,11 @@ input {
 }
 
 .campus-ground {
-  fill: rgba(16, 37, 63, 0.07);
-  stroke: rgba(16, 37, 63, 0.18);
+  fill: var(--rule);
+  fill-opacity: 0.75;
+  stroke: var(--ink-soft);
+  stroke-opacity: 0.55;
   stroke-width: 1;
-  stroke-dasharray: 4 4;
 }
 
 .outdoor-path {
@@ -795,21 +796,17 @@ input {
   pointer-events: none;
 }
 
+/* Sizes and weights here are mirrored in LABEL_STYLES (js/map/index.js),
+   which measures the labels to keep them apart. */
 .label--building {
   font-size: 13px;
   font-weight: 700;
-  text-anchor: middle;
 }
 
-.label--street {
-  fill: var(--ink-soft);
-  text-anchor: end;
-  letter-spacing: 0.04em;
-}
-
+/* "West 120th Street" and "Campus level". */
 .label--ground {
   fill: var(--ink-soft);
-  font-style: italic;
+  letter-spacing: 0.04em;
 }
 
 .label--floor {
@@ -819,7 +816,6 @@ input {
 
 .label--endpoint {
   font-weight: 700;
-  text-anchor: middle;
 }
 
 .endpoint {

@@ -6,11 +6,24 @@ import { closureGroups } from "../closures.js";
 import { GROUND_NAMES } from "../format.js";
 import { createProjection } from "./projection.js";
 import { baseScene, closureMarks, indexFloors, routeScene } from "./scene.js";
-import { createView, fitView, panBy, toScreen, zoomAt } from "./view.js";
+import { placeLabels, shorten } from "./labels.js";
+import { createView, fitScreen, panBy, toScreen, zoomAt } from "./view.js";
 import { getState, setState, subscribe } from "../state.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 const GEOMETRY_URL = "data/geometry.json";
+// A fitted view never zooms in further than this, so a short route keeps
+// enough of its building around it.
+const MAX_FIT_SCALE = 6;
+
+// Font size and weight must match the label classes in app.css; the width
+// of each label is measured with them.
+const LABEL_STYLES = {
+  endpoint: { size: 12, weight: 700, className: "label label--endpoint" },
+  floor: { size: 12, weight: 600, className: "label label--floor" },
+  building: { size: 13, weight: 700, className: "label label--building" },
+  ground: { size: 12, weight: 400, spacing: 0.04, className: "label label--ground" },
+};
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -165,63 +178,195 @@ export function mountMap(container, callbacks) {
     }
   }
 
+  // --- labels -------------------------------------------------------------
+
+  const measure = document.createElement("canvas").getContext("2d");
+  const widths = new Map();
+  const textWidth = (text, kind) => {
+    const style = LABEL_STYLES[kind];
+    const key = `${kind}\u0000${text}`;
+    if (!widths.has(key)) {
+      measure.font = `${style.weight} ${style.size}px Overpass, system-ui, sans-serif`;
+      widths.set(key, measure.measureText(text).width + (style.spacing ?? 0) * style.size * text.length);
+    }
+    return widths.get(key);
+  };
+  // Widths measured before the web font arrived are too small; measure again.
+  document.fonts?.ready.then(() => {
+    widths.clear();
+    scheduleOverlay();
+  });
+
+  const floorText = (floor) => (floor.ground ? `${floor.label}, ${GROUND_NAMES[floor.ground]}` : floor.label);
+  const ends = () => {
+    const source = routeView || chosen; // without a drawn route, still mark the chosen ends
+    return source ? [[source.start, "start"], [source.end, "end"]].filter(([end]) => end) : [];
+  };
+
+  // Every label the map may show, with its candidate positions at the
+  // current view, in the form placeLabels() takes.
+  function labelRequests() {
+    const requests = [];
+    const add = (id, kind, text, priority, candidates, extra = {}) => {
+      const shown = kind === "endpoint" ? shorten(text) : text;
+      requests.push({
+        id, kind, text: shown, full: text, priority, candidates,
+        width: textWidth(shown, kind), size: LABEL_STYLES[kind].size, ...extra,
+      });
+    };
+
+    for (const [end, which] of ends()) {
+      const [x, y] = toScreen(view, end.at);
+      add(`end-${which}`, "endpoint", end.text, 0, [
+        { x, y: y - 14, anchor: "middle" },
+        { x, y: y + 24, anchor: "middle" },
+        { x: x + 13, y: y + 4, anchor: "start" },
+        { x: x - 13, y: y + 4, anchor: "end" },
+      ], { required: true });
+    }
+
+    for (const floor of routeView ? routeView.floors : []) {
+      const [lx, ly] = toScreen(view, floor.labelAt);
+      const [rx, ry] = toScreen(view, floor.labelAtRight);
+      add(`floor-${floor.id}`, "floor", floorText(floor), 1, [
+        { x: lx - 6, y: ly + 4, anchor: "end" },
+        { x: lx - 6, y: ly - 9, anchor: "end" },
+        { x: lx - 6, y: ly + 17, anchor: "end" },
+        { x: rx + 6, y: ry + 4, anchor: "start" },
+        { x: lx - 6, y: ly - 22, anchor: "end" },
+        { x: lx - 6, y: ly + 30, anchor: "end" },
+        { x: rx + 6, y: ry - 9, anchor: "start" },
+        { x: rx + 6, y: ry + 17, anchor: "start" },
+      ]);
+    }
+
+    for (const building of base.buildings) {
+      const [x, y] = toScreen(view, building.label.at);
+      const roofTop = Math.min(...building.roof.map((point) => toScreen(view, point)[1]));
+      add(`building-${building.id}`, "building", building.label.text, 2, [
+        { x, y: y - 14, anchor: "middle" },
+        { x, y: roofTop - 8, anchor: "middle" },
+        { x, y: roofTop - 26, anchor: "middle" },
+        { x, y: roofTop - 44, anchor: "middle" },
+      ], { avoidAreas: true });
+    }
+
+    if (base.streetLabel && base.street.length >= 2) {
+      const first = toScreen(view, base.street[0]);
+      const [x, y] = toScreen(view, base.streetLabel.at);
+      const along = (share) => ({ x: first[0] + (x - first[0]) * share, y: first[1] + (y - first[1]) * share + 16, anchor: "middle" });
+      add("street", "ground", base.streetLabel.text, 3, [
+        { x, y: y + 16, anchor: "end" }, along(0.75), along(0.5), along(0.25),
+      ], { avoidAreas: true });
+    }
+    if (base.campus) {
+      const [west, east] = base.campus.label.edge.map((point) => toScreen(view, point));
+      const along = (share) => ({ x: west[0] + (east[0] - west[0]) * share, y: west[1] + (east[1] - west[1]) * share - 6, anchor: "middle" });
+      add("campus", "ground", base.campus.label.text, 3, [
+        { ...along(0.04), anchor: "start" }, along(0.3), along(0.5), along(0.7),
+      ], { avoidAreas: true });
+    }
+    return requests;
+  }
+
   // Labels and markers keep a constant screen size, so they live outside the
   // scaled world group and are placed with the view transform.
   function drawOverlay() {
     overlay.replaceChildren();
     if (!base) return;
-    const label = (point, text, className, dy = 0) => {
-      const [x, y] = toScreen(view, point);
-      const node = svg("text", { x: fmt(x), y: fmt(y + dy), class: className }, overlay);
-      node.textContent = text;
-      return node;
-    };
+    const { width, height } = svgRoot.getBoundingClientRect();
 
-    if (base.streetLabel) label(base.streetLabel.at, base.streetLabel.text, "label label--street", 16);
-    if (base.campus) label(base.campus.label.at, base.campus.label.text, "label label--ground", -6);
-    for (const building of base.buildings) label(building.label.at, building.label.text, "label label--building", -14);
-
-    if (routeView) {
-      for (const floor of routeView.floors) {
-        const text = floor.ground ? `${floor.label}, ${GROUND_NAMES[floor.ground]}` : floor.label;
-        label(floor.labelAt, text, "label label--floor", 4).setAttribute("text-anchor", "end");
-      }
-    }
-
+    const boxes = [];
     for (const mark of marks) {
       const [x, y] = toScreen(view, mark.at);
+      boxes.push({ x0: x - 11, y0: y - 11, x1: x + 11, y1: y + 11 });
       const group = svg("g", { class: "closed-mark", transform: `translate(${fmt(x)} ${fmt(y)})` }, overlay);
       svg("title", {}, group).textContent = `Closed: ${mark.label}`;
       svg("circle", { r: 9 }, group);
       svg("path", { d: "M-4 -4L4 4M4 -4L-4 4" }, group);
     }
-
-    // Without a drawn route, still mark whichever ends have been chosen.
-    const ends = routeView || chosen;
-    if (ends) {
-      for (const [end, className] of [[ends.start, "endpoint endpoint--start"], [ends.end, "endpoint endpoint--end"]]) {
-        if (!end) continue;
-        const [x, y] = toScreen(view, end.at);
-        svg("circle", { cx: fmt(x), cy: fmt(y), r: 7, class: className }, overlay);
-        label(end.at, end.text, "label label--endpoint", -14);
-      }
+    for (const [end, which] of ends()) {
+      const [x, y] = toScreen(view, end.at);
+      boxes.push({ x0: x - 10, y0: y - 10, x1: x + 10, y1: y + 10 });
+      svg("circle", { cx: fmt(x), cy: fmt(y), r: 7, class: `endpoint endpoint--${which}` }, overlay);
     }
+
+    const lines = [];
+    const areas = [];
+    if (routeView) {
+      for (const leg of routeView.legs) {
+        const points = leg.points.map((point) => toScreen(view, point));
+        for (let i = 1; i < points.length; i += 1) lines.push([points[i - 1], points[i]]);
+      }
+      for (const floor of routeView.floors) areas.push(floor.points.map((point) => toScreen(view, point)));
+    }
+
+    const requests = labelRequests();
+    const placed = placeLabels(requests, { width, height, lines, boxes, areas });
+    for (const request of requests) {
+      const at = placed.get(request.id);
+      if (!at) continue;
+      const node = svg("text", {
+        x: fmt(at.x), y: fmt(at.y), "text-anchor": at.anchor, class: LABEL_STYLES[request.kind].className,
+      }, overlay);
+      if (request.text !== request.full) svg("title", {}, node).textContent = request.full;
+      node.append(request.text);
+    }
+  }
+
+  // Panning and zooming fire many events a frame; lay the labels out once.
+  let overlayFrame = 0;
+  function scheduleOverlay() {
+    if (overlayFrame) return;
+    overlayFrame = requestAnimationFrame(() => {
+      overlayFrame = 0;
+      drawOverlay();
+    });
   }
 
   function applyView() {
     world.setAttribute("transform", `translate(${fmt(view.tx)} ${fmt(view.ty)}) scale(${view.k})`);
     revealPath.setAttribute("stroke-width", String(60 / view.k));
-    drawOverlay();
+    scheduleOverlay();
   }
 
+  // The route (its line, end markers and labels) or, without one, the four
+  // buildings with their names, as large as the map allows.
   function fit() {
-    const box = (routeView && routeView.bounds) || (base && base.bounds);
     const { width, height } = svgRoot.getBoundingClientRect();
-    // Floor labels hang off the left edge of their slabs; "4F, campus level"
-    // needs more room than the padding gives.
-    const labelRoom = routeView && routeView.floors.some((floor) => floor.ground) ? 72 : 0;
-    view = fitView(box, width - labelRoom, height, width < 500 ? 32 : 64);
-    view = { ...view, tx: view.tx + labelRoom };
+    if (!base || width <= 0 || height <= 0) return;
+    const items = [];
+    const point = ([x, y], l = 0, r = l, t = l, b = l) => items.push({ x, y, l, r, t, b });
+    const endLabel = (end) => {
+      const half = textWidth(shorten(end.text), "endpoint") / 2 + 4;
+      point(end.at, Math.max(half, 10), Math.max(half, 10), 30, 10);
+    };
+    const controls = 60; // the zoom buttons in the bottom-right corner
+    let padding;
+    if (routeView) {
+      for (const p of routeView.fullPath) point(p, 8);
+      for (const floor of routeView.floors) {
+        for (const p of floor.points) point(p);
+        // On a narrow map the floor names would shrink the route too much;
+        // there they find room on the slab's other side or stay hidden.
+        if (width >= 600) point(floor.labelAt, textWidth(floorText(floor), "floor") + 10, 0, 14, 6);
+      }
+      for (const [end] of ends()) endLabel(end);
+      const side = width < 500 ? 12 : 24;
+      padding = { top: side, right: side, bottom: Math.max(side, controls), left: side };
+    } else {
+      for (const building of base.buildings) {
+        for (const p of building.footprint) point(p);
+        for (const [, high] of building.pillars) point(high);
+        const half = textWidth(building.label.text, "building") / 2 + 4;
+        point(building.label.at, half, half, 32, 0);
+      }
+      for (const [end] of ends()) endLabel(end);
+      const x = Math.round(width * 0.07);
+      const y = Math.round(height * 0.07);
+      padding = { top: y, right: x, bottom: Math.max(y, controls), left: x };
+    }
+    view = fitScreen(items, width, height, padding, MAX_FIT_SCALE);
     userMoved = false;
     applyView();
   }
