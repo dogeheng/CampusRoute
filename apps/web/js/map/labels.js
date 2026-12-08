@@ -68,10 +68,12 @@ function polygonHits(polygon, box) {
 
 /**
  * @param {Array} requests  {id, priority, width, size, required?, avoidAreas?,
- *   candidates: [{x, y, anchor}]}; lower priority numbers are placed first.
+ *   avoidBuildings?, candidates: [{x, y, anchor}]}; lower priority numbers are
+ *   placed first.
  * @param {object} scene  {width, height, lines: [[p, q], ...] (route segments),
  *   boxes: [{x0, y0, x1, y1}] (markers), areas: [polygon] (route slabs, avoided
- *   by requests with avoidAreas)}
+ *   by requests with avoidAreas), buildings: [polygon] (building outlines,
+ *   avoided by requests with avoidBuildings)}
  * @returns {Map} id -> {x, y, anchor} for every label that is shown.
  */
 export function placeLabels(requests, scene) {
@@ -102,6 +104,14 @@ export function placeLabels(requests, scene) {
           }
         }
       }
+      if (request.avoidBuildings) {
+        for (const outline of scene.buildings) {
+          if (polygonHits(outline, box)) {
+            conflicts += 1;
+            break;
+          }
+        }
+      }
       if (!best || conflicts < best.conflicts) best = { candidate, box, conflicts };
       if (conflicts === 0) break;
     }
@@ -110,6 +120,23 @@ export function placeLabels(requests, scene) {
     result.set(request.id, best.candidate);
   }
   return result;
+}
+
+/** Convex hull of screen points (monotone chain), counter-clockwise. */
+export function convexHull(points) {
+  const sorted = [...points].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (sorted.length < 3) return sorted;
+  const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const half = (list) => {
+    const chain = [];
+    for (const point of list) {
+      while (chain.length >= 2 && cross(chain[chain.length - 2], chain[chain.length - 1], point) <= 0) chain.pop();
+      chain.push(point);
+    }
+    chain.pop();
+    return chain;
+  };
+  return [...half(sorted), ...half([...sorted].reverse())];
 }
 
 /** Long names are cut at about `max` characters; the full text goes in a <title>. */

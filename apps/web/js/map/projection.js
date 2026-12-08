@@ -50,22 +50,6 @@ export function createProjection({ streetAxisDeg, metersPerPx, yawDeg, pitchDeg,
   };
 }
 
-/** Bounding box of screen points: {minX, minY, maxX, maxY}, or null. */
-export function bounds(points) {
-  if (!points.length) return null;
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const [x, y] of points) {
-    if (x < minX) minX = x;
-    if (y < minY) minY = y;
-    if (x > maxX) maxX = x;
-    if (y > maxY) maxY = y;
-  }
-  return { minX, minY, maxX, maxY };
-}
-
 /** Plane-space centroid of a polygon's vertices. */
 export function centroid(points) {
   let x = 0;

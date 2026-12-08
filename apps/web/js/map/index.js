@@ -6,7 +6,7 @@ import { closureGroups } from "../closures.js";
 import { GROUND_NAMES } from "../format.js";
 import { createProjection } from "./projection.js";
 import { baseScene, closureMarks, indexFloors, routeScene } from "./scene.js";
-import { placeLabels, shorten } from "./labels.js";
+import { convexHull, placeLabels, shorten } from "./labels.js";
 import { createView, fitScreen, panBy, toScreen, zoomAt } from "./view.js";
 import { getState, setState, subscribe } from "../state.js";
 
@@ -251,20 +251,34 @@ export function mountMap(container, callbacks) {
       ], { avoidAreas: true });
     }
 
+    // The street name sits just under the street line at one of its two
+    // ends, and only while that end is on screen; it never slides along the
+    // street, where it would read as naming a campus path.
+    const { width, height } = svgRoot.getBoundingClientRect();
+    const onScreen = ([x, y]) => x >= 0 && y >= 0 && x <= width && y <= height;
     if (base.streetLabel && base.street.length >= 2) {
-      const first = toScreen(view, base.street[0]);
-      const [x, y] = toScreen(view, base.streetLabel.at);
-      const along = (share) => ({ x: first[0] + (x - first[0]) * share, y: first[1] + (y - first[1]) * share + 16, anchor: "middle" });
-      add("street", "ground", base.streetLabel.text, 3, [
-        { x, y: y + 16, anchor: "end" }, along(0.75), along(0.5), along(0.25),
-      ], { avoidAreas: true });
+      const west = toScreen(view, base.street[0]);
+      const east = toScreen(view, base.streetLabel.at);
+      const candidates = [];
+      if (onScreen(east)) candidates.push({ x: east[0], y: east[1] + 16, anchor: "end" });
+      if (onScreen(west)) candidates.push({ x: west[0], y: west[1] + 16, anchor: "start" });
+      if (candidates.length) {
+        add("street", "ground", base.streetLabel.text, 3, candidates, { avoidAreas: true });
+      }
     }
+    // "Campus level" sits on the campus edge, on a stretch no building hides.
     if (base.campus) {
       const [west, east] = base.campus.label.edge.map((point) => toScreen(view, point));
-      const along = (share) => ({ x: west[0] + (east[0] - west[0]) * share, y: west[1] + (east[1] - west[1]) * share - 6, anchor: "middle" });
-      add("campus", "ground", base.campus.label.text, 3, [
-        { ...along(0.04), anchor: "start" }, along(0.3), along(0.5), along(0.7),
-      ], { avoidAreas: true });
+      const candidates = [];
+      for (let share = 0.02; share < 1; share += 0.04) {
+        const at = [west[0] + (east[0] - west[0]) * share, west[1] + (east[1] - west[1]) * share];
+        if (!onScreen(at)) continue;
+        const anchor = share < 0.1 ? "start" : share > 0.9 ? "end" : "middle";
+        candidates.push({ x: at[0], y: at[1] - 5, anchor });
+      }
+      if (candidates.length) {
+        add("campus", "ground", base.campus.label.text, 3, candidates, { avoidAreas: true, avoidBuildings: true });
+      }
     }
     return requests;
   }
@@ -301,8 +315,11 @@ export function mountMap(container, callbacks) {
       for (const floor of routeView.floors) areas.push(floor.points.map((point) => toScreen(view, point)));
     }
 
+    const buildings = base.buildings.map((building) =>
+      convexHull([...building.footprint, ...building.pillars.map(([, high]) => high)].map((point) => toScreen(view, point))));
+
     const requests = labelRequests();
-    const placed = placeLabels(requests, { width, height, lines, boxes, areas });
+    const placed = placeLabels(requests, { width, height, lines, boxes, areas, buildings });
     for (const request of requests) {
       const at = placed.get(request.id);
       if (!at) continue;

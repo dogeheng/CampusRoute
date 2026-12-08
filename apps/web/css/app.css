@@ -623,6 +623,15 @@ input {
   text-decoration-thickness: 1px;
 }
 
+/* Its target grows down into the step's bottom padding, never up over the
+   step text or into the next step. */
+.step-close::after {
+  top: 0;
+  bottom: calc(-1 * var(--space-2));
+  height: auto;
+  transform: none;
+}
+
 .step:hover .step-close,
 .step:focus-within .step-close,
 .step-close:hover,

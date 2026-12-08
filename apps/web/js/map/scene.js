@@ -2,7 +2,7 @@
 // Pure functions: the renderer in index.js only draws what these return.
 
 import { isOutdoorLeg } from "../steps.js";
-import { bounds, centroid } from "./projection.js";
+import { centroid } from "./projection.js";
 
 const project3 = (projection, xy, z) => projection.project(xy, z);
 
@@ -97,13 +97,7 @@ export function baseScene(geometry, projection, map) {
     campus = { points, label: { edge: [points[3], points[2]], text: "Campus level" } };
   }
 
-  const all = [];
-  for (const building of buildings) {
-    all.push(...building.footprint, ...building.pillars.flat());
-  }
-  all.push(...street, ...paths.flat());
-
-  return { buildings, paths, street, streetLabel, campus, bounds: bounds(all) };
+  return { buildings, paths, street, streetLabel, campus };
 }
 
 /** Floor polygons by floor id, with the building they belong to. */
@@ -117,7 +111,7 @@ export function indexFloors(geometry) {
 
 /**
  * Projected route: one entry per leg (tagged with its step), the floors it
- * visits, start and end markers, and the bounds to fit the view to.
+ * visits, and start and end markers.
  */
 export function routeScene(geometry, projection, route, steps, floorsById, depthOf) {
   const stepOfLeg = [];
@@ -183,16 +177,12 @@ export function routeScene(geometry, projection, route, steps, floorsById, depth
     return placed ? { at: projection.project(placed.xy, placed.z), text: node.label || node.id } : null;
   };
 
-  const fitPoints = [...fullPath];
-  for (const floor of floors) fitPoints.push(...floor.points);
-
   return {
     legs,
     floors,
     fullPath,
     start: endpoint(route.nodes[0]),
     end: endpoint(route.nodes[route.nodes.length - 1]),
-    bounds: bounds(fitPoints),
   };
 }
 
