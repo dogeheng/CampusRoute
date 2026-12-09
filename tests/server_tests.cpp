@@ -202,8 +202,9 @@ TEST(map_lists_records_with_nulls_for_unknown_fields) {
     CHECK(contains(body, R"("connections":[)"));
     CHECK(contains(body, R"("floors":[])"));
     CHECK(contains(body, R"("directory":[])"));
-    CHECK(contains(body, R"({"id":"A","label":"Mudd \"4F\" entrance","kind":"floor","building":"Mudd",)"
-                         R"("floor_label":"4F","floor_id":"Mudd:4F","map_point_id":null,"elevation_m":30.5})"));
+    CHECK(contains(body,
+                   "{\"id\":\"A\",\"label\":\"Mudd \\\"4F\\\" entrance\",\"kind\":\"floor\",\"building\":\"Mudd\","
+                   "\"floor_label\":\"4F\",\"floor_id\":\"Mudd:4F\",\"map_point_id\":null,\"elevation_m\":30.5}"));
     CHECK(contains(body, R"({"id":"B","label":null,"kind":null,"building":"Mudd","floor_label":"5F",)"
                          R"("floor_id":null,"map_point_id":null,"elevation_m":null})"));
     CHECK(contains(body, R"({"id":"D","label":"Room 601","kind":"room","building":"Pupin","floor_label":"6F",)"

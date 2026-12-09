@@ -5,8 +5,19 @@ the static web front end. It listens on `127.0.0.1` only.
 
 ## Running
 
-Build the project and the dataset first (see the root `README.md`), then from
-the repository root:
+On Windows, the repository includes a launcher that builds the server, rebuilds
+the SQLite database and web geometry, starts the server, and opens the browser:
+
+```powershell
+.\scripts\run_web.cmd
+# or: .\scripts\run_web.ps1 -Port 8090 -NoBrowser
+```
+
+The server stays in the same console; press `Ctrl+C` to stop it. The launcher
+works from any checkout location.
+
+For a manual run, build the project and the dataset first (see the root
+`README.md`), then from the repository root:
 
 ```sh
 ./build/campusroute_server --db data/processed/morningside-v1/campusroute.sqlite

@@ -1,6 +1,6 @@
 # CampusRoute
 
-Indoor and campus navigation for Columbia's Morningside campus. The current dataset covers Northwest Corner, Pupin, CEPSR, and Mudd. It contains floor drawings, directory entries, and connections collected from posted maps and field notes. The C++ graph library, SQLite storage adapter, and routing engine are implemented; the full multi-floor route interface is still to come.
+Indoor and campus navigation for Columbia's Morningside campus. The current dataset covers Northwest Corner, Pupin, CEPSR, and Mudd. It contains floor drawings, directory entries, and connections collected from posted maps and field notes. The graph, SQLite storage, routing engine, local API server, and browser route planner are implemented.
 
 ## Run locally
 
@@ -49,8 +49,40 @@ edges and can return `no_path`. See
 
 ## Web route planner
 
-The browser front end is served by `campusroute_server`. From the repository
-root, after the build in [Run locally](#run-locally):
+The browser front end is served by `campusroute_server`.
+
+### Windows: one-command demo
+
+From the repository root, run:
+
+```powershell
+.\scripts\run_web.cmd
+```
+
+or, from a PowerShell prompt:
+
+```powershell
+.\scripts\run_web.ps1
+```
+
+The launcher finds CMake, builds `campusroute_server`, regenerates the SQLite
+database and `apps/web/data/geometry.json`, starts the server with absolute
+paths, waits until the port is ready, and opens
+http://127.0.0.1:8080/ in the default browser. Use `-Port 8090` for another
+port and `-NoBrowser` to skip opening the browser:
+
+```powershell
+.\scripts\run_web.ps1 -Port 8090 -NoBrowser
+```
+
+The server runs in the same console; press `Ctrl+C` to stop it. The script
+works from any checkout location because it resolves the repository root from
+its own path. Python 3.9+, CMake, and the Visual Studio C++ tools must be
+installed.
+
+### Manual run
+
+After the build in [Run locally](#run-locally), from the repository root:
 
 ```sh
 python3 scripts/build_map_dataset.py   # SQLite database
@@ -236,7 +268,7 @@ If `ctest` is still not found, call it by the full path derived in Section 2:
 & (Join-Path $cmakeBin 'ctest.exe') --test-dir $buildDir -C Debug --output-on-failure
 ```
 
-CTest runs three test executables. You can also run them directly, without
+CTest runs four test executables. You can also run them directly, without
 CTest, from the same directory as `$exe`:
 
 ```powershell
@@ -244,10 +276,11 @@ $binDir = Split-Path -Parent $exe
 & (Join-Path $binDir 'campusroute_graph_tests.exe')
 & (Join-Path $binDir 'campusroute_storage_tests.exe')
 & (Join-Path $binDir 'campusroute_routing_tests.exe')
+& (Join-Path $binDir 'campusroute_server_tests.exe')
 ```
 
-Expected results are 15 graph tests, 12 storage tests, and 24 routing tests,
-all with zero failures.
+Expected results are 15 graph tests, 12 storage tests, 24 routing tests, and
+22 server tests, all with zero failures.
 
 ### 6. Optional: make CMake and CTest available in future shells
 
@@ -274,7 +307,7 @@ ctest --version
 | Symptom | Cause | Fix |
 |---|---|---|
 | `cmake` is not recognized | CMake is not on `PATH` | Section 2, or call `& (Join-Path $cmakeBin 'cmake.exe')` |
-| `ctest` is not recognized | CTest is not on `PATH` | Section 5 full path, or run the three test executables |
+| `ctest` is not recognized | CTest is not on `PATH` | Section 5 full path, or run the four test executables |
 | `./build/campusroute` is not recognized | PowerShell path syntax, missing `.exe`, and Visual Studio's `Debug` subdirectory | Use `& $exe` after Section 3 |
 | `CMake Error: generator ... does not match` | `$buildDir` was configured with another generator | Remove the build output and reconfigure (Section 3) |
 | `no_path` from a route query | Some required edges have no distance/time, or the verified-open graph has no edges | See the next section |

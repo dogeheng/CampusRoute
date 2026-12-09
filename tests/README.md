@@ -1,10 +1,11 @@
 # Tests
 
-Three suites share `support/test_framework.hpp` and `test_main.cpp`:
+Four suites share `support/test_framework.hpp` and `test_main.cpp`:
 
 - `graph_tests.cpp` covers graph construction and validation.
 - `storage_tests.cpp` covers SQLite access and graph import.
 - `routing_tests.cpp` covers Dijkstra, A*, cost policies, and route reconstruction.
+- `server_tests.cpp` covers the JSON writers, `/api/map` and `/api/route`, closures, and elevator grouping.
 
 The graph suite checks directed adjacency, multi-floor grouping, duplicate ids,
 unknown endpoints, self-loops, malformed cost records, unknown availability and
