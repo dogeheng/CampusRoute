@@ -464,7 +464,7 @@ TEST(generated_dataset_is_readable_when_present) {
              37_z);
 
     const auto connections = expect_ok(read_connections(database));
-    CHECK_EQ(connections.size(), 2204_z);
+    CHECK_EQ(connections.size(), 2230_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return connection.step_free == true;
              })),
@@ -476,11 +476,11 @@ TEST(generated_dataset_is_readable_when_present) {
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return !connection.step_free.has_value();
              })),
-             20_z);
+             46_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return connection.sheltered_fraction.value_or(-1.0) == 1.0;
              })),
-             2155_z);
+             2181_z);
     CHECK_EQ(static_cast<std::size_t>(std::ranges::count_if(connections, [](const Connection& connection) {
                  return connection.sheltered_fraction.value_or(-1.0) == 0.0;
              })),
@@ -508,15 +508,15 @@ TEST(generated_dataset_is_readable_when_present) {
     CHECK_EQ(integrity.row().integer("mismatches").value_or(-1), 0);
 
     const auto graph = expect_ok(load_graph(database));
-    CHECK_EQ(graph.location_count(), 724_z);
-    CHECK_EQ(graph.connection_count(), 2204_z);
-    CHECK_EQ(graph.stats().open_connections, 2204_z);
+    CHECK_EQ(graph.location_count(), 737_z);
+    CHECK_EQ(graph.connection_count(), 2230_z);
+    CHECK_EQ(graph.stats().open_connections, 2230_z);
     CHECK_EQ(graph.stats().unknown_availability, 0_z);
 
     // The source rows stay unknown; only the imported graph normalizes them.
     const auto raw_graph = expect_ok(load_graph(database, {.treat_unknown_as_open = false}));
     CHECK_EQ(raw_graph.stats().open_connections, 0_z);
-    CHECK_EQ(raw_graph.stats().unknown_availability, 2204_z);
+    CHECK_EQ(raw_graph.stats().unknown_availability, 2230_z);
 
     auto rooms = expect_ok(database.prepare(
         "SELECT COUNT(*) AS room_count FROM location_details AS d "

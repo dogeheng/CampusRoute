@@ -14518,6 +14518,201 @@
         423.0,
         958.0
       ]
+    },
+    {
+      "id": "CEPSR:4F:restroom_w",
+      "label": "Women's Restroom",
+      "kind": "room",
+      "building": "CEPSR",
+      "floor_label": "4F",
+      "floor_id": "CEPSR:4F",
+      "source_id": "field-01-01",
+      "elevation_m": 47.2,
+      "map_point_id": "restroom_w",
+      "map_xy": [
+        266.0,
+        230.0
+      ]
+    },
+    {
+      "id": "CEPSR:4F:restroom_m",
+      "label": "Men's Restroom",
+      "kind": "room",
+      "building": "CEPSR",
+      "floor_label": "4F",
+      "floor_id": "CEPSR:4F",
+      "source_id": "field-01-01",
+      "elevation_m": 47.2,
+      "map_point_id": "restroom_m",
+      "map_xy": [
+        185.66,
+        331.43
+      ]
+    },
+    {
+      "id": "CEPSR:9F:restroom_m",
+      "label": "Men's Restroom",
+      "kind": "room",
+      "building": "CEPSR",
+      "floor_label": "9F",
+      "floor_id": "CEPSR:9F",
+      "source_id": "field-01-02",
+      "elevation_m": 69.0,
+      "map_point_id": "restroom_m",
+      "map_xy": [
+        425.0,
+        181.0
+      ]
+    },
+    {
+      "id": "CEPSR:9F:restroom_w",
+      "label": "Women's Restroom",
+      "kind": "room",
+      "building": "CEPSR",
+      "floor_label": "9F",
+      "floor_id": "CEPSR:9F",
+      "source_id": "field-01-02",
+      "elevation_m": 69.0,
+      "map_point_id": "restroom_w",
+      "map_xy": [
+        423.0,
+        958.0
+      ]
+    },
+    {
+      "id": "Pupin:3F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "3F",
+      "floor_id": "Pupin:3F",
+      "source_id": "E13_01",
+      "elevation_m": 39.7,
+      "map_point_id": "restroom",
+      "map_xy": [
+        463.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:4F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "4F",
+      "floor_id": "Pupin:4F",
+      "source_id": "E13_01",
+      "elevation_m": 43.3,
+      "map_point_id": "restroom",
+      "map_xy": [
+        446.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:6F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "6F",
+      "floor_id": "Pupin:6F",
+      "source_id": "E13_01",
+      "elevation_m": 50.6,
+      "map_point_id": "restroom",
+      "map_xy": [
+        448.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:7F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "7F",
+      "floor_id": "Pupin:7F",
+      "source_id": "E13_01",
+      "elevation_m": 54.3,
+      "map_point_id": "restroom",
+      "map_xy": [
+        465.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:8F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "8F",
+      "floor_id": "Pupin:8F",
+      "source_id": "E13_01",
+      "elevation_m": 58.0,
+      "map_point_id": "restroom",
+      "map_xy": [
+        437.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:9F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "9F",
+      "floor_id": "Pupin:9F",
+      "source_id": "E13_01",
+      "elevation_m": 61.6,
+      "map_point_id": "restroom",
+      "map_xy": [
+        465.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:10F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "10F",
+      "floor_id": "Pupin:10F",
+      "source_id": "E13_01",
+      "elevation_m": 65.3,
+      "map_point_id": "restroom",
+      "map_xy": [
+        440.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:12F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "12F",
+      "floor_id": "Pupin:12F",
+      "source_id": "E13_01",
+      "elevation_m": 72.7,
+      "map_point_id": "restroom",
+      "map_xy": [
+        438.0,
+        171.0
+      ]
+    },
+    {
+      "id": "Pupin:13F:restroom",
+      "label": "Restroom",
+      "kind": "room",
+      "building": "Pupin",
+      "floor_label": "13F",
+      "floor_id": "Pupin:13F",
+      "source_id": "E13_01",
+      "elevation_m": 76.4,
+      "map_point_id": "restroom",
+      "map_xy": [
+        465.0,
+        171.0
+      ]
     }
   ],
   "connections": [
@@ -89261,6 +89456,786 @@
       },
       "is_sheltered": true,
       "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-4f-hall-09-to-cepsr-4f-restroom-w",
+      "from_id": "CEPSR:4F:hall-09",
+      "to_id": "CEPSR:4F:restroom_w",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-4f-hall-09-to-cepsr-4f-restroom-w-reverse",
+      "from_id": "CEPSR:4F:restroom_w",
+      "to_id": "CEPSR:4F:hall-09",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-4f-hall-07-to-cepsr-4f-restroom-m",
+      "from_id": "CEPSR:4F:hall-07",
+      "to_id": "CEPSR:4F:restroom_m",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-4f-hall-07-to-cepsr-4f-restroom-m-reverse",
+      "from_id": "CEPSR:4F:restroom_m",
+      "to_id": "CEPSR:4F:hall-07",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-9f-hall-03-to-cepsr-9f-restroom-m",
+      "from_id": "CEPSR:9F:hall-03",
+      "to_id": "CEPSR:9F:restroom_m",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-02"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-9f-hall-03-to-cepsr-9f-restroom-m-reverse",
+      "from_id": "CEPSR:9F:restroom_m",
+      "to_id": "CEPSR:9F:hall-03",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-02"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-9f-hall-07-to-cepsr-9f-restroom-w",
+      "from_id": "CEPSR:9F:hall-07",
+      "to_id": "CEPSR:9F:restroom_w",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-02"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-cepsr-9f-hall-07-to-cepsr-9f-restroom-w-reverse",
+      "from_id": "CEPSR:9F:restroom_w",
+      "to_id": "CEPSR:9F:hall-07",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "field-01-02"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-3f-hall-06-to-pupin-3f-restroom",
+      "from_id": "Pupin:3F:hall-06",
+      "to_id": "Pupin:3F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-3f-hall-06-to-pupin-3f-restroom-reverse",
+      "from_id": "Pupin:3F:restroom",
+      "to_id": "Pupin:3F:hall-06",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-4f-hall-04-to-pupin-4f-restroom",
+      "from_id": "Pupin:4F:hall-04",
+      "to_id": "Pupin:4F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-4f-hall-04-to-pupin-4f-restroom-reverse",
+      "from_id": "Pupin:4F:restroom",
+      "to_id": "Pupin:4F:hall-04",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-6f-hall-08-to-pupin-6f-restroom",
+      "from_id": "Pupin:6F:hall-08",
+      "to_id": "Pupin:6F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-6f-hall-08-to-pupin-6f-restroom-reverse",
+      "from_id": "Pupin:6F:restroom",
+      "to_id": "Pupin:6F:hall-08",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-7f-hall-13-to-pupin-7f-restroom",
+      "from_id": "Pupin:7F:hall-13",
+      "to_id": "Pupin:7F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-7f-hall-13-to-pupin-7f-restroom-reverse",
+      "from_id": "Pupin:7F:restroom",
+      "to_id": "Pupin:7F:hall-13",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-8f-hall-08-to-pupin-8f-restroom",
+      "from_id": "Pupin:8F:hall-08",
+      "to_id": "Pupin:8F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-8f-hall-08-to-pupin-8f-restroom-reverse",
+      "from_id": "Pupin:8F:restroom",
+      "to_id": "Pupin:8F:hall-08",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-9f-hall-10-to-pupin-9f-restroom",
+      "from_id": "Pupin:9F:hall-10",
+      "to_id": "Pupin:9F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-9f-hall-10-to-pupin-9f-restroom-reverse",
+      "from_id": "Pupin:9F:restroom",
+      "to_id": "Pupin:9F:hall-10",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-10f-hall-09-to-pupin-10f-restroom",
+      "from_id": "Pupin:10F:hall-09",
+      "to_id": "Pupin:10F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-10f-hall-09-to-pupin-10f-restroom-reverse",
+      "from_id": "Pupin:10F:restroom",
+      "to_id": "Pupin:10F:hall-09",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-12f-hall-05-to-pupin-12f-restroom",
+      "from_id": "Pupin:12F:hall-05",
+      "to_id": "Pupin:12F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-12f-hall-05-to-pupin-12f-restroom-reverse",
+      "from_id": "Pupin:12F:restroom",
+      "to_id": "Pupin:12F:hall-05",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-13f-hall-16-to-pupin-13f-restroom",
+      "from_id": "Pupin:13F:hall-16",
+      "to_id": "Pupin:13F:restroom",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_direction",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
+    },
+    {
+      "id": "coverage-pupin-13f-hall-16-to-pupin-13f-restroom-reverse",
+      "from_id": "Pupin:13F:restroom",
+      "to_id": "Pupin:13F:hall-16",
+      "kind": "corridor",
+      "distance_m": 1,
+      "travel_time_s": null,
+      "step_free": null,
+      "availability": "unknown",
+      "access_requirement": null,
+      "verification_status": "unverified",
+      "verified_at": null,
+      "direction_status": "candidate_reverse",
+      "evidence": "desk_estimate",
+      "source_ids": [
+        "E13_01"
+      ],
+      "note": "Approximate corridor approach to the restroom symbol on the drawing.",
+      "estimate": {
+        "method": "estimated_room_frontage",
+        "confidence": "low",
+        "distance_range_m": [
+          0,
+          2.3
+        ],
+        "rise_m": 0.0
+      },
+      "is_sheltered": true,
+      "sheltered_fraction": 1
     }
   ],
   "directory_entries": [
@@ -89543,6 +90518,86 @@
       "target_building": null,
       "access_note": null,
       "source_id": "field-02-14"
+    },
+    {
+      "floor_id": "NW:6F",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-01-07"
+    },
+    {
+      "floor_id": "NW:7M",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-18"
+    },
+    {
+      "floor_id": "NW:8F",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-17"
+    },
+    {
+      "floor_id": "NW:8M",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-16"
+    },
+    {
+      "floor_id": "NW:9F",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-15"
+    },
+    {
+      "floor_id": "NW:9M",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-13"
+    },
+    {
+      "floor_id": "NW:12F",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-08"
+    },
+    {
+      "floor_id": "NW:12M",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-07"
+    },
+    {
+      "floor_id": "NW:13F",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-06"
+    },
+    {
+      "floor_id": "NW:13M",
+      "label": "Restroom",
+      "room_on_sign": null,
+      "target_building": null,
+      "access_note": null,
+      "source_id": "field-02-05"
     }
   ],
   "layout_references": [
